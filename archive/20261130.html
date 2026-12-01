@@ -622,7 +622,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-extrabold text-white">互動式美銀「趨勢性多頭重啟」三條件模擬器</h3>
-            <p class="text-xs text-slate-400 mt-0.5">預設帶入 2026-11-30 實數基準（10Y 4.91%、WTI 前值 $84.87、美銀 FMS 現金 3.6%），拖動滑桿即時測試 Regime 切換</p>
+            <p class="text-xs text-slate-400 mt-0.5">拖動滑桿測試情境。WTI 缺當期報價時使用前值作為模擬起點，不等於當期收盤。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="bofaVerdictBadge" class="rounded-lg border px-3 py-1.5 text-xs font-bold"></span>
@@ -650,28 +650,15 @@
           <!-- Slider 2: WTI Oil -->
           <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-200">2. WTI 原油價格（門檻 &lt; $80.0）</span>
+              <span class="font-bold text-slate-200">2. WTI 原油價格（門檻 &lt; $80.00）</span>
               <span id="simOilVal" class="font-mono-num text-sm font-extrabold text-[#f59e0b]">$84.87</span>
             </div>
+            <p id="simOilSource" class="text-xs text-slate-400">模擬前值：$84.87（非當期報價）</p>
             <input id="simOilSlider" type="range" min="60" max="110" step="0.01" value="84.87" class="w-full accent-[#38bdf8] cursor-pointer" />
             <div class="flex justify-between text-[11px] font-mono-num text-slate-500">
               <span>$60</span>
               <span id="simOilStatus" class="font-bold"></span>
               <span>$110</span>
-            </div>
-          </div>
-
-          <!-- Slider 2: WTI Oil -->
-          <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-200">2. WTI 原油價格（門檻 &lt; $80.00）</span>
-              <span id="simOilVal" class="font-mono-num text-sm font-extrabold text-[#f59e0b]">$84.87</span>
-            </div>
-            <input id="simOilSlider" type="range" min="65" max="105" step="0.01" value="84.87" class="w-full accent-[#38bdf8] cursor-pointer" />
-            <div class="flex justify-between text-[11px] font-mono-num text-slate-500">
-              <span>$65</span>
-              <span id="simOilStatus" class="font-bold"></span>
-              <span>$105</span>
             </div>
           </div>
 
@@ -1556,12 +1543,14 @@
         const f = assets.find(a => (a.name || '').includes(kw) && a.close != null);
         return f ? Number(f.close) : fallback;
       };
+      const oilAsset = assets.find(a => (a.name || '').includes('WTI') && a.close != null && a.close !== '' && Number.isFinite(Number(a.close)));
       bofaDefaults = {
         y10: findClose('10 年期公債', 4.91),
-        oil: findClose('WTI', 84.87),
+        oil: oilAsset ? Number(oilAsset.close) : 84.87,
         cash: 3.6
       };
 
+      document.getElementById('simOilSource').textContent = oilAsset ? '採用本期資料所列 WTI 報價' : '模擬前值：$84.87（非當期報價）';
       document.getElementById('sim10ySlider').value = bofaDefaults.y10;
       document.getElementById('simOilSlider').value = bofaDefaults.oil;
       document.getElementById('simCashSlider').value = bofaDefaults.cash;
