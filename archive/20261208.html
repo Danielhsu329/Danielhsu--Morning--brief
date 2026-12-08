@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球宏觀與產業策略晨報｜2026-12-08｜機構級策略決策儀表板</title>
+  <!-- Google Fonts: Inter, Noto Sans TC & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            terminal: '#0b1120',
+            panel: '#111827',
+            panel2: '#1e293b',
+            line: '#1f2937',
+            line2: '#334155',
+            accentSky: '#38bdf8',
+            accentEmerald: '#10b981',
+            accentAmber: '#f59e0b',
+            accentRose: '#f43f5e'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom sleek dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-200 antialiased selection:bg-[#38bdf8]/30 selection:text-white">
+<!-- ARES_NAV_START -->
+<style>
+  #ares-brief-nav {
+    position: sticky;
+    top: 0;
+    z-index: 99999;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 20px;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    color: #f1f5f9;
+    border-bottom: 1px solid #334155;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #ares-brief-nav .ares-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #ares-brief-nav .ares-nav-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: #064e3b;
+    color: #6ee7b7;
+  }
+  #ares-brief-nav .ares-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #ares-brief-nav .ares-nav-btn {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+  }
+  #ares-brief-nav .ares-nav-primary {
+    background: #2563eb;
+    color: #ffffff;
+  }
+  #ares-brief-nav .ares-nav-primary:hover {
+    background: #1d4ed8;
+  }
+  #ares-brief-nav .ares-nav-secondary {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #475569;
+  }
+  #ares-brief-nav .ares-nav-secondary:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+  @media print {
+    #ares-brief-nav { display: none !important; }
+  }
+</style>
+<div id="ares-brief-nav">
+  <div class="ares-nav-left">
+    <span class="ares-nav-badge">歷史存檔</span>
+    <span>檢視日期：2026/12/08</span>
+  </div>
+  <div class="ares-nav-actions">
+    <a href="./" class="ares-nav-btn ares-nav-secondary">歷史存檔目錄</a><a href="../" class="ares-nav-btn ares-nav-primary">返回最新一期 →</a>
+  </div>
+</div>
+<!-- ARES_NAV_END -->
+
+  <!-- ==================== STICKY HEADER & CONTROL BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-[#1f2937] bg-[#0b1120]/95 backdrop-blur-md shadow-lg shadow-black/40">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand, Sync Status, Date Switcher & JSON Import -->
+      <div class="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Brand & Cutoff -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#38bdf8] to-indigo-600 text-sm font-extrabold text-slate-950 shadow-md shadow-sky-500/20">
+              MB
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight flex flex-wrap items-center gap-2">
+                <span>全球宏觀與產業策略晨報</span>
+                <span id="headerDateBadge" class="rounded-md border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[11px] font-bold text-[#38bdf8]">2026-12-08</span>
+              </h1>
+              <p class="text-[11px] font-mono-num text-slate-400 mt-0.5">
+                <span id="headerCutoff" class="text-[#38bdf8] font-semibold">2026-12-08 08:30 Asia/Taipei</span>
+              </p>
+            </div>
+          </div>
+          <!-- Three-State Sync Badge -->
+          <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/40 bg-[#f59e0b]/15 px-2.5 py-1 text-[11px] font-bold text-[#f59e0b]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#f59e0b]"></span>
+            內建 2026-12-08 基準
+          </span>
+        </div>
+
+        <!-- Historical Date Controls & JSON Import -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center rounded-xl border border-[#334155] bg-[#111827] p-0.5">
+            <button id="btnPrevDate" type="button" title="較早一期" class="rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-[#1e293b] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition">
+              ‹
+            </button>
+            <select id="dateSelect" aria-label="歷史日期切換" class="bg-transparent px-2 py-1.5 text-xs font-mono-num font-semibold text-slate-100 focus:outline-none cursor-pointer">
+              <option value="2026-12-08" class="bg-[#111827]">2026-12-08 (最新)</option>
+            </select>
+            <button id="btnNextDate" type="button" title="較新一期" class="rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-[#1e293b] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition">
+              ›
+            </button>
+          </div>
+
+          <button id="btnRefreshData" type="button" title="重新同步儲存庫資料" class="inline-flex items-center gap-1 rounded-xl border border-[#334155] bg-[#111827] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-[#38bdf8] hover:text-[#38bdf8] transition">
+            <span id="refreshIcon" class="inline-block">↻</span>
+            <span class="hidden sm:inline">重新同步</span>
+          </button>
+
+          <button id="btnOpenJsonModal" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-3 py-2 text-xs font-bold text-[#38bdf8] hover:bg-[#38bdf8]/20 transition">
+            <span class="font-mono-num">{ }</span>
+            <span>匯入 JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 6-Module Tab Navigation Bar -->
+      <nav aria-label="六大模組導覽" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-0.5 text-xs">
+        <button data-tab="all" class="module-tab shrink-0 rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1.5 font-bold text-[#38bdf8] transition">
+          全部總覽
+        </button>
+        <button data-tab="mod1" class="module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition">
+          1. 跨資產與總經
+        </button>
+        <button data-tab="mod2" class="module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition">
+          2. 美股現金流穿透
+        </button>
+        <button data-tab="mod3" class="module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition">
+          3. 台股籌碼與落底檢核
+        </button>
+        <button data-tab="mod4" class="module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition">
+          4. AI 供應鏈與光譜
+        </button>
+        <button data-tab="mod5" class="module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition">
+          5. 商品情緒與情境模擬
+        </button>
+        <button data-tab="mod6" class="module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition">
+          6. 催化劑行事曆
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Status Toast (Replaces alert) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-[#38bdf8]/40 bg-[#111827]/95 px-4 py-3 text-xs text-slate-100 shadow-2xl backdrop-blur-md">
+    <div class="flex items-center gap-2">
+      <span id="toastDot" class="h-2 w-2 shrink-0 rounded-full bg-[#38bdf8]"></span>
+      <span id="toastText" class="leading-relaxed"></span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+
+    <!-- ==================== MODULE 1: HEADLINE, 25 CROSS-ASSETS & MACRO ==================== -->
+    <section id="mod1" class="module-section space-y-6">
+      <!-- Hero Thesis Card -->
+      <div class="rounded-2xl border border-[#334155] bg-gradient-to-br from-[#111827] via-[#111827] to-[#1e293b]/70 p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-num">
+            <span class="rounded-lg border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2.5 py-1 font-bold text-[#38bdf8]">
+              晨報日期：<span id="metaDate">2026-12-08</span>
+            </span>
+            <span class="rounded-lg border border-[#334155] bg-[#0b1120] px-2.5 py-1 text-slate-300">
+              美股基準：<strong id="metaUsDate" class="text-white">2026-12-07</strong>
+            </span>
+            <span class="rounded-lg border border-[#334155] bg-[#0b1120] px-2.5 py-1 text-slate-300">
+              台股基準：<strong id="metaTwDate" class="text-white">2026-12-07</strong>
+            </span>
+            <span class="rounded-lg border border-[#334155] bg-[#0b1120] px-2.5 py-1 text-slate-300">
+              夜盤歸屬：<strong id="metaNightDate" class="text-white">2026-12-08</strong>
+            </span>
+          </div>
+          <span class="text-[11px] font-mono-num text-slate-400">MODULE 01 // EXECUTIVE MACRO</span>
+        </div>
+
+        <!-- Headline Thesis -->
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-[#38bdf8]">核心總體命題（Headline Macro Thesis）</p>
+          <h2 id="metaHeadline" class="mt-1.5 text-xl sm:text-2xl font-extrabold leading-snug text-white"></h2>
+        </div>
+
+        <!-- Stance / Confidence / Valuation Gap Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+          <div class="rounded-xl border border-[#10b981]/30 bg-[#0b1120]/80 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#10b981]">唯一配置立場（Stance）</div>
+            <p id="metaStance" class="mt-1.5 font-semibold text-slate-100 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl border border-[#f59e0b]/30 bg-[#0b1120]/80 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#f59e0b]">信心水準（Confidence）</div>
+            <p id="metaConfidence" class="mt-1.5 font-semibold text-slate-100 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl border border-[#334155] bg-[#0b1120]/80 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Valuation Gap 狀態</div>
+            <p id="metaValuationGap" class="mt-1.5 text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Key Events Boundary -->
+        <div class="rounded-xl border border-[#1f2937] bg-[#0b1120]/90 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">時序與重大事件邊界（Key Events Boundary）</h3>
+            <span class="text-[11px] text-slate-500">嚴守時間先後因果・缺數不補造</span>
+          </div>
+          <ul id="metaBoundaryList" class="space-y-1.5 text-xs text-slate-300 leading-relaxed list-disc pl-4 marker:text-[#38bdf8]"></ul>
+        </div>
+      </div>
+
+      <!-- Executive Brief Card: Top 3 Takeaways & 3 Triggers (Dynamic) -->
+      <div id="executiveBriefCard" class="rounded-2xl border border-[#1f2937] bg-[#111827] overflow-hidden shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2937] bg-[#1e293b]/50 px-5 py-3">
+          <h3 class="text-sm font-extrabold text-white">精簡版核心結論（Executive Brief｜<span id="briefDateLabel">2026-12-08</span>）</h3>
+          <span class="rounded-md bg-[#38bdf8]/15 px-2 py-0.5 text-[11px] font-mono-num font-bold text-[#38bdf8]">Top 3 要點 × 三大觸發／證偽門檻</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-5">
+          <!-- Top 3 Structural Takeaways -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">核心三大結構性要點（Top 3 Takeaways）</h4>
+            <div id="briefTakeawaysList" class="space-y-2.5 text-xs text-slate-200 leading-relaxed"></div>
+          </div>
+
+          <!-- Action & 3 Quantified Triggers -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#f59e0b]">今日主要動作與三大觸發／證偽條件（Catalyst / Trigger）</h4>
+            <div class="rounded-xl border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3.5 py-2.5 text-xs text-amber-100 leading-relaxed">
+              <strong>今日主要動作：</strong><span id="briefActionNote"></span>
+            </div>
+            <div id="briefTriggersList" class="space-y-2.5 text-xs text-slate-200 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 25 Cross-Assets Master Table -->
+      <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 space-y-4 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">25 項跨資產全市場報價總表</h3>
+            <p class="text-xs text-slate-400 mt-0.5">嚴守缺數不補造紀律：凡收盤或變動為 null 皆標註「未取得／Unclear」</p>
+          </div>
+          <div class="relative w-full md:w-64">
+            <input id="assetSearchInput" type="text" placeholder="搜尋資產名稱、類別或備註..." class="w-full rounded-xl border border-[#334155] bg-[#0b1120] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-[#38bdf8] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="assetCategoryBar" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto rounded-xl border border-[#1f2937]">
+          <table class="min-w-full divide-y divide-[#1f2937] text-xs">
+            <thead class="bg-[#1e293b]/70 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="px-3.5 py-2.5 text-left font-semibold">類別</th>
+                <th class="px-3.5 py-2.5 text-left font-semibold">資產名稱</th>
+                <th class="px-3.5 py-2.5 text-right font-semibold">最新收盤</th>
+                <th class="px-3.5 py-2.5 text-right font-semibold">單日變動</th>
+                <th class="px-3.5 py-2.5 text-left font-semibold">波段位置與市場脈絡</th>
+                <th class="px-3.5 py-2.5 text-left font-semibold">口徑備註</th>
+              </tr>
+            </thead>
+            <tbody id="assetTableBody" class="divide-y divide-[#1f2937] bg-[#0b1120]/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Dual-Column Macro Cards + Fed Policy Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Taiwan Macro -->
+        <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 space-y-3 shadow-lg">
+          <div class="flex items-center justify-between border-b border-[#1f2937] pb-2.5">
+            <h3 class="text-sm font-extrabold text-[#10b981]">台灣總體經濟指標</h3>
+            <span class="rounded-md bg-[#10b981]/15 px-2 py-0.5 text-[11px] font-mono-num text-[#10b981]">TW MACRO</span>
+          </div>
+          <div id="twMacroList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- US Macro -->
+        <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 space-y-3 shadow-lg">
+          <div class="flex items-center justify-between border-b border-[#1f2937] pb-2.5">
+            <h3 class="text-sm font-extrabold text-[#38bdf8]">美國總體經濟指標</h3>
+            <span class="rounded-md bg-[#38bdf8]/15 px-2 py-0.5 text-[11px] font-mono-num text-[#38bdf8]">US MACRO</span>
+          </div>
+          <div id="usMacroList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Fed Policy Panel -->
+        <div class="rounded-2xl border border-[#38bdf8]/30 bg-gradient-to-b from-[#111827] to-[#0b1120] p-5 space-y-4 shadow-lg">
+          <div class="flex items-center justify-between border-b border-[#1f2937] pb-2.5">
+            <h3 class="text-sm font-extrabold text-white">聯準會政策面板（Fed Policy）</h3>
+            <span class="rounded-md bg-[#f59e0b]/15 px-2 py-0.5 text-[11px] font-mono-num font-bold text-[#f59e0b]">FOMC</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3">
+              <div class="text-[11px] text-slate-400">現行利率區間</div>
+              <div id="fedRateRange" class="mt-1 font-mono-num text-base font-extrabold text-white"></div>
+            </div>
+            <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3">
+              <div class="text-[11px] text-slate-400">有效聯邦基金利率 (EFFR)</div>
+              <div id="fedEffr" class="mt-1 font-mono-num text-base font-extrabold text-[#38bdf8]"></div>
+            </div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3">
+              <span class="text-slate-400">下次 FOMC 會議：</span>
+              <strong id="fedNextMeeting" class="font-mono-num text-white"></strong>
+            </div>
+            <div class="rounded-xl border border-[#f59e0b]/30 bg-[#f59e0b]/10 p-3">
+              <div class="text-[11px] font-bold text-[#f59e0b]">市場隱含機率定價</div>
+              <p id="fedProb" class="mt-1 text-amber-100 leading-relaxed"></p>
+            </div>
+            <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3">
+              <div class="text-[11px] font-bold text-slate-400">Policy Gap 狀態</div>
+              <p id="fedPolicyGap" class="mt-1 text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">Top 3 金融條件驅動因子</div>
+            <ol id="fedDriversList" class="space-y-1.5 text-xs text-slate-300 leading-relaxed list-decimal pl-4 marker:text-[#38bdf8] marker:font-mono"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2: US CASHFLOW PENETRATION & ROTATION ==================== -->
+    <section id="mod2" class="module-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2937] pb-3">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold text-[#38bdf8]">MODULE 02 // US CASHFLOW PENETRATION</span>
+          <h2 class="text-xl font-extrabold text-white">美股七大指標企業現金流穿透與板塊輪動</h2>
+        </div>
+        <span class="text-xs text-slate-400">單位：十億美元（$B）｜聚焦 CapEx 吞噬 FCF 與外部融資警訊</span>
+      </div>
+
+      <!-- Chart.js Grouped Bar Chart -->
+      <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 shadow-lg">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">CFO、CapEx、FCF 與扣 SBC 後 FCF 對比圖</h3>
+          <span class="text-[11px] font-mono-num text-slate-400">GOOGL / META / AMZN 單季 FCF 全面轉負</span>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="usCashflowChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 12-Column Financial Detail Table -->
+      <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 space-y-3 shadow-lg">
+        <h3 class="text-sm font-bold text-white">美股七家指標企業完整財務穿透明細表</h3>
+        <div class="overflow-x-auto rounded-xl border border-[#1f2937]">
+          <table class="min-w-full divide-y divide-[#1f2937] text-xs">
+            <thead class="bg-[#1e293b]/70 text-[11px] text-slate-400">
+              <tr>
+                <th class="px-3 py-2.5 text-left font-semibold">Ticker / 期別</th>
+                <th class="px-3 py-2.5 text-right font-semibold">營收 ($B)</th>
+                <th class="px-3 py-2.5 text-right font-semibold">淨利 ($B)</th>
+                <th class="px-3 py-2.5 text-right font-semibold">D&amp;A</th>
+                <th class="px-3 py-2.5 text-right font-semibold">SBC</th>
+                <th class="px-3 py-2.5 text-right font-semibold">WC 變動</th>
+                <th class="px-3 py-2.5 text-right font-semibold">CFO</th>
+                <th class="px-3 py-2.5 text-right font-semibold">CapEx</th>
+                <th class="px-3 py-2.5 text-right font-semibold">FCF</th>
+                <th class="px-3 py-2.5 text-right font-semibold">FCF/CFO</th>
+                <th class="px-3 py-2.5 text-right font-semibold">扣 SBC FCF</th>
+                <th class="px-3 py-2.5 text-left font-semibold min-w-[220px]">融資／資產負債表警訊</th>
+              </tr>
+            </thead>
+            <tbody id="usCashflowTableBody" class="divide-y divide-[#1f2937] bg-[#0b1120]/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sector Rotation 3-Column Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-4 space-y-2">
+          <div class="text-xs font-bold text-[#38bdf8]">相對價格證據（Relative Price）</div>
+          <p id="rotRelativePrice" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+        <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-4 space-y-2">
+          <div class="text-xs font-bold text-[#10b981]">ETF 直接資金流（Direct Flows）</div>
+          <p id="rotDirectFlows" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+        <div class="rounded-2xl border border-[#f59e0b]/30 bg-[#111827] p-4 space-y-2">
+          <div class="text-xs font-bold text-[#f59e0b]">關鍵反證與約束（Counter-Evidence）</div>
+          <p id="rotCounterEvidence" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 3: TAIWAN MARKET & BOTTOM CHECKLIST ==================== -->
+    <section id="mod3" class="module-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2937] pb-3">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold text-[#38bdf8]">MODULE 03 // TWSE · TPEx · TAIFEX</span>
+          <h2 class="text-xl font-extrabold text-white">台灣三家交易所籌碼與互動式五項落底訊號檢核器</h2>
+        </div>
+        <span class="text-xs text-slate-400">自動將 JSON 十億元（twd_bn）×10 精確換算為「億元」</span>
+      </div>
+
+      <!-- Taiwan 12 KPI Grid -->
+      <div id="twKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Taiwan Spot & Futures Note -->
+      <div class="rounded-xl border border-[#334155] bg-[#111827] p-4 text-xs text-slate-300 leading-relaxed">
+        <span class="font-bold text-[#38bdf8]">盤後籌碼口徑總註：</span>
+        <span id="twSpotNote"></span>
+      </div>
+
+      <!-- Interactive 5-Signal Bottom Checklist -->
+      <div class="rounded-2xl border border-[#334155] bg-[#111827] p-5 space-y-4 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">互動式台股五項籌碼落底訊號檢核器</h3>
+            <p class="text-xs text-slate-400 mt-0.5">點擊下方任意卡片可手動勾選模擬「假設已達標」，即時重算進度條與策略判讀</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="bottomScoreBadge" class="rounded-lg border px-3 py-1.5 text-xs font-mono-num font-bold"></span>
+            <button id="btnResetChecklist" type="button" class="rounded-lg border border-[#334155] bg-[#0b1120] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#38bdf8] hover:text-white transition">
+              重設實況
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar & Dynamic Verdict -->
+        <div class="space-y-2">
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-[#0b1120] border border-[#1f2937]">
+            <div id="bottomProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 20%;"></div>
+          </div>
+          <p id="bottomVerdictText" class="text-xs font-semibold text-slate-200"></p>
+        </div>
+
+        <!-- 5 Interactive Cards -->
+        <div id="bottomSignalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4: AI SUPPLY CHAIN & SPECTRUM MATRIX ==================== -->
+    <section id="mod4" class="module-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2937] pb-3">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold text-[#38bdf8]">MODULE 04 // AI HARDWARE VALUE CHAIN</span>
+          <h2 class="text-xl font-extrabold text-white">AI 供應鏈財務對決與八大光譜矩陣</h2>
+        </div>
+        <span class="text-xs text-slate-400">營運資金閉環、合約負債與跨次產業傳導時序</span>
+      </div>
+
+      <!-- Dual-Mode Chart Card -->
+      <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 space-y-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="inline-flex rounded-xl border border-[#334155] bg-[#0b1120] p-1 text-xs">
+            <button id="btnAiModeMargins" type="button" class="rounded-lg bg-[#38bdf8]/20 px-3 py-1.5 font-bold text-[#38bdf8] transition">
+              獲利能力（毛利率 vs 營益率 %）
+            </button>
+            <button id="btnAiModeCashflow" type="button" class="rounded-lg px-3 py-1.5 font-medium text-slate-400 hover:text-white transition">
+              現金流對比（CFO / CapEx / FCF 億元）
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="excludeTsmcCheck" type="checkbox" class="h-4 w-4 rounded border-[#334155] bg-[#0b1120] accent-[#38bdf8]" />
+            <span>排除台積電（2330）以利小股縮放</span>
+          </label>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="aiSupplyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 5 Core Supply Chain Companies Working Capital Table -->
+      <div class="rounded-2xl border border-[#1f2937] bg-[#111827] p-5 space-y-3 shadow-lg">
+        <h3 class="text-sm font-bold text-white">七大核心 AI 供應鏈營運資金與現金流明細（新台幣億元）</h3>
+        <div class="overflow-x-auto rounded-xl border border-[#1f2937]">
+          <table class="min-w-full divide-y divide-[#1f2937] text-xs">
+            <thead class="bg-[#1e293b]/70 text-[11px] text-slate-400">
+              <tr>
+                <th class="px-3 py-2.5 text-left font-semibold">公司 / 代號</th>
+                <th class="px-3 py-2.5 text-right font-semibold">最新月營收 (億)</th>
+                <th class="px-3 py-2.5 text-right font-semibold">毛利 / 營益率</th>
+                <th class="px-3 py-2.5 text-right font-semibold">現金 (億)</th>
+                <th class="px-3 py-2.5 text-right font-semibold">AR (億) / DSO</th>
+                <th class="px-3 py-2.5 text-right font-semibold">存貨 (億) / DIO</th>
+                <th class="px-3 py-2.5 text-right font-semibold">合約負債 (億)</th>
+                <th class="px-3 py-2.5 text-right font-semibold">CFO / CapEx / FCF (億)</th>
+                <th class="px-3 py-2.5 text-left font-semibold min-w-[210px]">營運資金評語</th>
+              </tr>
+            </thead>
+            <tbody id="aiCompaniesTableBody" class="divide-y divide-[#1f2937] bg-[#0b1120]/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 8 Spectrum Matrix Tiered Cards -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-white">八大次產業傳導光譜矩陣（依研究順位 1 → 8 排序）</h3>
+        <div id="spectrumMatrixGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 5: COMMODITIES, BOFA SIMULATOR & SCENARIOS ==================== -->
+    <section id="mod5" class="module-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2937] pb-3">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold text-[#38bdf8]">MODULE 05 // COMMODITIES · REGIME · ALLOCATION</span>
+          <h2 class="text-xl font-extrabold text-white">商品電力、美銀三條件多頭重啟模擬器與三大情境配置</h2>
+        </div>
+        <span class="text-xs text-slate-400">能源通膨 × 機構現金水位 × 動態資產權重</span>
+      </div>
+
+      <!-- 4 Commodity & Sentiment Cards -->
+      <div id="commodityCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+      <!-- Interactive BofA 3-Condition Bull Restart Simulator -->
+      <div class="rounded-2xl border border-[#38bdf8]/40 bg-gradient-to-br from-[#111827] via-[#0b1120] to-sky-950/20 p-5 space-y-4 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">互動式美銀「趨勢性多頭重啟」三條件模擬器</h3>
+            <p class="text-xs text-slate-400 mt-0.5">預設帶入 2026-12-08 實數基準（10Y 5.02%、WTI $81.59、美銀 FMS 現金 3.6%），拖動滑桿即時測試 Regime 切換</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="bofaVerdictBadge" class="rounded-lg border px-3 py-1.5 text-xs font-bold"></span>
+            <button id="btnResetBofa" type="button" class="rounded-lg border border-[#334155] bg-[#111827] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#38bdf8] hover:text-white transition">
+              還原實數
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <!-- Slider 1: US 10Y Yield -->
+          <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-200">1. 美債 10Y 殖利率（門檻 &lt; 4.50%）</span>
+              <span id="sim10yVal" class="font-mono-num text-sm font-extrabold text-[#f59e0b]">5.02%</span>
+            </div>
+            <input id="sim10ySlider" type="range" min="3.50" max="5.80" step="0.01" value="5.02" class="w-full accent-[#38bdf8] cursor-pointer" />
+            <div class="flex justify-between text-[11px] font-mono-num text-slate-500">
+              <span>3.50%</span>
+              <span id="sim10yStatus" class="font-bold"></span>
+              <span>5.80%</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: WTI Oil -->
+          <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-200">2. WTI 原油價格（門檻 &lt; $80.00）</span>
+              <span id="simOilVal" class="font-mono-num text-sm font-extrabold text-[#f59e0b]">$81.59</span>
+            </div>
+            <input id="simOilSlider" type="range" min="60" max="110" step="0.01" value="81.59" class="w-full accent-[#38bdf8] cursor-pointer" />
+            <div class="flex justify-between text-[11px] font-mono-num text-slate-500">
+              <span>$60</span>
+              <span id="simOilStatus" class="font-bold"></span>
+              <span>$110</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: BofA FMS Cash -->
+          <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-200">3. 美銀 FMS 現金水位（門檻 &ge; 4.0%）</span>
+              <span id="simCashVal" class="font-mono-num text-sm font-extrabold text-[#f43f5e]">3.6%</span>
+            </div>
+            <input id="simCashSlider" type="range" min="2.5" max="6.0" step="0.1" value="3.6" class="w-full accent-[#38bdf8] cursor-pointer" />
+            <div class="flex justify-between text-[11px] font-mono-num text-slate-500">
+              <span>2.5%</span>
+              <span id="simCashStatus" class="font-bold"></span>
+              <span>6.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="bofaTacticalNote" class="rounded-xl border border-[#1f2937] bg-[#0b1120]/80 px-4 py-3 text-xs text-slate-300 leading-relaxed"></div>
+      </div>
+
+      <!-- 3 Scenarios Interactive Cards + Doughnut Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 space-y-3">
+          <h3 class="text-sm font-bold text-white">三大情境推演（點擊卡片切換右側配置甜甜圈圖）</h3>
+          <div id="scenarioCardsContainer" class="space-y-3"></div>
+        </div>
+        <div class="lg:col-span-5 rounded-2xl border border-[#1f2937] bg-[#111827] p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 id="scenarioChartTitle" class="text-sm font-extrabold text-white">基準情境（Base）配置權重</h3>
+              <span id="scenarioChartProb" class="rounded-md bg-[#38bdf8]/15 px-2.5 py-0.5 text-xs font-mono-num font-bold text-[#38bdf8]">55%</span>
+            </div>
+            <p id="scenarioChartSub" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+          <div class="relative mx-auto my-4 h-60 w-60 sm:h-64 sm:w-64">
+            <canvas id="scenarioDonutChart"></canvas>
+          </div>
+          <div id="scenarioAllocLegend" class="grid grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 6: 4-WEEK CATALYSTS CALENDAR ==================== -->
+    <section id="mod6" class="module-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1f2937] pb-3">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold text-[#38bdf8]">MODULE 06 // 4-WEEK CATALYST TIMELINE</span>
+          <h2 class="text-xl font-extrabold text-white">未來四週關鍵催化劑行事曆</h2>
+        </div>
+        <div class="w-full sm:w-64">
+          <input id="catalystSearchInput" type="text" placeholder="搜尋事件、日期或關鍵門檻..." class="w-full rounded-xl border border-[#334155] bg-[#111827] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-[#38bdf8] focus:outline-none" />
+        </div>
+      </div>
+
+      <div id="catalystsList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-12 border-t border-[#1f2937] bg-[#0b1120] py-6 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-7xl px-4">
+      《全球宏觀與產業策略晨報》互動決策終端｜Danielhsu Morning Brief｜嚴格區分事實、傳導模型與作者判斷，缺數不補造。
+    </div>
+  </footer>
+
+  <!-- ==================== JSON IMPORT MODAL ==================== -->
+  <div id="jsonModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl border border-[#334155] bg-[#111827] p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[#1f2937] pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">手動匯入晨報 JSON 即時預覽</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">貼上完整合法的六大模組 JSON 物件，或直接上傳 .json 檔案即可即時切換儀表板資料</p>
+        </div>
+        <button id="btnCloseJsonModal" type="button" class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-400 hover:bg-[#1e293b] hover:text-white">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-[#334155] bg-[#0b1120] px-3.5 py-2.5 text-xs">
+        <span class="text-slate-400">從本機選擇晨報 JSON 檔：</span>
+        <label class="cursor-pointer rounded-lg border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-3 py-1 font-bold text-[#38bdf8] hover:bg-[#38bdf8]/20 transition">
+          上傳 .json 檔案
+          <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+      <textarea id="jsonInputArea" rows="10" placeholder='{"meta": {"date": "2026-12-08", ...}}' class="w-full rounded-xl border border-[#334155] bg-[#0b1120] p-3 font-mono-num text-xs text-[#38bdf8] focus:border-[#38bdf8] focus:outline-none"></textarea>
+      <div id="jsonErrorMsg" class="hidden rounded-lg border border-[#f43f5e]/40 bg-[#f43f5e]/15 px-3 py-2 text-xs text-[#f43f5e]"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="btnLoadSampleJson" type="button" class="rounded-lg border border-[#334155] bg-[#0b1120] px-3 py-1.5 text-xs text-slate-300 hover:border-[#38bdf8] hover:text-white transition">
+          填入目前 JSON
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelJson" type="button" class="rounded-lg border border-[#334155] px-3.5 py-1.5 text-xs text-slate-300 hover:bg-[#1e293b]">取消</button>
+          <button id="btnApplyJson" type="button" class="rounded-lg bg-[#38bdf8] px-4 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-sky-300 transition">套用並渲染</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD ENGINE SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN DEFAULT_DATA (2026-12-08 EXACT VERBATIM JSON)
+    // =========================================================================
+    const DEFAULT_DATA = {
+  "meta": {
+    "date": "2026-12-08",
+    "cutoff_taipei": "2026-12-08 08:30 Asia/Taipei",
+    "us_trade_date": "2026-12-07",
+    "tw_trade_date": "2026-12-07",
+    "night_futures_official_date": "2026-12-08",
+    "key_events_boundary": [
+      "2026-12-07 美股全面收黑且個股利空爆裂：Tesla 與 SpaceX 合併談判正式破局（雙方特別委員會解散），拖累特斯拉暴跌逾 10%；輝達 (NVDA) 受 12/04 Form NT 10-Q 遲交及內控重大缺失、出口管制與國會聽證審查壓力延燒，續跌 5.72% 收 $130.87、TSM ADR 跌 4.91% 收 $340.80；費半 (SOX) 跌 3.96% (-370.64) 收 8,991.85 失守 9,000 點，S&P 500 跌 1.00% (-74.53) 收 7,222.54、那斯達克跌 1.49% (-360.74) 收 23,826.04、道瓊跌 0.67% (-340.18) 收 50,420.61，VIX 急升 11.26% 至 24.11。",
+      "2026-12-07 債匯油金與宏觀數據：10Y 美債市場收盤約 5.02%（5.02%–5.03%）、2Y 約 4.81%、30Y 約 5.38%，2s10s 正斜率 +21 bps；10Y TIPS 實質利率報 2.89%–2.91%（美銀 Hartnett 示警逼近「債券刺破泡沫」區）；WTI 跌 1.88% 結算 $81.59、布蘭特跌 1.90% 結算 $89.89（跌破 $90）；COMEX 期銅跌 1.95% 收 $5.469/磅、天然氣收約 $3.50、黃金收約 $3,780.45、比特幣反彈穩於 $47,632；Fed G.19 公布 10 月消費者信貸年率增 1.4%（循環信貸減 2.6%）。",
+      "2026-12-07 台股現貨創史上第 4 大單日跌點：加權重挫 2,077.18 點 (-5.07%) 收全日最低 38,886.28 點，一口氣失守 40,000、39,000 與年線（約 39,977 點），台積電跌 120 元 (-5.31%) 收 2,140 元（創史上第 3 大跌點），台達電等高價 AI 股觸及跌停；櫃買跌 5.59% (-17.77) 收 300.13 點；上市成交 6,606.36 億（含 ETF 全市場約 6,887.97 億）、上櫃成交 1,127.26 億；三大法人賣超上市 207.31 億（外資 -107.07 億、投信 -67.79 億、自營商 -32.46 億含避險 -21.20 億）；上市融資大減 93.41 億至 4,276.40 億（維持率 159.44%）；台指期日盤收 38,887 點（正價差 0.72 點）、外資期貨淨空單大減 6,608 口至 96,978 口、選擇權未平倉 P/C Ratio 降至 54.86%、央行台幣逆勢微升 2.6 分收 32.955 元。",
+      "2026-12-08 05:00 台指期夜盤（官方歸屬今日 12/08）與基本面亮點：受費半跌破 9,000 與 TSM ADR 續挫至 $340.80 拖累，台指期夜盤開 38,911 點後翻黑收 38,534 點 (-377 點 / -0.97%)，小台夜盤收 38,535 點、台積電期夜盤收 2,130 點；基本面方面，智邦 (2345) 11 月營收 465.99 億 (+106.61% YoY) 連 4 月破 400 億創高、奇鋐 (3017) 11 月營收 241.31 億 (+38.82% YoY) 連 5 月創高、台達電 (2308) 12/07 法說揭露今年 AI 資料中心營收比重將首破 50%；今日 12/08 進入 FOMC 會議首日並將公布台灣 11 月 CPI。"
+    ],
+    "headline_thesis": "台股失守 39,000 與年線創史上第 4 大跌點，夜盤續探 38,534；費半跌破 9,000 且特斯拉 SpaceX 合併破局拖累科技股，靜待 12/09 FOMC 與輝達 10-Q 雙重定調",
+    "stance": "高度防禦偏現金（High Defensive／台股融資單日大減 93.4 億且外資期空跌破 10 萬口，惟加權與費半雙破關鍵防線、VIX 飆上 24.11，12/09 FOMC、輝達 10-Q 展延大限與博通財報落地前嚴控風險部位，切忌搶短槓桿）",
+    "confidence": "極高事件風險／今起進入 FOMC 兩日會議（12/09 決策・輝達 10-Q 大限・博通財報・12/10 CPI）",
+    "valuation_gap_status": "FactSet 2026-12-04 最新 Earnings Insight 報告顯示 S&P 500 Forward 12M P/E 報 17.5x（低於 5 年均值 19.7x 與 10 年均值 19.1x），經 12/07 S&P 500 再跌 1.00% 至 7,222.54 後估值略下修至約 17.3x（盈餘殖利率約 5.77%），對比 12/07 10Y 美債約 5.02% 盈餘利差仍僅約 +75 bps；NYU Damodaran 11/01 口徑隱含 ERP 報 4.41%（Rf 4.94%、隱含權益成本約 9.35%）",
+    "executive_brief": {
+      "top_3_takeaways": [
+        "台股創史上第 4 大跌點後夜盤續探 38,534，惟去槓桿與營收基本面出現背離支撐：12/07 加權重挫 2,077.18 點 (-5.07%) 收 38,886.28 失守年線，上市融資單日急清 93.41 億（維持率降至 159.44%）且外資期貨淨空單回補 6,608 口跌破十萬口至 96,978 口、台幣逆勢小升收 32.955；同晚智邦 11 月營收 465.99 億 (+106.6% YoY)、奇鋐 241.31 億 (+38.8% YoY) 雙創歷史新高，台達電法說亦指 AI 資料中心營收佔比首破 50%。",
+        "美股科技利空疊加導致費半失守 9,000 點，避險情緒升溫：Tesla 與 SpaceX 合併談判於 12/07 正式破局拖累特斯拉重挫逾 10%，輝達 (NVDA) 因 10-Q 遲交與內控缺失、出口審查聽證壓力未除續跌 5.72% 收 $130.87，TSM ADR 跌 4.91% 收 $340.80；費半跌 3.96% 收 8,991.85、VIX 飆升 11.26% 至 24.11，短線風險資產仍受估值與治理雙重折價。",
+        "今日 (12/08) 進入 FOMC 兩日會議首日，市場緊盯明日 (12/09) 利率與點陣圖及輝達 10-Q 大限：CME FedWatch 反映明日升息 1 碼至 4.00%–4.25% 機率約 95%，10Y 美債守 5.02%、TIPS 實質利率約 2.89%–2.91% 逼近美銀「債券刺破泡沫」警戒區；今午另將揭曉台灣 11 月 CPI。"
+      ],
+      "action_note": "今日 (12/08) 台股受夜盤收低 38,534 點與費半破 9,000 影響，早盤預期再測 38,000–38,500 支撐區；操作上嚴守高度防禦，切忌在明日 12/09「FOMC 決策＋輝達 10-Q 補件大限＋博通財報」及週四 12/10「美國 11 月 CPI＋台積電等 11 月營收」重大催化劑落地前動用槓桿或搶短。保留高現金與短中債底倉，若出現非理性融資追繳錯殺，僅限於 FOMC/10-Q 過關後分批低接高現金轉換瓶頸龍頭（台積電、台達電、奇鋐、台光電、欣興）。",
+      "triggers": [
+        {
+          "title": "輝達 10-Q 展延大限與博通財測檢驗（明日 12/09）",
+          "detail": "明日 12/09 輝達能否如期交出 Q3 Form 10-Q 且未見財報數字重編，搭配博通 (AVGO) AI ASIC 財測能否協助 SOX 重返 9,000 點上方。"
+        },
+        {
+          "title": "台股融資去化與外資期空回補（本週 12/08–12/11）",
+          "detail": "觀察台股融資續降（繼 12/07 減 93.4 億後能否續清浮額）、外資期貨淨空單自 96,978 口持續回補跌破 60,000 口、上櫃成交額重返 1,200 億上方且 P/C Ratio 回升。"
+        },
+        {
+          "title": "12/09 FOMC × 12/10 CPI × 美銀三條件門檻",
+          "detail": "若 12/09 升 1 碼後釋出近終點／觀察訊號且 12/10 CPI 降溫推落 10Y <4.50%、WTI <$80 → 啟動多頭重啟；反之若 10Y >5.20% 或 HY OAS >400 bps → AI 權重降至 10% 以下。"
+        }
+      ]
+    }
+  },
+  "cross_assets_and_macro": {
+    "assets": [
+      {
+        "category": "美股指數",
+        "name": "S&P 500",
+        "close": 7222.54,
+        "daily_chg": "-1.00% (-74.53)",
+        "range_note": "12/07 受特斯拉與半導體殺盤拖累續跌 1.00%，失守 7,250",
+        "note": "12/07 美股收盤（NYSE）"
+      },
+      {
+        "category": "美股指數",
+        "name": "道瓊工業 (DJIA)",
+        "close": 50420.61,
+        "daily_chg": "-0.67% (-340.18)",
+        "range_note": "12/07 傳統藍籌相對抗跌，守穩 50,400 點上方",
+        "note": "12/07 美股收盤（NYSE）"
+      },
+      {
+        "category": "美股指數",
+        "name": "那斯達克綜合 (IXIC)",
+        "close": 23826.04,
+        "daily_chg": "-1.49% (-360.74)",
+        "range_note": "12/07 特斯拉與 SpaceX 合併破局暴跌逾 10% 疊加輝達續挫，指數失守 24,000",
+        "note": "12/07 美股收盤（NASDAQ）"
+      },
+      {
+        "category": "美股指數",
+        "name": "費城半導體 (SOX)",
+        "close": 8991.85,
+        "daily_chg": "-3.96% (-370.64)",
+        "range_note": "12/07 輝達續跌 5.72% ($130.87)、TSM ADR 跌 4.91% ($340.80)，費半失守 9,000 關卡",
+        "note": "12/07 美股收盤（PHLX）"
+      },
+      {
+        "category": "台股指數",
+        "name": "台灣加權指數 (TAIEX)",
+        "close": 38886.28,
+        "daily_chg": "-5.07% (-2,077.18)",
+        "range_note": "12/07 創史上第 4 大單日跌點並收最低，失守 40,000、39,000 與年線（約 39,977）",
+        "note": "12/07 上市獨立母體收盤（TWSE）；成交 6,606.36 億（含 ETF 全市場 6,887.97 億）"
+      },
+      {
+        "category": "台股指數",
+        "name": "台灣櫃買指數 (TPEx)",
+        "close": 300.13,
+        "daily_chg": "-5.59% (-17.77)",
+        "range_note": "12/07 急殺險守 300 點關卡，成交額萎縮至 1,127.26 億跌破 1,200 億門檻",
+        "note": "12/07 上櫃獨立母體收盤（TPEx）"
+      },
+      {
+        "category": "台股期貨",
+        "name": "台指期日盤（近月）",
+        "close": 38887,
+        "daily_chg": "-4.41% (-1,795)",
+        "range_note": "12/07 日盤重挫 1,795 點收 38,887，與現貨轉呈極微正價差 +0.72 點；台指 VIX 飆升至 42.77",
+        "note": "12/07 日盤收盤（TAIFEX）"
+      },
+      {
+        "category": "台股期貨",
+        "name": "台指期夜盤（近月）",
+        "close": 38534,
+        "daily_chg": "-0.97% (-377)",
+        "range_note": "12/08 05:00 收盤較開盤參考價 38,911 跌 377 點（小台 38,535、台積電期 2,130）",
+        "note": "12/08 05:00 收盤，官方歸屬今日 12/08 週二交易日（TAIFEX）"
+      },
+      {
+        "category": "美債利率",
+        "name": "美國 2 年期公債殖利率",
+        "close": 4.81,
+        "daily_chg": "+2 bps (vs 12/04 FRED 4.79%)",
+        "range_note": "12/07 FOMC 會議前夕守 4.80%–4.81% 高檔，反映明日升息 1 碼高度定價",
+        "note": "12/07 市場收盤約 4.81%（FRED DGS2 官方最新 12/04 為 4.79%）"
+      },
+      {
+        "category": "美債利率",
+        "name": "美國 10 年期公債殖利率",
+        "close": 5.02,
+        "daily_chg": "+1 bp (vs 12/04 FRED 5.01%)",
+        "range_note": "12/07 現貨指標報 5.02%–5.03%，持續站於 5.00% 估值警戒線上方",
+        "note": "12/07 市場收盤約 5.02%（FRED DGS10 官方最新 12/04 為 5.01%）"
+      },
+      {
+        "category": "美債利率",
+        "name": "美國 30 年期公債殖利率",
+        "close": 5.38,
+        "daily_chg": "+1 bp (vs 12/04 5.37%)",
+        "range_note": "12/07 長端殖利率維持於 5.38%–5.39% 區間整理",
+        "note": "12/07 市場收盤約 5.38%（FRED 官方最新 12/04 為 5.37%）"
+      },
+      {
+        "category": "美債利率",
+        "name": "美債 2s10s 利差",
+        "close": 21,
+        "daily_chg": "-1 bp",
+        "range_note": "12/07 10Y (5.02%) 減 2Y (4.81%) 計算，曲線正斜率維持 +21 bps",
+        "note": "12/07 市場收盤實數計算（單位：bps）"
+      },
+      {
+        "category": "美債利率",
+        "name": "10 年期 TIPS 實質利率",
+        "close": 2.89,
+        "daily_chg": "持平 (~2.89%–2.91%)",
+        "range_note": "處 2.89%–2.91% 緊縮區間（FRED DFII10 最新 12/03 報 2.95%）；逼近美銀「債券刺破泡沫」區",
+        "note": "12/07 市場參考報價約 2.89%（FRED DFII10 12/03 官方 2.95%）"
+      },
+      {
+        "category": "美債利率",
+        "name": "10 年期平衡通膨率",
+        "close": 2.13,
+        "daily_chg": "+1 bp",
+        "range_note": "10Y 名目 (5.02%) 減 10Y TIPS (2.89%) 實數計算",
+        "note": "12/07 實數計算（%）"
+      },
+      {
+        "category": "信用利差",
+        "name": "美國高收益債 OAS (HY)",
+        "close": 348,
+        "daily_chg": "0 bps (12/03 官方最新值)",
+        "range_note": "FRED/ICE BAMLH0A0HYM2 最新官方公布值 3.48%（低於長期均值 515 bps；12/04–07 待補登）",
+        "note": "最新官方 FRED/ICE 公布值（12/03 結算 3.48%，尚未見 12/04–07 更新）"
+      },
+      {
+        "category": "信用利差",
+        "name": "美國投資級債 OAS (IG)",
+        "close": 93,
+        "daily_chg": "0 bps (12/03 官方最新值)",
+        "range_note": "FRED/ICE BAMLC0A0CM 最新官方公布值 0.93%（低於長期均值 145 bps；12/04–07 待補登）",
+        "note": "最新官方 FRED/ICE 公布值（12/03 結算 0.93%，尚未見 12/04–07 更新）"
+      },
+      {
+        "category": "波動率",
+        "name": "Cboe VIX 恐慌指數",
+        "close": 24.11,
+        "daily_chg": "+11.26% (+2.44)",
+        "range_note": "12/07 自前收 21.67 再飆升 11.26% 至 24.11，科技殺盤推動避險需求急升",
+        "note": "12/07 Cboe 官方收盤 24.11"
+      },
+      {
+        "category": "外匯",
+        "name": "美元指數 (DXY)",
+        "close": 104.67,
+        "daily_chg": "-0.22% (104.63–104.82)",
+        "range_note": "12/07 ICE 現貨小幅回落至 104.63–104.67 區間，仍處高檔整理等待 FOMC",
+        "note": "12/07 ICE DXY 收盤約 104.67"
+      },
+      {
+        "category": "外匯",
+        "name": "新台幣兌美元 (USD/TWD)",
+        "close": 32.955,
+        "daily_chg": "+0.08%（升 2.6 分）",
+        "range_note": "12/07 盤中隨台股大跌一度貶破 33 元觸 33.042，隨後出口商拋匯與央行守備拉回升收 32.955",
+        "note": "12/07 中央銀行 16:00 銀行間收盤匯率"
+      },
+      {
+        "category": "大宗商品",
+        "name": "WTI 原油",
+        "close": 81.59,
+        "daily_chg": "-1.88% (-$1.56)",
+        "range_note": "12/07 供給前景與全球緊縮憂慮壓過中東航運緊張，NYMEX 結算跌至 $81.59",
+        "note": "12/07 NYMEX 近月期貨結算價"
+      },
+      {
+        "category": "大宗商品",
+        "name": "布蘭特原油",
+        "close": 89.89,
+        "daily_chg": "-1.90% (-$1.74)",
+        "range_note": "12/07 跌破 $90 關卡收 $89.89，惟荷姆茲海峽封鎖與美伊風險仍提供下檔支撐",
+        "note": "12/07 ICE Brent 近月期貨結算價"
+      },
+      {
+        "category": "大宗商品",
+        "name": "美國亨利港天然氣",
+        "close": 3.5,
+        "daily_chg": "-4.19% (-$0.153 vs 12/04)",
+        "range_note": "12/07 受 12 月下旬暖冬氣象預報壓抑跌至 $3.48–$3.52/MMBtu 區間",
+        "note": "12/07 NYMEX 亨利港天然氣結算約 $3.50/MMBtu"
+      },
+      {
+        "category": "大宗商品",
+        "name": "COMEX 期銅",
+        "close": 5.469,
+        "daily_chg": "-1.95% (-$0.111)",
+        "range_note": "12/07 受全球風險資產拋售與 FOMC 前觀望拖累收跌 1.95% 至 $5.469/磅",
+        "note": "12/07 COMEX 近月期銅結算價"
+      },
+      {
+        "category": "避險與加密",
+        "name": "黃金現貨 (XAUUSD)",
+        "close": 3780.45,
+        "daily_chg": "-0.26% (-$9.98)",
+        "range_note": "12/07 FOMC 前夕逢高獲利了結與實質利率高企壓抑，於 $3,761–$3,803 區間整理收約 $3,780.45",
+        "note": "12/07 黃金現貨／期貨參考收盤"
+      },
+      {
+        "category": "避險與加密",
+        "name": "比特幣 (BTC)",
+        "close": 47632.0,
+        "daily_chg": "+2.71% (24h 持穩回升)",
+        "range_note": "12/07 延續週末反彈持穩於 $46,500–$47,632 區間，暫脫離日前量子密碼恐慌低點",
+        "note": "12/07 24 小時參考區間高檔約 $47,632"
+      }
+    ],
+    "macro_indicators": [
+      {
+        "region": "台灣",
+        "indicator": "11 月製造業 PMI / NMI（中經院）",
+        "period": "2026-11",
+        "actual": "58.6% / 55.3%",
+        "prior_or_est": "製造業月減 3.9 pp（連 14 紅）／NMI 連 21 紅",
+        "note": "12/01 中經院公布；PMI 創 2026 年 4 月來最慢擴張但仍穩高於榮枯線"
+      },
+      {
+        "region": "台灣",
+        "indicator": "2026 全年 GDP 預測（主計總處）",
+        "period": "2026 全年",
+        "actual": "+13.28%",
+        "prior_or_est": "2027 年預估 +6.51%（2026 CPI 估 2.07%、2027 估 1.96%）",
+        "note": "11/27 主計總處公布；11 月台灣 CPI 訂今日 (12/08) 公布"
+      },
+      {
+        "region": "台灣",
+        "indicator": "10 月景氣對策信號",
+        "period": "2026-10",
+        "actual": "40 分（紅燈）",
+        "prior_or_est": "月減 1 分，連 11 紅創最長周期",
+        "note": "11/27 國發會公布；持續印證高成長週期"
+      },
+      {
+        "region": "台灣",
+        "indicator": "海關出口／外銷訂單",
+        "period": "2026-10",
+        "actual": "967.6 億 / 1238.2 億美元",
+        "prior_or_est": "年增 +58.9% / +78.3%",
+        "note": "資通接單 +107.2%、電子 +89.8%；11 月海關出口訂明日 (12/09) 公布"
+      },
+      {
+        "region": "美國",
+        "indicator": "非農就業 (NFP)／失業率",
+        "period": "2026-11",
+        "actual": "-0.6 萬 / 4.0%",
+        "prior_or_est": "預期 +8.6–9.0 萬 / 前值下修至 +14.4 萬（ADP +7.6 萬）",
+        "note": "12/04 BLS 公布；意外轉負減 6,000 人且 9–10 月合計下修 7.8 萬人，惟失業率降至 4.0% 形成背離"
+      },
+      {
+        "region": "美國",
+        "indicator": "密大消費者信心指數（初值）",
+        "period": "2026-12 初值",
+        "actual": "55.7",
+        "prior_or_est": "預期 53.0 / 11 月終值 51.5（月增 8.2% 創 10 個月高）",
+        "note": "12/04 公布；預期指數跳升至 58.8，1 年通膨預期降至 3.5%（前 3.7%）、5 年降至 3.2%（前 3.3%）"
+      },
+      {
+        "region": "美國",
+        "indicator": "初領失業金人數（週報）",
+        "period": "截至 2026-11-28 當週",
+        "actual": "18.1 萬",
+        "prior_or_est": "預期 19.2–19.5 萬 / 前週 19.1 萬",
+        "note": "12/03 公布；創 1969 年 5 月來新低（含感恩節週季節性雜訊），續領升至 173 萬人"
+      },
+      {
+        "region": "美國",
+        "indicator": "ISM 服務業 PMI",
+        "period": "2026-11",
+        "actual": 55.8,
+        "prior_or_est": "前值 54.5 / 預期 54.5",
+        "note": "12/03 ISM 公布；連 29 月擴張創今年 2 月來最強，新訂單 61.9%、價格指數 68.5%，惟就業降至 48.9%"
+      },
+      {
+        "region": "美國",
+        "indicator": "ISM 製造業 PMI",
+        "period": "2026-11",
+        "actual": 55.4,
+        "prior_or_est": "前值 55.5 / 預期 55.0",
+        "note": "12/01 公布；連 11 月擴張，新訂單 56.9%、價格指數 70.2 仍偏高"
+      },
+      {
+        "region": "美國",
+        "indicator": "整體／核心 PCE 月增率",
+        "period": "2026-10",
+        "actual": "+0.32% / +0.29%",
+        "prior_or_est": "年增 +3.8% / +3.3%（預期 3.8% / 3.2%）",
+        "note": "11/25 BEA 公布；核心年增 3.3% 仍是明日 FOMC 升息關鍵；另 12/07 Fed G.19 公布 10 月消費者信貸年率 +1.4%（循環信貸 -2.6%）"
+      }
+    ],
+    "fed_policy": {
+      "current_rate_range": "3.75%–4.00%",
+      "effective_ffr": 3.88,
+      "next_meeting_date": "2026-12-08 至 2026-12-09（今日首日會議）",
+      "policy_gap_status": "市場較點陣圖鷹派 +40 至 +60 bps（9 月 FOMC SEP 2027 利率中位數 4.1%，對比 12 月初聯邦基金期貨隱含 2027 利率約 4.5%–4.7%）",
+      "market_implied_prob": "今日 (12/08) 召開 FOMC 兩日會議，CME FedWatch 顯示明日 (12/09) 升息 25 bps 至 4.00%–4.25% 機率約 95%，按兵不動與升息 50 bps 機率均極低",
+      "top_3_drivers": [
+        "11 月 NFP 意外轉負 -6,000 人、密大 1 年通膨預期降至 3.5% 且 12/07 公布 10 月循環信貸年率縮減 -2.6%，配合政治面降息呼聲，使市場徹底排除升息 50 bps 風險",
+        "惟核心 PCE 年增達 3.3%、失業率反降至 4.0% 且 ISM 服務業新訂單達 61.9%、價格指數 68.5%，支持 Fed 在主席 Kevin Warsh 主持下於明日 12/09 執行 25 bps 升息",
+        "今日 (12/08) FOMC 進入兩日會議首日，市場聚焦明日 12/09 SEP 點陣圖是否上修 2027 終點利率，以及會後是否暗示升息循環近尾聲"
+      ]
+    }
+  },
+  "us_cashflow_penetration": {
+    "companies": [
+      {
+        "ticker": "MSFT",
+        "period": "FY27 Q1",
+        "revenue_bn": 92.3,
+        "net_income_bn": 36.63,
+        "da_bn": 11.74,
+        "sbc_bn": 3.13,
+        "wc_chg_bn": 2.12,
+        "cfo_bn": 58.0,
+        "capex_bn": 39.37,
+        "fcf_bn": 18.63,
+        "fcf_to_cfo_pct": 32.1,
+        "fcf_ex_sbc_bn": 15.5,
+        "alert": "含融資租賃總 CapEx $452 億；未起租資料中心租約 $3,646 億；OpenAI 傳年化營收停滯 $500 億拖累情緒"
+      },
+      {
+        "ticker": "GOOGL",
+        "period": "2026 Q3",
+        "revenue_bn": 127.58,
+        "net_income_bn": 26.47,
+        "da_bn": 8.37,
+        "sbc_bn": 8.63,
+        "wc_chg_bn": -17.43,
+        "cfo_bn": 42.29,
+        "capex_bn": 51.36,
+        "fcf_bn": -9.07,
+        "fcf_to_cfo_pct": -21.4,
+        "fcf_ex_sbc_bn": -17.7,
+        "alert": "回購歸零；單季發債 $290 億＋ATM 增發普通股 $123.7 億"
+      },
+      {
+        "ticker": "META",
+        "period": "2026 Q3",
+        "revenue_bn": 64.6,
+        "net_income_bn": 9.86,
+        "da_bn": 7.15,
+        "sbc_bn": 7.36,
+        "wc_chg_bn": 6.6,
+        "cfo_bn": 32.79,
+        "capex_bn": 34.91,
+        "fcf_bn": -2.12,
+        "fcf_to_cfo_pct": -6.5,
+        "fcf_ex_sbc_bn": -9.48,
+        "alert": "前 9 月零回購；現金幾與總債打平；規劃 $375 億股權融資"
+      },
+      {
+        "ticker": "AMZN",
+        "period": "2026 Q3",
+        "revenue_bn": 201.94,
+        "net_income_bn": 20.69,
+        "da_bn": 20.95,
+        "sbc_bn": 5.41,
+        "wc_chg_bn": -2.8,
+        "cfo_bn": 42.42,
+        "capex_bn": 75.9,
+        "fcf_bn": -33.48,
+        "fcf_to_cfo_pct": -78.9,
+        "fcf_ex_sbc_bn": -38.88,
+        "alert": "TTM FCF -$423.6 億；長債 9 個月飆至 $1,731 億（Q3 四項主要營運資金：AR -$21.3 億、存貨 -$8.3 億、AP +$21.5 億、應計 -$20.0 億，合計 -$28.0 億）"
+      },
+      {
+        "ticker": "NVDA",
+        "period": "FY27 Q3 (未經10-Q完審)",
+        "revenue_bn": 115.84,
+        "net_income_bn": 65.29,
+        "da_bn": 1.25,
+        "sbc_bn": 2.09,
+        "wc_chg_bn": -19.59,
+        "cfo_bn": 48.25,
+        "capex_bn": 4.42,
+        "fcf_bn": 43.83,
+        "fcf_to_cfo_pct": 90.8,
+        "fcf_ex_sbc_bn": 41.74,
+        "alert": "12/07 股價續跌 5.72% 收 $130.87；12/04 申報 Form NT 10-Q 遲交季報並撤回 FY26 10-K/PwC 內控信賴意見（展延大限 12/09）；12/06 DOJ 稱無證據指輝達或黃仁勳涉刑事違法，惟出口管制審查與國會聽證仍壓抑估值"
+      },
+      {
+        "ticker": "PG",
+        "period": "FY27 Q1",
+        "revenue_bn": 23.3,
+        "net_income_bn": 4.76,
+        "da_bn": 0.81,
+        "sbc_bn": 0.098,
+        "wc_chg_bn": 0.007,
+        "cfo_bn": 5.77,
+        "capex_bn": 1.37,
+        "fcf_bn": 4.4,
+        "fcf_to_cfo_pct": 76.3,
+        "fcf_ex_sbc_bn": 4.302,
+        "alert": "FCF 生產力 93%，單季回饋股東 $39 億（10-Q 補齊：D&A $8.10 億、SBC $0.98 億、營運資金變動 +$0.07 億）"
+      },
+      {
+        "ticker": "WMT",
+        "period": "FY27 Q3 (9M)",
+        "revenue_bn": 188.8,
+        "net_income_bn": 4.95,
+        "da_bn": 11.763,
+        "sbc_bn": null,
+        "wc_chg_bn": -3.909,
+        "cfo_bn": 29.436,
+        "capex_bn": 22.621,
+        "fcf_bn": 6.815,
+        "fcf_to_cfo_pct": 23.2,
+        "fcf_ex_sbc_bn": null,
+        "alert": "上修全年財測，ROI 升至 15.4%（9M YTD 10-Q 官方口徑：D&A $117.6 億、CapEx $226.2 億、營運資金變動 -$39.09 億；簡明季報現金流量表未單列 SBC 專項／Unclear）"
+      }
+    ],
+    "sector_rotation": {
+      "relative_price": "12/07 美股連續第二日出現科技／半導體重挫與防禦相對抗跌：SOX 跌 3.96% 失守 9,000 收 8,991.85、那斯達克跌 1.49%（Tesla 因 SpaceX 合併破局暴跌逾 10%、NVDA 跌 5.72%）、S&P 500 跌 1.00%、道瓊僅跌 0.67%",
+      "direct_flows": "美銀 Flow Show (12 月初週報)：貨幣市場基金單週狂吸 $963 億、全球股票基金仍淨流入 $220 億（未見投資人投降賣壓）、債券基金淨流出 $120 億；美股掛牌 ETF 年初至今累計淨流入逼近 $1.96 兆",
+      "counter_evidence": "Tesla 與 SpaceX 合併破局引發成長股情緒挫傷、輝達 12/09 Form 10-Q 大限與 OpenAI 年化營收停滯 $500 億雜音未消，加上 10Y 實質利率 2.89%–2.91% 逼近美銀「債券刺破泡沫」警戒區，持續壓抑科技估值"
+    }
+  },
+  "taiwan_market_and_bottom_checklist": {
+    "spot_and_futures": {
+      "twse_turnover_twd_bn": 660.64,
+      "tpex_turnover_twd_bn": 112.73,
+      "twse_inst_net_twd_bn": -20.73,
+      "twse_foreign_net_twd_bn": -10.71,
+      "twse_dealer_hedge_twd_bn": -2.12,
+      "tpex_foreign_net_twd_bn": -0.08,
+      "margin_balance_chg_twd_bn": -9.34,
+      "txf_day_spread": 0.72,
+      "foreign_txf_net_oi": -96978,
+      "total_txf_oi": null,
+      "options_pc_ratio_oi_pct": 54.86,
+      "txf_night_close": 38534,
+      "usd_twd_close": 32.955,
+      "note": "12/07 上市重挫 2,077.18 點 (-5.07%) 收最低 38,886.28 點（史上第 4 大跌點，破年線約 39,977），一般盤成交 6,606.36 億（含 ETF/權證全市場約 6,887.97 億）；三大法人賣超上市 207.31 億（外資 -107.07 億、投信 -67.79 億、自營商 -32.46 億含避險 -21.20 億）；上櫃跌 5.59% 收 300.13 成交 1,127.26 億（上櫃外資不含自營商 -0.75 億／全口徑買進減賣出 +8.48 億，三大法人合計 -20.15 至 -24.28 億）；上市融資大減 93.41 億至 4,276.40 億（維持率降至 159.44%）；台指期日盤收 38,887 點 (-1,795 點，正價差 +0.72 點)；外資台指期淨空單單日減 6,608 口至 96,978 口（三大法人期貨小計多方 128,281 口／空方 124,888 口；全市場臺股期貨總未平倉口數未於盤後快訊揭露完整母體故填 null／未取得）；選擇權未平倉 P/C Ratio 降至 54.86%（賣權 68,712 口 / 買權 125,246 口）；12/08 05:00 夜盤（官方歸屬今日 12/08）收 38,534 點 (-377 點)；12/07 央行台幣升 2.6 分收 32.955 元。"
+    },
+    "bottom_signals": [
+      {
+        "id": 1,
+        "signal": "融資餘額加速清洗",
+        "status": "清洗加速中（單日大減 93.4 億至 4,276.4 億）",
+        "latest": "12/07 重挫 2,077 點觸發上市融資單日大減 93.41 億至 4,276.40 億（維持率急降至 159.44%），上櫃融資減 10.85 億，去槓桿已啟動惟仍待量縮止跌確認",
+        "target_gate": "急跌過程中融資加速清洗且反彈時不再爆增"
+      },
+      {
+        "id": 2,
+        "signal": "外資期貨淨空單回補",
+        "status": "跌破十萬口但仍高（-96,978 口／仍待破 6 萬）",
+        "latest": "12/07 外資現貨賣超縮窄至 107.07 億，並趁重挫回補期貨空單 6,608 口使淨空單降至 96,978 口；然近十萬口淨空單與 54.86% P/C Ratio 顯示偏空避險仍重",
+        "target_gate": "淨空單顯著回補並跌破 60,000 口"
+      },
+      {
+        "id": 3,
+        "signal": "櫃買流動性修復",
+        "status": "量縮破線（1,127.3 億低於 1,200 億門檻）",
+        "latest": "12/07 櫃買指數重挫 5.59% 收 300.13 險守 300 關卡，成交額自前日 1,968.4 億驟縮至 1,127.26 億跌破 1,200 億流動性門檻，中小型股承壓",
+        "target_gate": "上櫃成交額穩守 1,200 億元以上且止跌回穩"
+      },
+      {
+        "id": 4,
+        "signal": "台積電爆量止跌",
+        "status": "破線續探（現貨 2,140／ADR $340.80）",
+        "latest": "12/07 台積電現貨大跌 120 元 (-5.31%) 收 2,140 元（創史上第 3 大跌點），夜盤台積電期貨收 2,130、TSM ADR 續挫 4.91% 收 $340.80，今再測 2,100 關卡",
+        "target_gate": "帶量止跌守穩關鍵支撐並協助大盤收復 39,000–40,000"
+      },
+      {
+        "id": 5,
+        "signal": "2027 年企業獲利共識穩固",
+        "status": "營收強勁驗證（智邦／奇鋐 11 月續創高）",
+        "latest": "12/07 智邦 (2345) 11 月營收 465.99 億 (+106.6% YoY)、奇鋐 (3017) 241.31 億 (+38.8% YoY) 雙創歷史新高，台達電法說指 AI 資料中心佔比破 50%；靜待 12/09 博通財報與 12/10 台積電營收",
+        "target_gate": "12/09 博通與 12/17 美光財測未見下修且輝達 10-Q 順利過關"
+      }
+    ]
+  },
+  "ai_supply_chain": {
+    "core_companies": [
+      {
+        "ticker": "2330.TW",
+        "name": "台積電",
+        "oct_rev_twd_bn": 586.89,
+        "oct_rev_yoy": "10月 +59.7%",
+        "q3_gm_pct": 66.4,
+        "q3_opm_pct": 58.7,
+        "cash_twd_bn": 4017.0,
+        "ar_twd_bn": 483.56,
+        "dso_days": 28.0,
+        "inv_twd_bn": 427.75,
+        "dio_days": 82.0,
+        "contract_liab_twd_bn": 54.143,
+        "provisions_twd_bn": null,
+        "q3_cfo_twd_bn": 919.77,
+        "q3_capex_twd_bn": 443.21,
+        "q3_fcf_twd_bn": 476.56,
+        "comment": "【晶圓代工／CoWoS】12/07 現貨重挫 120 元 (-5.31%) 收 2,140 元（史上第 3 大跌點）、TSM ADR 跌 4.91% 收 $340.80；12/04 亞利桑那廠 P5 動土；Q3 合約負債 541.43 億（客戶暫收款 3,594.81 億）；12/10 公布 11 月營收兼除息"
+      },
+      {
+        "ticker": "2308.TW",
+        "name": "台達電",
+        "oct_rev_twd_bn": 74.666,
+        "oct_rev_yoy": "10月 +30.1%",
+        "q3_gm_pct": 34.08,
+        "q3_opm_pct": 16.55,
+        "cash_twd_bn": 209.023,
+        "ar_twd_bn": 150.779,
+        "dso_days": 71.0,
+        "inv_twd_bn": 168.202,
+        "dio_days": 106.55,
+        "contract_liab_twd_bn": 18.21,
+        "provisions_twd_bn": null,
+        "q3_cfo_twd_bn": 27.056,
+        "q3_capex_twd_bn": 17.626,
+        "q3_fcf_twd_bn": 9.437,
+        "comment": "【AI 電源／800V HVDC】12/07 法說揭露今年 AI 資料中心營收佔比將首破 50%，惟同日隨大盤殺盤打入跌停；10 月營收 746.66 億創高、Q3 合約負債 182.1 億 (+98.5% YoY)、FCF +94.4 億；11 月營收最遲 12/10 公告"
+      },
+      {
+        "ticker": "3017.TW",
+        "name": "奇鋐",
+        "oct_rev_twd_bn": 24.131,
+        "oct_rev_yoy": "11月 +38.8%",
+        "q3_gm_pct": 33.86,
+        "q3_opm_pct": 28.53,
+        "cash_twd_bn": 80.031,
+        "ar_twd_bn": 14.749,
+        "dso_days": 23.0,
+        "inv_twd_bn": 75.265,
+        "dio_days": 160.0,
+        "contract_liab_twd_bn": 0.001,
+        "provisions_twd_bn": 0.0,
+        "q3_cfo_twd_bn": 10.675,
+        "q3_capex_twd_bn": 4.892,
+        "q3_fcf_twd_bn": 5.783,
+        "comment": "【液冷散熱】11 月營收 241.31 億（MoM +9.18%、YoY +38.82%）連 5 月創歷史新高，前 11 月達 2,034.82 億 (+61.88%) 首破 2 千億大關；收款僅 23 天、Q3 FCF +57.8 億且擁 800 億現金足以自籌擴產"
+      },
+      {
+        "ticker": "2383.TW",
+        "name": "台光電",
+        "oct_rev_twd_bn": 26.512,
+        "oct_rev_yoy": "11月 +226.1%",
+        "q3_gm_pct": 37.7,
+        "q3_opm_pct": 30.69,
+        "cash_twd_bn": 29.679,
+        "ar_twd_bn": 82.775,
+        "dso_days": 110.0,
+        "inv_twd_bn": 27.084,
+        "dio_days": 62.5,
+        "contract_liab_twd_bn": 0.0,
+        "provisions_twd_bn": null,
+        "q3_cfo_twd_bn": 7.248,
+        "q3_capex_twd_bn": 6.199,
+        "q3_fcf_twd_bn": 1.049,
+        "comment": "【高階 AI CCL】11 月營收 265.12 億（MoM +8.3%、YoY +226.1%）續創歷史新高、營益率首度站上 30.7%（EPS 40.47 元）；M8/M9 高階材料滿載，規劃 2027–2030 年 986 億擴產（Q3 投資現金流 -76.5 億、DSO 110 天偏長）"
+      },
+      {
+        "ticker": "2345.TW",
+        "name": "智邦",
+        "oct_rev_twd_bn": 46.599,
+        "oct_rev_yoy": "11月 +106.6%",
+        "q3_gm_pct": 17.62,
+        "q3_opm_pct": 13.35,
+        "cash_twd_bn": 35.6,
+        "ar_twd_bn": 72.416,
+        "dso_days": 47.42,
+        "inv_twd_bn": 89.6,
+        "dio_days": 75.38,
+        "contract_liab_twd_bn": 0.367,
+        "provisions_twd_bn": null,
+        "q3_cfo_twd_bn": -3.849,
+        "q3_capex_twd_bn": 2.48,
+        "q3_fcf_twd_bn": -6.329,
+        "comment": "【800G/1.6T 高速網通】11 月營收 465.99 億（MoM +4.34%、YoY +106.61%）連 4 月破 400 億續創歷史新高，前 11 月 3,776.64 億 (+69.95%)；惟 Q3 備料推升存貨至 896 億、Q3 CFO -38.5 億 / FCF -63.3 億，觀察 9 月轉客供料後收現節奏"
+      },
+      {
+        "ticker": "3037.TW",
+        "name": "欣興",
+        "oct_rev_twd_bn": 18.986,
+        "oct_rev_yoy": "10月 +67.6%",
+        "q3_gm_pct": 28.85,
+        "q3_opm_pct": 20.0,
+        "cash_twd_bn": 159.694,
+        "ar_twd_bn": 38.789,
+        "dso_days": 68.5,
+        "inv_twd_bn": 24.876,
+        "dio_days": 56.0,
+        "contract_liab_twd_bn": 14.579,
+        "provisions_twd_bn": null,
+        "q3_cfo_twd_bn": 11.799,
+        "q3_capex_twd_bn": 10.685,
+        "q3_fcf_twd_bn": 1.113,
+        "comment": "【ABF 載板・光譜 #2】10 月營收 189.86 億連 8 月年月雙增創高、Q3 毛利率躍升至 28.85%（14 季高）；手握 1,597 億現金與 145.8 億合約負債，Q3 FCF 轉正 +11.1 億，追加 509 億長交期設備訂單；11 月營收最遲 12/10 公告"
+      },
+      {
+        "ticker": "6669.TW",
+        "name": "緯穎",
+        "oct_rev_twd_bn": 165.132,
+        "oct_rev_yoy": "10月 +80.9%",
+        "q3_gm_pct": 8.87,
+        "q3_opm_pct": 7.47,
+        "cash_twd_bn": 102.587,
+        "ar_twd_bn": 114.356,
+        "dso_days": 20.8,
+        "inv_twd_bn": 308.423,
+        "dio_days": 58.9,
+        "contract_liab_twd_bn": 5.691,
+        "provisions_twd_bn": null,
+        "q3_cfo_twd_bn": 4.727,
+        "q3_capex_twd_bn": 5.276,
+        "q3_fcf_twd_bn": -0.549,
+        "comment": "【純 CSP AI 伺服器整機】10 月營收 1,651.32 億（前 10 月破 1.15 兆）、Q3 營收 4,346 億創高且 CFO 轉正 +47.3 億（FCF -5.5 億收斂）；DSO 僅 20.8 天、合約負債 56.9 億，惟備料推升存貨至 3,084 億；11 月營收最遲 12/10 公告"
+      }
+    ],
+    "spectrum_matrix": [
+      {
+        "segment": "HBM",
+        "timing": "領先／同步",
+        "rank": 1,
+        "status": "2027 HBM4 價估倍增至 $3.0–5.5/Gb 且供給傳售罄",
+        "falsification": "良率過快解除致供給超車或客戶砍價"
+      },
+      {
+        "segment": "ABF 載板",
+        "timing": "同步／略落後",
+        "rank": 2,
+        "status": "2027 缺口估擴至 26%，台廠 10 月營收全創高",
+        "falsification": "T-Glass 斷鏈或傳統伺服器崩盤壓低稼動率"
+      },
+      {
+        "segment": "Server DDR5",
+        "timing": "同步",
+        "rank": 3,
+        "status": "Q4 合約價估漲 10%–15%，2027 全年預期不跌",
+        "falsification": "通用伺服器 CapEx 遭 AI 排擠致合約價轉負"
+      },
+      {
+        "segment": "一般 DRAM",
+        "timing": "落後（產能外溢）",
+        "rank": 4,
+        "status": "蘋果傳洽簽罕見長期供貨保障協議",
+        "falsification": "消費性電子萎縮致現貨與合約價背離擴大"
+      },
+      {
+        "segment": "LPDDR",
+        "timing": "落後（邊緣終端）",
+        "rank": 5,
+        "status": "綁定邊緣 AI 手機／PC 換機潮",
+        "falsification": "AI 終端換機率低於預期，單機容量升級停滯"
+      },
+      {
+        "segment": "NAND / Enterprise SSD",
+        "timing": "同步至落後",
+        "rank": 6,
+        "status": "11 月初 512Gb TLC 現貨週跌 4.33%，TrendForce 預警 2027 Q2 轉下行",
+        "falsification": "原廠大幅減產扭轉供給過剩（反向證偽）"
+      },
+      {
+        "segment": "CPO（共同封裝光學）",
+        "timing": "遠期",
+        "rank": 7,
+        "status": "DIGITIMES 預警混合鍵合良率瓶頸，大規模交付恐延至 2027 底",
+        "falsification": "2027 H1 良率突破並提前放量（反向證偽）"
+      },
+      {
+        "segment": "Glass / TGV 玻璃基板",
+        "timing": "遠期",
+        "rank": 8,
+        "status": "LIDE 通孔良率僅 75%–85%，台積電 CoPoS 量產落於 2028",
+        "falsification": "良率快速突破 95% 提前取代 ABF（反向證偽）"
+      }
+    ]
+  },
+  "commodities_sentiment_and_scenarios": {
+    "energy_power_and_sentiment": {
+      "oil_and_opec": "12/07 WTI 跌 1.88% 結算 $81.59、布蘭特跌 1.90% 結算 $89.89（跌破 $90）；荷姆茲海峽封鎖與美伊衝突緊張雖支撐地緣溢酬，惟市場在供給前景與全球緊縮憂慮間拉鋸壓低油價；OPEC+ 維持現行配額並將 2027 談判延至明年 6 月",
+      "copper_divergence": "12/07 COMEX 期銅收跌 1.95% 至 $5.469/磅（自 12/04 $5.58 回落），受全球風險資產拋售與 FOMC 升息前夕觀望壓抑，靜待明日 12/09 FOMC 利率路徑定調",
+      "pjm_power_crunch": "PJM 已於 12/01 啟動 Regulation Market Redesign Phase 2（拆分 RegUp/RegDown）；消保機構與 IMM 持續反對 2029/30 容量拍賣高估資料中心負載，要求 FERC 延後，惟 PJM 維持推進並預定 12 月底揭曉拍賣結果（前次缺口約 6.8 GW）",
+      "bofa_fms_sentiment": "美銀 11 月 FMS 基準（34% 視 AI 泡沫為頭號風險、52% 估砍 CapEx、現金 3.6%）；12 月初 Flow Show《A Swarm of Hikes》指全球央行 12 月進入升息潮、單週貨幣市場基金狂吸 $963 億（股票仍淨流入 $220 億），Hartnett 示警 10Y 實質利率 2.89%–2.91% 逼近「債券刺破泡沫」臨界區，建議維持防禦"
+    },
+    "scenarios": [
+      {
+        "name": "基準情境（Base）",
+        "probability_pct": 50,
+        "label": "12/09 升 1 碼後釋出近終點訊號＋輝達如期交 10-Q，台股於 38,000–39,500 築底",
+        "key_assumptions": "Fed 12/09 升 1 碼後因非農轉負與循環信貸降溫釋出觀察訊號；輝達 12/09 如期補交 10-Q 未現數字重編且博通財測穩盤；10Y 處 4.85%–5.10%、WTI 處 $79–85，台股於 38,000–39,500 續清融資與外資空單",
+        "allocation": {
+          "cash_short_bond_pct": 30,
+          "defensive_equity_pct": 40,
+          "quality_ai_hardware_pct": 20,
+          "commodities_intl_pct": 10
+        },
+        "trigger": "10Y 4.85%–5.10% 波動，輝達 12/09 順利交表且台股守穩 38,000 關卡"
+      },
+      {
+        "name": "鷹派下行（Bear）",
+        "probability_pct": 35,
+        "label": "輝達 10-Q 延誤／重編或 12/10 CPI 再熱推升 10Y 破 5.20%",
+        "key_assumptions": "輝達 12/09 無法如期補交或揭露更深合規問題、12/10 CPI 頑強推升 10Y >5.20%，或科技股估值重估拖累 SOX 續跌破 8,500、台股回測 37,500 支撐",
+        "allocation": {
+          "cash_short_bond_pct": 45,
+          "defensive_equity_pct": 40,
+          "quality_ai_hardware_pct": 10,
+          "commodities_intl_pct": 5
+        },
+        "trigger": "10Y >5.20%、HY OAS >400 bps、SOX 跌破 8,500 或台股跌破 38,000 且外資空單重返 11 萬口"
+      },
+      {
+        "name": "溫和反轉（Bull）",
+        "probability_pct": 15,
+        "label": "12/09 升息終點確立＋CPI 降溫拉回 10Y 破 4.50%＋輝達與博通雙利多軋空",
+        "key_assumptions": "Fed 12/09 升 1 碼後明示升息循環告終、12/10 CPI 溫和拉回 10Y 破 4.50%、WTI 跌破 $80，且輝達順利交表與博通財測報喜帶動外資空單大回補",
+        "allocation": {
+          "cash_short_bond_pct": 10,
+          "defensive_equity_pct": 20,
+          "quality_ai_hardware_pct": 50,
+          "commodities_intl_pct": 20
+        },
+        "trigger": "10Y <4.50%、WTI <$80、VIX <20 且外資期貨淨空單 <6 萬口"
+      }
+    ],
+    "catalysts_calendar": [
+      {
+        "date": "2026-12-08",
+        "event": "FOMC 兩日會議首日／台灣 11 月 CPI 公布（主計總處）／台股測試 38,500 支撐",
+        "threshold": "檢驗台股早盤對夜盤 38,534 反應及融資續清幅度；台灣 CPI 是否溫和（全年估 2.07%）"
+      },
+      {
+        "date": "2026-12-09",
+        "event": "FOMC 利率決策與 SEP 點陣圖／輝達 NT 10-Q 展延大限／博通 (AVGO) 財報／台灣 11 月出口",
+        "threshold": "升息 25 bps 後是否暗示近終點；輝達能否如期交出 Q3 10-Q 且無重編；博通 AI ASIC 財測"
+      },
+      {
+        "date": "2026-12-10",
+        "event": "美國 11 月 CPI／台積電等台股上市櫃 11 月營收公布大限（兼台積電除息）",
+        "threshold": "服務與能源通膨對 CPI 傳導；台積電、台達電、欣興、緯穎 11 月營收能否延續高成長"
+      },
+      {
+        "date": "2026-12-17",
+        "event": "美光 (MU) FY27 Q1 財報／歐洲央行 (ECB) 利率決策／商務部長 Lutnick 參院聽證會",
+        "threshold": "驗證 HBM4 報價翻倍與 DRAM／NAND 週期分化；追蹤參院對 AI 出口管制後續方向"
+      },
+      {
+        "date": "2026-12-18",
+        "event": "日本銀行 (BOJ) 利率決策會議／美股四巫日 (Quadruple Witching)",
+        "threshold": "檢視日圓利差交易收緊風險與四巫日結算下年末全球流動性波動"
+      },
+      {
+        "date": "2026-12-23",
+        "event": "美國 11 月 PCE 物價指數（個人所得與支出報告）",
+        "threshold": "檢驗核心 PCE 能否自 10 月 3.3% 回落，定調 2027 年初利率與跨年資金動向"
+      },
+      {
+        "date": "2026-12-30",
+        "event": "聯準會 12 月 FOMC 會議紀要／PJM 2029/30 容量拍賣結果與年末機構作帳",
+        "threshold": "檢視官員對 2027 終點利率分歧程度，以及電力容量清算價格對 AI 資料中心成本衝擊"
+      },
+      {
+        "date": "2027-01-08",
+        "event": "美國 12 月非農就業報告 (NFP)／CES 2027 AI 新品發表週檢驗",
+        "threshold": "驗證美國就業是否自 11 月負成長回穩，以及 CES AI 應用與資料中心新品訂單能見度"
+      }
+    ]
+  }
+};
+
+    // =========================================================================
+    // 2. APPLICATION STATE & CHART REGISTRY
+    // =========================================================================
+    let currentData = structuredClone(DEFAULT_DATA);
+    let availableDates = [DEFAULT_DATA.meta.date];
+    let activeTab = 'all';
+    let activeAssetCategory = '全部';
+    let activeAiChartMode = 'margins'; // 'margins' | 'cashflow'
+    let activeScenarioIdx = 0;
+    let checklistStates = [];
+    let bofaDefaults = { y10: 5.02, oil: 81.59, cash: 3.6 };
+
+    const charts = {
+      usCashflow: null,
+      aiSupply: null,
+      scenarioDonut: null
+    };
+
+    const NULL_BADGE = '<span class="inline-flex items-center rounded-md border border-slate-700 bg-slate-800/90 px-2 py-0.5 text-[11px] font-medium text-slate-400">未取得／Unclear</span>';
+
+    // =========================================================================
+    // 3. FORMATTING & UTILITY HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, tone = 'sky') {
+      const banner = document.getElementById('toastBanner');
+      const dot = document.getElementById('toastDot');
+      const txt = document.getElementById('toastText');
+      const colorMap = {
+        sky: 'bg-[#38bdf8]',
+        emerald: 'bg-[#10b981]',
+        amber: 'bg-[#f59e0b]',
+        rose: 'bg-[#f43f5e]'
+      };
+      dot.className = `h-2 w-2 shrink-0 rounded-full ${colorMap[tone] || colorMap.sky}`;
+      txt.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function setSyncBadge(mode) {
+      const badge = document.getElementById('syncBadge');
+      if (mode === 'online') {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#10b981]/40 bg-[#10b981]/15 px-2.5 py-1 text-[11px] font-bold text-[#10b981]';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-[#10b981]"></span>Live GitHub JSON';
+      } else if (mode === 'manual') {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2.5 py-1 text-[11px] font-bold text-[#38bdf8]';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-[#38bdf8]"></span>Custom JSON';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/40 bg-[#f59e0b]/15 px-2.5 py-1 text-[11px] font-bold text-[#f59e0b]';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-[#f59e0b]"></span>Built-in 2026-12-08';
+      }
+    }
+
+    function fmtNum(val, decimals = 2, signed = false) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return NULL_BADGE;
+      const n = Number(val);
+      const sign = signed && n > 0 ? '+' : '';
+      return `${sign}${n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    }
+
+    /** Convert TWD billions (十億元) -> 億元 (*10) */
+    function fmtTwdBnToYi(val, decimals = 1, signed = false, suffix = ' 億元') {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return NULL_BADGE;
+      const yi = Number(val) * 10;
+      const sign = signed && yi > 0 ? '+' : '';
+      return `${sign}${yi.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
+    }
+
+    /** Smart TWD bn -> 億元 formatter for supply chain table (preserves precision on smaller caps) */
+    function fmtSupplyYi(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '<span class="text-slate-500">—</span>';
+      const yi = Number(val) * 10;
+      const dec = Math.abs(yi) < 100 ? 2 : 1;
+      return yi.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtAssetClose(asset) {
+      if (asset.close === null || asset.close === undefined) return NULL_BADGE;
+      const n = Number(asset.close);
+      const name = asset.name || '';
+      if (name.includes('利差') || name.includes('OAS')) return `${n.toLocaleString('en-US')} bps`;
+      if (name.includes('殖利率') || name.includes('TIPS') || name.includes('平衡通膨')) return `${n.toFixed(2)}%`;
+      if (name.includes('原油') || name.includes('天然氣') || name.includes('期銅') || name.includes('黃金') || name.includes('比特幣')) {
+        return `$${n.toLocaleString('en-US', { minimumFractionDigits: n < 100 ? 2 : 0, maximumFractionDigits: 4 })}`;
+      }
+      if (name.includes('新台幣')) return `${n.toFixed(3)} 元`;
+      if (name.includes('美元指數')) return n.toFixed(3);
+      return n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtDailyChg(chg) {
+      if (chg === null || chg === undefined || chg === '') return NULL_BADGE;
+      const s = String(chg);
+      let cls = 'text-slate-300';
+      if (s.trim().startsWith('+')) cls = 'text-[#10b981] font-semibold';
+      else if (s.trim().startsWith('-')) cls = 'text-[#f43f5e] font-semibold';
+      return `<span class="font-mono-num ${cls}">${escapeHtml(s)}</span>`;
+    }
+
+    function destroyAllCharts() {
+      Object.keys(charts).forEach(key => {
+        if (charts[key]) {
+          charts[key].destroy();
+          charts[key] = null;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. MODULE RENDERERS
+    // =========================================================================
+
+    // --- Module 1: Hero, 25 Assets, Macro, Fed ---
+    function renderModule1(data) {
+      const meta = data.meta || {};
+      const mod1 = data.cross_assets_and_macro || {};
+
+      document.getElementById('headerDateBadge').textContent = meta.date || '2026-12-08';
+      document.getElementById('headerCutoff').textContent = meta.cutoff_taipei || '2026-12-08 08:30 Asia/Taipei';
+      document.getElementById('metaDate').textContent = meta.date || '—';
+      document.getElementById('metaUsDate').textContent = meta.us_trade_date || '—';
+      document.getElementById('metaTwDate').textContent = meta.tw_trade_date || '—';
+      document.getElementById('metaNightDate').textContent = meta.night_futures_official_date || '—';
+      document.getElementById('metaHeadline').textContent = meta.headline_thesis || '—';
+      document.getElementById('metaStance').textContent = meta.stance || '—';
+      document.getElementById('metaConfidence').textContent = meta.confidence || '—';
+      document.getElementById('metaValuationGap').textContent = meta.valuation_gap_status || '未取得／Unclear';
+
+      const boundaryEl = document.getElementById('metaBoundaryList');
+      boundaryEl.innerHTML = (meta.key_events_boundary || [])
+        .map(item => `<li>${escapeHtml(item)}</li>`)
+        .join('');
+
+      // Dynamic Executive Brief Rendering
+      const briefCard = document.getElementById('executiveBriefCard');
+      const brief = meta.executive_brief;
+      if (brief && (Array.isArray(brief.top_3_takeaways) || Array.isArray(brief.triggers))) {
+        briefCard.classList.remove('hidden');
+        document.getElementById('briefDateLabel').textContent = meta.date || '2026-12-08';
+        const takeawayColors = ['text-[#f43f5e]', 'text-[#38bdf8]', 'text-[#f59e0b]'];
+        document.getElementById('briefTakeawaysList').innerHTML = (brief.top_3_takeaways || []).map((t, i) => `
+          <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3.5">
+            <span class="font-mono-num font-extrabold ${takeawayColors[i % takeawayColors.length]} mr-1">${i + 1}.</span>
+            <span>${escapeHtml(t)}</span>
+          </div>
+        `).join('');
+        document.getElementById('briefActionNote').textContent = brief.action_note || '—';
+        const triggerBadges = ['①', '②', '③'];
+        const triggerColors = ['text-[#f43f5e]', 'text-[#38bdf8]', 'text-[#10b981]'];
+        document.getElementById('briefTriggersList').innerHTML = (brief.triggers || []).map((tr, i) => `
+          <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3">
+            <strong class="${triggerColors[i % triggerColors.length]}">${triggerBadges[i] || '•'} ${escapeHtml(tr.title)}：</strong>
+            <span>${escapeHtml(tr.detail)}</span>
+          </div>
+        `).join('');
+      } else {
+        briefCard.classList.add('hidden');
+      }
+
+      // Asset Categories
+      const assets = mod1.assets || [];
+      const fixedCats = ['全部', '美股指數', '台股指數', '台股期貨', '美債利率', '信用利差', '波動率', '外匯', '大宗商品', '避險與加密'];
+      const extraCats = [...new Set(assets.map(a => a.category).filter(c => c && !fixedCats.includes(c)))];
+      const categories = [...fixedCats, ...extraCats];
+
+      const catBar = document.getElementById('assetCategoryBar');
+      catBar.innerHTML = categories.map(cat => {
+        const active = cat === activeAssetCategory;
+        const cls = active
+          ? 'border-[#38bdf8] bg-[#38bdf8]/15 text-[#38bdf8] font-bold'
+          : 'border-[#334155] bg-[#0b1120] text-slate-400 hover:border-slate-500 hover:text-slate-200';
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="asset-cat-btn rounded-lg border px-2.5 py-1 text-[11px] transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      catBar.querySelectorAll('.asset-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeAssetCategory = btn.dataset.cat;
+          renderModule1(currentData);
+        });
+      });
+
+      renderAssetTable();
+
+      // Macro Dual-Column Cards
+      const macros = mod1.macro_indicators || [];
+      const renderMacroCard = m => `
+        <div class="rounded-xl border border-[#1f2937] bg-[#0b1120] p-3 space-y-1">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-bold text-slate-100">${escapeHtml(m.indicator)}</span>
+            <span class="shrink-0 rounded bg-[#1e293b] px-1.5 py-0.5 text-[10px] font-mono-num text-slate-400">${escapeHtml(m.period)}</span>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="font-mono-num text-sm font-extrabold text-[#38bdf8]">${m.actual != null ? escapeHtml(m.actual) : NULL_BADGE}</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(m.prior_or_est || '')}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(m.note || '')}</p>
+        </div>
+      `;
+
+      document.getElementById('twMacroList').innerHTML = macros.filter(m => m.region === '台灣').map(renderMacroCard).join('') || '<p class="text-xs text-slate-500">無資料</p>';
+      document.getElementById('usMacroList').innerHTML = macros.filter(m => m.region !== '台灣').map(renderMacroCard).join('') || '<p class="text-xs text-slate-500">無資料</p>';
+
+      // Fed Policy
+      const fed = mod1.fed_policy || {};
+      document.getElementById('fedRateRange').textContent = fed.current_rate_range || '—';
+      document.getElementById('fedEffr').textContent = fed.effective_ffr != null ? `${Number(fed.effective_ffr).toFixed(2)}%` : '未取得';
+      document.getElementById('fedNextMeeting').textContent = fed.next_meeting_date || '—';
+      document.getElementById('fedProb').textContent = fed.market_implied_prob || '未取得／Unclear';
+      document.getElementById('fedPolicyGap').textContent = fed.policy_gap_status || '未取得／Unclear';
+      document.getElementById('fedDriversList').innerHTML = (fed.top_3_drivers || []).map(d => `<li>${escapeHtml(d)}</li>`).join('');
+    }
+
+    function renderAssetTable() {
+      const assets = (currentData.cross_assets_and_macro || {}).assets || [];
+      const q = (document.getElementById('assetSearchInput').value || '').trim().toLowerCase();
+      const filtered = assets.filter(a => {
+        const matchCat = activeAssetCategory === '全部' || a.category === activeAssetCategory;
+        const hay = `${a.category} ${a.name} ${a.range_note} ${a.note}`.toLowerCase();
+        return matchCat && (!q || hay.includes(q));
+      });
+
+      const tbody = document.getElementById('assetTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">查無符合條件的跨資產項目</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => `
+        <tr class="hover:bg-[#1e293b]/40 transition">
+          <td class="px-3.5 py-2.5 whitespace-nowrap">
+            <span class="rounded-md border border-[#334155] bg-[#111827] px-2 py-0.5 text-[11px] text-slate-300">${escapeHtml(a.category)}</span>
+          </td>
+          <td class="px-3.5 py-2.5 font-bold text-slate-100 whitespace-nowrap">${escapeHtml(a.name)}</td>
+          <td class="px-3.5 py-2.5 text-right font-mono-num font-bold text-white whitespace-nowrap">${fmtAssetClose(a)}</td>
+          <td class="px-3.5 py-2.5 text-right whitespace-nowrap">${fmtDailyChg(a.daily_chg)}</td>
+          <td class="px-3.5 py-2.5 text-slate-300 leading-relaxed min-w-[200px]">${escapeHtml(a.range_note || '—')}</td>
+          <td class="px-3.5 py-2.5 text-slate-400 leading-relaxed min-w-[170px]">${escapeHtml(a.note || '—')}</td>
+        </tr>
+      `).join('');
+    }
+
+    // --- Module 2: US Cashflow Penetration & Sector Rotation ---
+    function renderModule2(data) {
+      const mod2 = data.us_cashflow_penetration || {};
+      const companies = mod2.companies || [];
+
+      // Chart
+      if (charts.usCashflow) {
+        charts.usCashflow.destroy();
+        charts.usCashflow = null;
+      }
+      const ctx = document.getElementById('usCashflowChart').getContext('2d');
+      charts.usCashflow = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: companies.map(c => c.ticker),
+          datasets: [
+            { label: 'CFO ($B)', data: companies.map(c => c.cfo_bn), backgroundColor: '#38bdf8', borderRadius: 4 },
+            { label: 'CapEx ($B)', data: companies.map(c => c.capex_bn), backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'FCF ($B)', data: companies.map(c => c.fcf_bn), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: '扣 SBC 後 FCF ($B)', data: companies.map(c => c.fcf_ex_sbc_bn), backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+            tooltip: {
+              backgroundColor: '#0b1120',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#f8fafc',
+              bodyColor: '#e2e8f0'
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#cbd5e1', font: { weight: 'bold' } }, grid: { color: '#1f2937' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2937' }, title: { display: true, text: '十億美元 ($B)', color: '#94a3b8', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 12-Column Table
+      const tbody = document.getElementById('usCashflowTableBody');
+      tbody.innerHTML = companies.map(c => {
+        const fcfCls = c.fcf_bn != null && c.fcf_bn < 0 ? 'text-[#f43f5e] font-extrabold' : 'text-[#10b981] font-bold';
+        const exSbcCls = c.fcf_ex_sbc_bn != null && c.fcf_ex_sbc_bn < 0 ? 'text-[#f43f5e] font-bold' : 'text-slate-200';
+        return `
+          <tr class="hover:bg-[#1e293b]/40 transition">
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <div class="font-mono-num font-extrabold text-white">${escapeHtml(c.ticker)}</div>
+              <div class="text-[10px] text-slate-400">${escapeHtml(c.period)}</div>
+            </td>
+            <td class="px-3 py-2.5 text-right font-mono-num">${fmtNum(c.revenue_bn, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num">${fmtNum(c.net_income_bn, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-slate-300">${fmtNum(c.da_bn, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-slate-300">${fmtNum(c.sbc_bn, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-slate-300">${fmtNum(c.wc_chg_bn, 2, true)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-[#38bdf8] font-bold">${fmtNum(c.cfo_bn, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-[#f59e0b]">${fmtNum(c.capex_bn, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num ${fcfCls}">${fmtNum(c.fcf_bn, 2, true)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num">${c.fcf_to_cfo_pct != null ? `${Number(c.fcf_to_cfo_pct).toFixed(1)}%` : NULL_BADGE}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num ${exSbcCls}">${fmtNum(c.fcf_ex_sbc_bn, 2, true)}</td>
+            <td class="px-3 py-2.5 text-slate-300 leading-relaxed">${escapeHtml(c.alert || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Sector Rotation
+      const rot = mod2.sector_rotation || {};
+      document.getElementById('rotRelativePrice').textContent = rot.relative_price || '—';
+      document.getElementById('rotDirectFlows').textContent = rot.direct_flows || '—';
+      document.getElementById('rotCounterEvidence').textContent = rot.counter_evidence || '—';
+    }
+
+    // --- Module 3: Taiwan Exchanges KPI & Interactive Bottom Checklist ---
+    function inferSignalMet(statusStr) {
+      const s = String(statusStr || '');
+      if (s.includes('未達標') || s.includes('惡化') || s.includes('待') || s.includes('反覆')) return false;
+      if (s.includes('已達標') || s.includes('背書') || s.includes('符合') || s.includes('緩解') || s.includes('守穩')) return true;
+      return false;
+    }
+
+    function getSignalBadgeClass(statusStr) {
+      const s = String(statusStr || '');
+      if (s.includes('未達標') || s.includes('惡化') || s.includes('歷史新高')) return 'border-[#f43f5e]/40 bg-[#f43f5e]/15 text-[#f43f5e]';
+      if (s.includes('已達標') || s.includes('背書')) return 'border-[#10b981]/40 bg-[#10b981]/15 text-[#10b981]';
+      if (s.includes('緩解') || s.includes('符合')) return 'border-[#38bdf8]/40 bg-[#38bdf8]/15 text-[#38bdf8]';
+      return 'border-[#f59e0b]/40 bg-[#f59e0b]/15 text-[#f59e0b]';
+    }
+
+    function renderModule3(data) {
+      const mod3 = data.taiwan_market_and_bottom_checklist || {};
+      const sf = mod3.spot_and_futures || {};
+      const twDate = (data.meta || {}).tw_trade_date ? (data.meta.tw_trade_date).slice(5).replace('-', '/') : '最新';
+      const nightDate = (data.meta || {}).night_futures_official_date ? (data.meta.night_futures_official_date).slice(5).replace('-', '/') : '最新';
+
+      const kpis = [
+        { label: '上市成交額 (TWSE)', val: fmtTwdBnToYi(sf.twse_turnover_twd_bn, 1), sub: `${twDate} 上市現貨量能`, style: 'default' },
+        { label: '上櫃成交額 (TPEx)', val: fmtTwdBnToYi(sf.tpex_turnover_twd_bn, 1), sub: sf.tpex_turnover_twd_bn != null && sf.tpex_turnover_twd_bn >= 120 ? `${twDate} 放量站穩 1,200 億門檻` : `${twDate} 上櫃現貨量能`, style: sf.tpex_turnover_twd_bn != null && sf.tpex_turnover_twd_bn >= 120 ? 'emerald' : 'muted' },
+        { label: '上市三大法人買賣超', val: fmtTwdBnToYi(sf.twse_inst_net_twd_bn, 1, true), sub: `${twDate} 三大法人現貨淨動向`, style: sf.twse_inst_net_twd_bn != null && sf.twse_inst_net_twd_bn > 0 ? 'emerald' : 'amber' },
+        { label: '上市外資買賣超', val: fmtTwdBnToYi(sf.twse_foreign_net_twd_bn, 1, true), sub: sf.twse_foreign_net_twd_bn != null && sf.twse_foreign_net_twd_bn > 0 ? `${twDate} 外資現貨轉買超` : `${twDate} 外資現貨賣超（警戒）`, style: sf.twse_foreign_net_twd_bn != null && sf.twse_foreign_net_twd_bn > 0 ? 'emerald' : 'danger' },
+        { label: '上市自營商避險', val: fmtTwdBnToYi(sf.twse_dealer_hedge_twd_bn, 1, true), sub: `${twDate} 自營商避險部位`, style: 'default' },
+        { label: '上櫃外資買賣超', val: fmtTwdBnToYi(sf.tpex_foreign_net_twd_bn, 1, true), sub: sf.tpex_foreign_net_twd_bn != null ? `${twDate} 上櫃外資現貨動向` : `${twDate} 實數未取得`, style: sf.tpex_foreign_net_twd_bn != null ? 'default' : 'muted' },
+        { label: '上市融資餘額變動', val: fmtTwdBnToYi(sf.margin_balance_chg_twd_bn, 1, true), sub: sf.margin_balance_chg_twd_bn != null ? `${twDate} 融資單日變動` : `${twDate} 實數未取得`, style: sf.margin_balance_chg_twd_bn != null ? 'default' : 'muted' },
+        { label: '台指期日盤價差', val: sf.txf_day_spread != null ? `${sf.txf_day_spread > 0 ? '+' : ''}${Number(sf.txf_day_spread).toFixed(2)} 點` : NULL_BADGE, sub: sf.txf_day_spread != null ? `${twDate} 日盤期現貨價差` : `${twDate} 日盤價差未取得`, style: sf.txf_day_spread != null ? 'default' : 'muted' },
+        { label: '外資台指期淨未平倉', val: sf.foreign_txf_net_oi != null ? `${Number(sf.foreign_txf_net_oi).toLocaleString('en-US')} 口` : NULL_BADGE, sub: sf.foreign_txf_net_oi != null && sf.foreign_txf_net_oi <= -90000 ? '歷史高檔空單紅燈（警戒）' : `${twDate} 盤後淨未平倉`, style: sf.foreign_txf_net_oi != null && sf.foreign_txf_net_oi <= -60000 ? 'danger' : 'default' },
+        { label: '選擇權 P/C Ratio (OI)', val: sf.options_pc_ratio_oi_pct != null ? `${Number(sf.options_pc_ratio_oi_pct).toFixed(2)}%` : NULL_BADGE, sub: sf.options_pc_ratio_oi_pct != null ? `${twDate} 未平倉 P/C 比` : `${twDate} 實數未取得`, style: sf.options_pc_ratio_oi_pct != null ? 'default' : 'muted' },
+        { label: '台指期夜盤收盤', val: sf.txf_night_close != null ? `${Number(sf.txf_night_close).toLocaleString('en-US')} 點` : NULL_BADGE, sub: `${nightDate} 官方歸屬夜盤收盤`, style: 'amber' },
+        { label: '央行 USD/TWD 匯率', val: sf.usd_twd_close != null ? `${Number(sf.usd_twd_close).toFixed(3)} 元` : NULL_BADGE, sub: `${twDate} 銀行間 16:00 收盤`, style: 'emerald' }
+      ];
+
+      const cardStyles = {
+        danger: 'border-[#f43f5e]/60 bg-[#f43f5e]/10 shadow-md shadow-rose-950/30',
+        emerald: 'border-[#10b981]/40 bg-[#10b981]/10',
+        amber: 'border-[#f59e0b]/40 bg-[#f59e0b]/10',
+        default: 'border-[#334155] bg-[#111827]',
+        muted: 'border-[#1f2937] bg-[#111827]/70'
+      };
+      const valStyles = {
+        danger: 'text-[#f43f5e]',
+        emerald: 'text-[#10b981]',
+        amber: 'text-[#f59e0b]',
+        default: 'text-white',
+        muted: 'text-slate-300'
+      };
+
+      document.getElementById('twKpiGrid').innerHTML = kpis.map(k => `
+        <div class="rounded-xl border p-3.5 space-y-1.5 ${cardStyles[k.style]}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-400">${escapeHtml(k.label)}</span>
+            ${k.style === 'danger' ? '<span class="rounded bg-[#f43f5e]/20 px-1.5 py-0.5 text-[10px] font-extrabold text-[#f43f5e]">高警戒</span>' : ''}
+          </div>
+          <div class="font-mono-num text-base sm:text-lg font-extrabold ${valStyles[k.style]}">${k.val}</div>
+          <div class="text-[11px] text-slate-400 leading-snug">${escapeHtml(k.sub)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('twSpotNote').textContent = sf.note || '—';
+
+      // Initialize interactive checklist states
+      const signals = mod3.bottom_signals || [];
+      checklistStates = signals.map(s => inferSignalMet(s.status));
+      renderBottomChecklist();
+    }
+
+    function renderBottomChecklist() {
+      const signals = (currentData.taiwan_market_and_bottom_checklist || {}).bottom_signals || [];
+      const total = signals.length || 5;
+      const metCount = checklistStates.filter(Boolean).length;
+      const pct = Math.round((metCount / total) * 100);
+
+      const badge = document.getElementById('bottomScoreBadge');
+      const bar = document.getElementById('bottomProgressBar');
+      const verdict = document.getElementById('bottomVerdictText');
+
+      if (metCount >= 4) {
+        badge.className = 'rounded-lg border border-[#10b981]/50 bg-[#10b981]/15 px-3 py-1.5 text-xs font-mono-num font-bold text-[#10b981]';
+        bar.className = 'h-full rounded-full bg-[#10b981] transition-all duration-300';
+        verdict.textContent = `策略判讀（${metCount}/${total} 項達標）：籌碼與流動性顯著改善，具備右側分批加碼高現金轉換龍頭條件。`;
+      } else if (metCount >= 2) {
+        badge.className = 'rounded-lg border border-[#f59e0b]/50 bg-[#f59e0b]/15 px-3 py-1.5 text-xs font-mono-num font-bold text-[#f59e0b]';
+        bar.className = 'h-full rounded-full bg-[#f59e0b] transition-all duration-300';
+        verdict.textContent = `策略判讀（${metCount}/${total} 項達標）：處於箱型震盪築底與土洋博弈期，維持戰術防禦中性、汰弱留強，切忌追高槓桿。`;
+      } else {
+        badge.className = 'rounded-lg border border-[#f43f5e]/50 bg-[#f43f5e]/15 px-3 py-1.5 text-xs font-mono-num font-bold text-[#f43f5e]';
+        bar.className = 'h-full rounded-full bg-[#f43f5e] transition-all duration-300';
+        verdict.textContent = `策略判讀（${metCount}/${total} 項達標）：外資空單創高且多項落底條件未獲確認，堅守防禦底倉與高現金水位，靜待籌碼止血。`;
+      }
+      badge.textContent = `${metCount} / ${total} 項達標`;
+      bar.style.width = `${pct}%`;
+
+      const grid = document.getElementById('bottomSignalsGrid');
+      grid.innerHTML = signals.map((s, idx) => {
+        const checked = checklistStates[idx];
+        const borderCls = checked
+          ? 'border-[#10b981]/60 bg-[#10b981]/10'
+          : 'border-[#1f2937] bg-[#0b1120] hover:border-[#334155]';
+        const statusBadgeCls = checked
+          ? 'border-[#10b981]/40 bg-[#10b981]/20 text-[#10b981]'
+          : getSignalBadgeClass(s.status);
+
+        return `
+          <button type="button" data-idx="${idx}" class="bottom-signal-card text-left rounded-xl border p-3.5 space-y-2 transition cursor-pointer flex flex-col justify-between ${borderCls}">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-num text-[11px] font-bold text-slate-400">SIGNAL 0${s.id}</span>
+                <span class="flex h-5 w-5 items-center justify-center rounded-md border text-[11px] font-extrabold ${checked ? 'border-[#10b981] bg-[#10b981] text-slate-950' : 'border-slate-600 text-transparent'}">✓</span>
+              </div>
+              <div class="text-xs font-extrabold text-white">${escapeHtml(s.signal)}</div>
+              <div>
+                <span class="inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold ${statusBadgeCls}">
+                  ${checked ? '模擬／已達標' : escapeHtml(s.status)}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(s.latest)}</p>
+            </div>
+            <div class="border-t border-[#1f2937] pt-2 text-[10px] text-slate-400">
+              <strong class="text-slate-300">門檻：</strong>${escapeHtml(s.target_gate)}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.bottom-signal-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.idx);
+          checklistStates[i] = !checklistStates[i];
+          renderBottomChecklist();
+        });
+      });
+    }
+
+    // --- Module 4: AI Supply Chain & 8 Spectrum Matrix ---
+    function renderAiChart() {
+      if (charts.aiSupply) {
+        charts.aiSupply.destroy();
+        charts.aiSupply = null;
+      }
+      const allCompanies = (currentData.ai_supply_chain || {}).core_companies || [];
+      const excludeTsmc = document.getElementById('excludeTsmcCheck').checked;
+      const companies = excludeTsmc ? allCompanies.filter(c => !String(c.ticker).includes('2330')) : allCompanies;
+
+      const ctx = document.getElementById('aiSupplyChart').getContext('2d');
+
+      if (activeAiChartMode === 'margins') {
+        charts.aiSupply = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: companies.map(c => `${c.name} (${c.ticker.replace('.TW', '')})`),
+            datasets: [
+              { label: '單季毛利率 (%)', data: companies.map(c => c.q3_gm_pct), backgroundColor: '#38bdf8', borderRadius: 5 },
+              { label: '單季營益率 (%)', data: companies.map(c => c.q3_opm_pct), backgroundColor: '#10b981', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#cbd5e1', font: { weight: 'bold' } }, grid: { color: '#1f2937' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2937' }, title: { display: true, text: '百分比 (%)', color: '#94a3b8', font: { size: 11 } } }
+            }
+          }
+        });
+      } else {
+        charts.aiSupply = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: companies.map(c => `${c.name} (${c.ticker.replace('.TW', '')})`),
+            datasets: [
+              { label: 'CFO (億元)', data: companies.map(c => c.q3_cfo_twd_bn != null ? Number((c.q3_cfo_twd_bn * 10).toFixed(2)) : null), backgroundColor: '#38bdf8', borderRadius: 5 },
+              { label: 'CapEx (億元)', data: companies.map(c => c.q3_capex_twd_bn != null ? Number((c.q3_capex_twd_bn * 10).toFixed(2)) : null), backgroundColor: '#f59e0b', borderRadius: 5 },
+              { label: 'FCF (億元)', data: companies.map(c => c.q3_fcf_twd_bn != null ? Number((c.q3_fcf_twd_bn * 10).toFixed(2)) : null), backgroundColor: '#10b981', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#cbd5e1', font: { weight: 'bold' } }, grid: { color: '#1f2937' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2937' }, title: { display: true, text: '新台幣億元', color: '#94a3b8', font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderModule4(data) {
+      const mod4 = data.ai_supply_chain || {};
+      const companies = mod4.core_companies || [];
+      const spectrum = mod4.spectrum_matrix || [];
+
+      renderAiChart();
+
+      // Working Capital Table
+      document.getElementById('aiCompaniesTableBody').innerHTML = companies.map(c => {
+        const arStr = c.ar_twd_bn != null ? `${fmtSupplyYi(c.ar_twd_bn)} / ${c.dso_days != null ? `${c.dso_days}d` : '—'}` : NULL_BADGE;
+        const invStr = c.inv_twd_bn != null ? `${fmtSupplyYi(c.inv_twd_bn)} / ${c.dio_days != null ? `${c.dio_days}d` : '—'}` : NULL_BADGE;
+        const cfoStr = c.q3_cfo_twd_bn != null
+          ? `<span class="text-[#38bdf8]">${fmtSupplyYi(c.q3_cfo_twd_bn)}</span> / <span class="text-[#f59e0b]">${fmtSupplyYi(c.q3_capex_twd_bn)}</span> / <span class="text-[#10b981] font-bold">${fmtSupplyYi(c.q3_fcf_twd_bn)}</span>`
+          : `${NULL_BADGE}${c.q3_capex_twd_bn != null ? `<div class="text-[10px] text-[#f59e0b] mt-0.5">CapEx: ${fmtSupplyYi(c.q3_capex_twd_bn)} 億</div>` : ''}`;
+
+        return `
+          <tr class="hover:bg-[#1e293b]/40 transition">
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <div class="font-bold text-white">${escapeHtml(c.name)}</div>
+              <div class="font-mono-num text-[10px] text-slate-400">${escapeHtml(c.ticker)}</div>
+            </td>
+            <td class="px-3 py-2.5 text-right font-mono-num whitespace-nowrap">
+              <div class="font-bold text-white">${fmtSupplyYi(c.oct_rev_twd_bn)}</div>
+              <div class="text-[10px] text-[#10b981]">${escapeHtml(c.oct_rev_yoy || '')}</div>
+            </td>
+            <td class="px-3 py-2.5 text-right font-mono-num whitespace-nowrap">
+              <span class="text-[#38bdf8] font-bold">${c.q3_gm_pct != null ? `${c.q3_gm_pct}%` : '—'}</span>
+              <span class="text-slate-500"> / </span>
+              <span class="text-[#10b981]">${c.q3_opm_pct != null ? `${c.q3_opm_pct}%` : '—'}</span>
+            </td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-slate-100 whitespace-nowrap">${fmtSupplyYi(c.cash_twd_bn)}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-slate-300 whitespace-nowrap">${arStr}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-slate-300 whitespace-nowrap">${invStr}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num text-[#38bdf8] whitespace-nowrap">${c.contract_liab_twd_bn != null ? fmtSupplyYi(c.contract_liab_twd_bn) : NULL_BADGE}</td>
+            <td class="px-3 py-2.5 text-right font-mono-num whitespace-nowrap">${cfoStr}</td>
+            <td class="px-3 py-2.5 text-slate-300 leading-relaxed">${escapeHtml(c.comment || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 8 Spectrum Matrix Cards
+      const rankBadgeColor = rank => {
+        if (rank <= 2) return 'border-[#10b981]/50 bg-[#10b981]/15 text-[#10b981]';
+        if (rank <= 5) return 'border-[#38bdf8]/50 bg-[#38bdf8]/15 text-[#38bdf8]';
+        return 'border-[#f59e0b]/50 bg-[#f59e0b]/15 text-[#f59e0b]';
+      };
+
+      document.getElementById('spectrumMatrixGrid').innerHTML = spectrum.map(item => `
+        <div class="rounded-xl border border-[#1f2937] bg-[#111827] p-4 flex flex-col justify-between space-y-3 hover:border-[#334155] transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-md border px-2 py-0.5 text-[10px] font-mono-num font-bold ${rankBadgeColor(item.rank)}">RANK #${item.rank}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(item.timing)}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-white">${escapeHtml(item.segment)}</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.status)}</p>
+          </div>
+          <div class="rounded-lg border border-[#f43f5e]/25 bg-[#0b1120] p-2.5 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-[#f43f5e]">證偽條件：</strong>${escapeHtml(item.falsification)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- Module 5: Commodities, BofA Simulator & Scenarios ---
+    function renderModule5(data) {
+      const mod5 = data.commodities_sentiment_and_scenarios || {};
+      const eps = mod5.energy_power_and_sentiment || {};
+
+      const cards = [
+        { title: '原油與 OPEC+ 供給', tag: 'ENERGY', color: 'text-[#f59e0b]', body: eps.oil_and_opec },
+        { title: '銅金融／實體背離', tag: 'METALS', color: 'text-[#38bdf8]', body: eps.copper_divergence },
+        { title: 'PJM 電力容量瓶頸', tag: 'POWER', color: 'text-[#10b981]', body: eps.pjm_power_crunch },
+        { title: '美銀 FMS 機構情緒', tag: 'SENTIMENT', color: 'text-[#f43f5e]', body: eps.bofa_fms_sentiment }
+      ];
+
+      document.getElementById('commodityCardsGrid').innerHTML = cards.map(c => `
+        <div class="rounded-xl border border-[#1f2937] bg-[#111827] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-white">${c.title}</h4>
+            <span class="text-[10px] font-mono-num font-bold ${c.color}">${c.tag}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(c.body || '未取得／Unclear')}</p>
+        </div>
+      `).join('');
+
+      // Sync BofA Simulator defaults from assets if available
+      const assets = (data.cross_assets_and_macro || {}).assets || [];
+      const findClose = (kw, fallback) => {
+        const f = assets.find(a => (a.name || '').includes(kw) && a.close != null);
+        return f ? Number(f.close) : fallback;
+      };
+      bofaDefaults = {
+        y10: findClose('10 年期公債', 5.02),
+        oil: findClose('WTI', 81.59),
+        cash: 3.6
+      };
+
+      document.getElementById('sim10ySlider').value = bofaDefaults.y10;
+      document.getElementById('simOilSlider').value = bofaDefaults.oil;
+      document.getElementById('simCashSlider').value = bofaDefaults.cash;
+      updateBofaSimulator();
+
+      // Scenarios
+      activeScenarioIdx = 0;
+      renderScenarios();
+    }
+
+    function updateBofaSimulator() {
+      const y10 = parseFloat(document.getElementById('sim10ySlider').value);
+      const oil = parseFloat(document.getElementById('simOilSlider').value);
+      const cash = parseFloat(document.getElementById('simCashSlider').value);
+
+      const c1 = y10 < 4.50;
+      const c2 = oil < 80.0;
+      const c3 = cash >= 4.0;
+      const met = [c1, c2, c3].filter(Boolean).length;
+
+      document.getElementById('sim10yVal').textContent = `${y10.toFixed(2)}%`;
+      document.getElementById('sim10yVal').className = `font-mono-num text-sm font-extrabold ${c1 ? 'text-[#10b981]' : 'text-[#f59e0b]'}`;
+      document.getElementById('sim10yStatus').textContent = c1 ? '✓ 估值壓抑解除' : '✕ 高利率壓頂';
+      document.getElementById('sim10yStatus').className = c1 ? 'text-[#10b981] font-bold' : 'text-[#f43f5e] font-bold';
+
+      document.getElementById('simOilVal').textContent = `$${oil.toFixed(2)}`;
+      document.getElementById('simOilVal').className = `font-mono-num text-sm font-extrabold ${c2 ? 'text-[#10b981]' : 'text-[#f59e0b]'}`;
+      document.getElementById('simOilStatus').textContent = c2 ? '✓ 通膨壓力緩解' : '✕ 油價偏高';
+      document.getElementById('simOilStatus').className = c2 ? 'text-[#10b981] font-bold' : 'text-[#f43f5e] font-bold';
+
+      document.getElementById('simCashVal').textContent = `${cash.toFixed(1)}%`;
+      document.getElementById('simCashVal').className = `font-mono-num text-sm font-extrabold ${c3 ? 'text-[#10b981]' : 'text-[#f43f5e]'}`;
+      document.getElementById('simCashStatus').textContent = c3 ? '✓ 機構現金充裕' : '✕ 低於 4.0% 警戒線';
+      document.getElementById('simCashStatus').className = c3 ? 'text-[#10b981] font-bold' : 'text-[#f43f5e] font-bold';
+
+      const verdict = document.getElementById('bofaVerdictBadge');
+      const note = document.getElementById('bofaTacticalNote');
+      if (met === 3) {
+        verdict.textContent = '3/3 全數達標：趨勢性多頭重啟 (Bull Regime)';
+        verdict.className = 'rounded-lg border border-[#10b981]/50 bg-[#10b981]/15 px-3 py-1.5 text-xs font-bold text-[#10b981]';
+        note.innerHTML = '<strong class="text-[#10b981]">戰術倉位建議：</strong>三項總經與籌碼約束同步解除，可將優質 AI 硬體權重由 25% 積極上調至 50%，降低現金短債至 10%。';
+      } else if (met >= 1) {
+        verdict.textContent = `${met}/3 條件達標：箱型震盪築底 (Base Regime)`;
+        verdict.className = 'rounded-lg border border-[#f59e0b]/50 bg-[#f59e0b]/15 px-3 py-1.5 text-xs font-bold text-[#f59e0b]';
+        note.innerHTML = '<strong class="text-[#f59e0b]">戰術倉位建議：</strong>部分條件改善但尚未全面翻多，維持「防禦股 40%／優質 AI 硬體 25%／現金短債 25%」之平衡配置，逢震盪汰弱留強。';
+      } else {
+        verdict.textContent = '0/3 條件達標：高利率與低現金雙壓 (Defensive Regime)';
+        verdict.className = 'rounded-lg border border-[#f43f5e]/50 bg-[#f43f5e]/15 px-3 py-1.5 text-xs font-bold text-[#f43f5e]';
+        note.innerHTML = '<strong class="text-[#f43f5e]">戰術倉位建議：</strong>三項條件全數未達標，市場缺乏增量機構買盤且折現率高掛；嚴禁追高融資，防禦股與現金短債合計應維持 65% 以上。';
+      }
+    }
+
+    function renderScenarios() {
+      const scenarios = (currentData.commodities_sentiment_and_scenarios || {}).scenarios || [];
+      if (!scenarios.length) return;
+
+      const container = document.getElementById('scenarioCardsContainer');
+      container.innerHTML = scenarios.map((sc, idx) => {
+        const active = idx === activeScenarioIdx;
+        const borderCls = active
+          ? 'border-[#38bdf8] bg-[#1e293b]/80 ring-1 ring-[#38bdf8]/40'
+          : 'border-[#1f2937] bg-[#111827] hover:border-[#334155]';
+        const probCls = idx === 0
+          ? 'bg-[#38bdf8]/15 text-[#38bdf8]'
+          : idx === 1
+            ? 'bg-[#f43f5e]/15 text-[#f43f5e]'
+            : 'bg-[#10b981]/15 text-[#10b981]';
+
+        return `
+          <button type="button" data-sc-idx="${idx}" class="scenario-card w-full text-left rounded-xl border p-4 space-y-2 transition cursor-pointer ${borderCls}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-white">${escapeHtml(sc.name)}</span>
+                <span class="text-xs text-slate-300">— ${escapeHtml(sc.label)}</span>
+              </div>
+              <span class="rounded-md px-2.5 py-0.5 font-mono-num text-xs font-extrabold ${probCls}">${sc.probability_pct}%</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-slate-200">核心假設：</strong>${escapeHtml(sc.key_assumptions)}</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed"><strong class="text-[#f59e0b]">觸發／反證門檻：</strong>${escapeHtml(sc.trigger)}</p>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.scenario-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeScenarioIdx = Number(btn.dataset.scIdx);
+          renderScenarios();
+        });
+      });
+
+      renderScenarioDonut(scenarios[activeScenarioIdx]);
+    }
+
+    function renderScenarioDonut(sc) {
+      if (!sc) return;
+      if (charts.scenarioDonut) {
+        charts.scenarioDonut.destroy();
+        charts.scenarioDonut = null;
+      }
+
+      document.getElementById('scenarioChartTitle').textContent = `${sc.name} 配置權重`;
+      document.getElementById('scenarioChartProb').textContent = `機率 ${sc.probability_pct}%`;
+      document.getElementById('scenarioChartSub').textContent = sc.label || '';
+
+      const alloc = sc.allocation || {};
+      const items = [
+        { label: '現金與短中債', val: alloc.cash_short_bond_pct || 0, color: '#94a3b8' },
+        { label: '防禦型股票', val: alloc.defensive_equity_pct || 0, color: '#38bdf8' },
+        { label: '優質 AI 硬體', val: alloc.quality_ai_hardware_pct || 0, color: '#10b981' },
+        { label: '商品與國際市場', val: alloc.commodities_intl_pct || 0, color: '#f59e0b' }
+      ];
+
+      const ctx = document.getElementById('scenarioDonutChart').getContext('2d');
+      charts.scenarioDonut = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: items.map(i => i.label),
+          datasets: [{
+            data: items.map(i => i.val),
+            backgroundColor: items.map(i => i.color),
+            borderColor: '#111827',
+            borderWidth: 3,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed}%` }
+            }
+          }
+        }
+      });
+
+      document.getElementById('scenarioAllocLegend').innerHTML = items.map(i => `
+        <div class="flex items-center justify-between rounded-lg border border-[#1f2937] bg-[#0b1120] px-2.5 py-2">
+          <div class="flex items-center gap-1.5">
+            <span class="h-2.5 w-2.5 rounded-sm shrink-0" style="background:${i.color}"></span>
+            <span class="text-slate-300">${i.label}</span>
+          </div>
+          <span class="font-mono-num font-bold text-white">${i.val}%</span>
+        </div>
+      `).join('');
+    }
+
+    // --- Module 6: 4-Week Catalysts Calendar ---
+    function renderModule6() {
+      const list = (currentData.commodities_sentiment_and_scenarios || {}).catalysts_calendar || [];
+      const q = (document.getElementById('catalystSearchInput').value || '').trim().toLowerCase();
+      const filtered = list.filter(c => !q || `${c.date} ${c.event} ${c.threshold}`.toLowerCase().includes(q));
+
+      const container = document.getElementById('catalystsList');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="rounded-xl border border-[#1f2937] bg-[#111827] p-6 text-center text-xs text-slate-500">查無符合條件的催化劑事件</div>';
+        return;
+      }
+
+      const todayDate = (currentData.meta || {}).date || '';
+      container.innerHTML = filtered.map(c => {
+        const isToday = c.date === todayDate;
+        const isHighlight = isToday || c.date === '2026-12-09' || c.date === '2026-12-10';
+        const badgeLabel = isToday ? 'TODAY' : (c.date === '2026-12-09' ? 'FOMC' : (c.date === '2026-12-10' ? 'CPI/營收' : ''));
+        return `
+          <div class="rounded-xl border ${isHighlight ? 'border-[#f59e0b]/60 bg-[#f59e0b]/10' : 'border-[#1f2937] bg-[#111827]'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#334155] transition">
+            <div class="flex items-start gap-3">
+              <div class="shrink-0 rounded-lg border ${isHighlight ? 'border-[#f59e0b]/50 bg-[#f59e0b]/20 text-[#f59e0b]' : 'border-[#334155] bg-[#0b1120] text-[#38bdf8]'} px-2.5 py-1.5 font-mono-num text-xs font-extrabold">
+                ${escapeHtml(c.date)}
+              </div>
+              <div class="space-y-1">
+                <div class="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                  <span>${escapeHtml(c.event)}</span>
+                  ${badgeLabel ? `<span class="rounded bg-[#f59e0b] px-1.5 py-0.5 text-[10px] font-extrabold text-slate-950">${badgeLabel}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  <strong class="text-slate-400">量化門檻與焦點：</strong>${escapeHtml(c.threshold)}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. MASTER RENDER & TAB SWITCHING
+    // =========================================================================
+    function renderAll(data) {
+      currentData = data;
+      destroyAllCharts();
+      renderModule1(currentData);
+      renderModule2(currentData);
+      renderModule3(currentData);
+      renderModule4(currentData);
+      renderModule5(currentData);
+      renderModule6();
+    }
+
+    function applyTabView(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.module-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'module-tab shrink-0 rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1.5 font-bold text-[#38bdf8] transition'
+          : 'module-tab shrink-0 rounded-lg border border-[#1f2937] bg-[#111827] px-3 py-1.5 font-medium text-slate-300 hover:border-[#334155] hover:text-white transition';
+      });
+
+      document.querySelectorAll('.module-section').forEach(sec => {
+        if (tabId === 'all' || sec.id === tabId) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      // Destroy and cleanly redraw charts whenever visibility changes
+      destroyAllCharts();
+      if (tabId === 'all' || tabId === 'mod2') renderModule2(currentData);
+      if (tabId === 'all' || tabId === 'mod4') renderAiChart();
+      if (tabId === 'all' || tabId === 'mod5') {
+        const scenarios = (currentData.commodities_sentiment_and_scenarios || {}).scenarios || [];
+        renderScenarioDonut(scenarios[activeScenarioIdx]);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. GITHUB PAGES AUTO-FETCH & HISTORICAL DATE SWITCHING
+    // =========================================================================
+    function updateDateSelectorUI(selectedDate) {
+      const sel = document.getElementById('dateSelect');
+      sel.innerHTML = availableDates.map((d, i) =>
+        `<option value="${escapeHtml(d)}" class="bg-[#111827]" ${d === selectedDate ? 'selected' : ''}>${escapeHtml(d)}${i === 0 ? ' (最新)' : ''}</option>`
+      ).join('');
+      const idx = availableDates.indexOf(selectedDate);
+      document.getElementById('btnPrevDate').disabled = idx < 0 || idx >= availableDates.length - 1;
+      document.getElementById('btnNextDate').disabled = idx <= 0;
+    }
+
+    async function loadBriefByDate(dateStr, isInitial = false) {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin');
+      try {
+        const cacheBust = `t=${Date.now()}`;
+        const url = dateStr ? `./data/${dateStr}.json?${cacheBust}` : `./data/latest.json?${cacheBust}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.meta || !json.cross_assets_and_macro) throw new Error('JSON 結構不完整');
+
+        renderAll(json);
+        const loadedDate = json.meta.date || dateStr || DEFAULT_DATA.meta.date;
+        if (!availableDates.includes(loadedDate)) {
+          availableDates = [loadedDate, ...availableDates].sort((a, b) => b.localeCompare(a));
+        }
+        updateDateSelectorUI(loadedDate);
+        setSyncBadge('online');
+        if (!isInitial) showToast(`已線上同步 ${loadedDate} 晨報資料`, 'emerald');
+      } catch (err) {
+        // Seamless fallback to built-in 2026-12-08 DEFAULT_DATA
+        renderAll(structuredClone(DEFAULT_DATA));
+        availableDates = [DEFAULT_DATA.meta.date];
+        updateDateSelectorUI(DEFAULT_DATA.meta.date);
+        setSyncBadge('fallback');
+        if (!isInitial) {
+          showToast('尚未偵測到線上 data/ JSON，已回退至內建 2026-12-08 基準資料', 'amber');
+        }
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function initDataSync() {
+      const params = new URLSearchParams(window.location.search);
+      const queryDate = params.get('date');
+      try {
+        const res = await fetch(`./data/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('No manifest');
+        const manifest = await res.json();
+        if (Array.isArray(manifest.dates) && manifest.dates.length) {
+          availableDates = [...manifest.dates];
+        }
+        const targetDate = queryDate && availableDates.includes(queryDate)
+          ? queryDate
+          : (manifest.latest || availableDates[0]);
+        await loadBriefByDate(targetDate, true);
+      } catch (err) {
+        // Fallback directly to latest.json or DEFAULT_DATA
+        await loadBriefByDate(queryDate || null, true);
+      }
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.module-tab').forEach(btn => {
+      btn.addEventListener('click', () => applyTabView(btn.dataset.tab));
+    });
+
+    document.getElementById('assetSearchInput').addEventListener('input', renderAssetTable);
+    document.getElementById('catalystSearchInput').addEventListener('input', renderModule6);
+
+    // Module 3 Checklist Reset
+    document.getElementById('btnResetChecklist').addEventListener('click', () => {
+      const signals = (currentData.taiwan_market_and_bottom_checklist || {}).bottom_signals || [];
+      checklistStates = signals.map(s => inferSignalMet(s.status));
+      renderBottomChecklist();
+      showToast('已重設為當期五項落底訊號實況', 'sky');
+    });
+
+    // Module 4 AI Chart Mode & Exclude TSMC
+    document.getElementById('btnAiModeMargins').addEventListener('click', () => {
+      activeAiChartMode = 'margins';
+      document.getElementById('btnAiModeMargins').className = 'rounded-lg bg-[#38bdf8]/20 px-3 py-1.5 font-bold text-[#38bdf8] transition';
+      document.getElementById('btnAiModeCashflow').className = 'rounded-lg px-3 py-1.5 font-medium text-slate-400 hover:text-white transition';
+      renderAiChart();
+    });
+
+    document.getElementById('btnAiModeCashflow').addEventListener('click', () => {
+      activeAiChartMode = 'cashflow';
+      document.getElementById('btnAiModeCashflow').className = 'rounded-lg bg-[#38bdf8]/20 px-3 py-1.5 font-bold text-[#38bdf8] transition';
+      document.getElementById('btnAiModeMargins').className = 'rounded-lg px-3 py-1.5 font-medium text-slate-400 hover:text-white transition';
+      renderAiChart();
+    });
+
+    document.getElementById('excludeTsmcCheck').addEventListener('change', renderAiChart);
+
+    // Module 5 BofA Simulator
+    ['sim10ySlider', 'simOilSlider', 'simCashSlider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateBofaSimulator);
+    });
+
+    document.getElementById('btnResetBofa').addEventListener('click', () => {
+      document.getElementById('sim10ySlider').value = bofaDefaults.y10;
+      document.getElementById('simOilSlider').value = bofaDefaults.oil;
+      document.getElementById('simCashSlider').value = bofaDefaults.cash;
+      updateBofaSimulator();
+    });
+
+    // Header Date Switcher
+    document.getElementById('dateSelect').addEventListener('change', e => loadBriefByDate(e.target.value));
+    document.getElementById('btnPrevDate').addEventListener('click', () => {
+      const idx = availableDates.indexOf(document.getElementById('dateSelect').value);
+      if (idx >= 0 && idx < availableDates.length - 1) loadBriefByDate(availableDates[idx + 1]);
+    });
+    document.getElementById('btnNextDate').addEventListener('click', () => {
+      const idx = availableDates.indexOf(document.getElementById('dateSelect').value);
+      if (idx > 0) loadBriefByDate(availableDates[idx - 1]);
+    });
+    document.getElementById('btnRefreshData').addEventListener('click', () => {
+      loadBriefByDate(document.getElementById('dateSelect').value);
+    });
+
+    // JSON Import Modal
+    const jsonModal = document.getElementById('jsonModal');
+    const jsonInput = document.getElementById('jsonInputArea');
+    const jsonErr = document.getElementById('jsonErrorMsg');
+
+    function closeJsonModal() {
+      jsonModal.classList.add('hidden');
+      jsonModal.classList.remove('flex');
+      jsonErr.classList.add('hidden');
+    }
+
+    document.getElementById('btnOpenJsonModal').addEventListener('click', () => {
+      jsonModal.classList.remove('hidden');
+      jsonModal.classList.add('flex');
+      jsonErr.classList.add('hidden');
+    });
+    document.getElementById('btnCloseJsonModal').addEventListener('click', closeJsonModal);
+    document.getElementById('btnCancelJson').addEventListener('click', closeJsonModal);
+    document.getElementById('btnLoadSampleJson').addEventListener('click', () => {
+      jsonInput.value = JSON.stringify(currentData, null, 2);
+      jsonErr.classList.add('hidden');
+    });
+
+    // Support uploading a local .json file inside the modal
+    document.getElementById('jsonFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        jsonInput.value = String(ev.target.result || '');
+        jsonErr.classList.add('hidden');
+        showToast(`已載入檔案 ${file.name}，請點擊「套用並渲染」`, 'sky');
+      };
+      reader.onerror = () => {
+        jsonErr.textContent = '讀取檔案失敗，請確認為有效 UTF-8 JSON 檔。';
+        jsonErr.classList.remove('hidden');
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    document.getElementById('btnApplyJson').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(jsonInput.value.trim());
+        const required = ['meta', 'cross_assets_and_macro', 'us_cashflow_penetration', 'taiwan_market_and_bottom_checklist', 'ai_supply_chain', 'commodities_sentiment_and_scenarios'];
+        const missing = required.filter(k => !parsed[k]);
+        if (missing.length) throw new Error(`缺少必要模組欄位：${missing.join(', ')}`);
+
+        renderAll(parsed);
+        const importedDate = parsed.meta.date || '自訂日期';
+        if (!availableDates.includes(importedDate)) {
+          availableDates = [importedDate, ...availableDates];
+        }
+        updateDateSelectorUI(importedDate);
+        setSyncBadge('manual');
+        closeJsonModal();
+        showToast(`已成功匯入並渲染 ${importedDate} 晨報 JSON`, 'sky');
+      } catch (err) {
+        jsonErr.textContent = `JSON 解析失敗：${err.message}`;
+        jsonErr.classList.remove('hidden');
+      }
+    });
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll(structuredClone(DEFAULT_DATA));
+      updateDateSelectorUI(DEFAULT_DATA.meta.date);
+      initDataSync();
+    });
+  </script>
+</body>
+</html>
