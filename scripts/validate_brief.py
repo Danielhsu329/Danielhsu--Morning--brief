@@ -34,11 +34,12 @@ def fail(msg: str, errors: list[str]):
     errors.append(msg)
 
 
-def validate_brief(target_date: str | None = None, issues=None, *, candidate=None) -> list[str]:
+def validate_brief(target_date: str | None = None, issues=None, *, candidate=None, root=None, now=None) -> list[str]:
+    root = root or ROOT
     errors: list[str] = []
 
-    manifest_path = ROOT / "data" / "manifest.json"
-    latest_path = ROOT / "data" / "latest.json"
+    manifest_path = root / "data" / "manifest.json"
+    latest_path = root / "data" / "latest.json"
     if not manifest_path.exists():
         return ["Missing data/manifest.json"]
     if not latest_path.exists():
@@ -52,7 +53,7 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
     if len(dates) != len(set(dates)):
         fail("manifest.json contains duplicate dates", errors)
 
-    dated_path = ROOT / "data" / f"{latest_date}.json"
+    dated_path = root / "data" / f"{latest_date}.json"
     if not dated_path.exists():
         return [f"Missing data/{latest_date}.json"]
 
@@ -66,13 +67,13 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
         if not str(data.get("schema_version", "")).startswith("2."):
             fail("expected a v2 edition",errors)
         _, findings = run_v2_qa_gate(data)
-        lock = brief_path(ROOT, latest_date)
+        lock = brief_path(root, latest_date)
         if latest_date > START and not lock.exists():
             try:
-                quant = read(ROOT/"data/quant_latest.json")
+                quant = read(root/"data/quant_latest.json")
                 verify_inputs(data,quant)
-                verify_history(ROOT/"data/tw_chip_history.csv",data["qa_inputs"]["tw_chips"])
-                verify_projection(ROOT,data,quant,datetime.now(TPE))
+                verify_history(root/"data/tw_chip_history.csv",data["qa_inputs"]["tw_chips"])
+                verify_projection(root,data,quant,now or datetime.now(TPE))
             except (ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as exc:
                 findings.append(QAIssue("QA_EVIDENCE","ERROR","qa_inputs",str(exc),"quant_latest"))
         if issues is not None:
@@ -259,7 +260,7 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
                 fail("TYPO DETECTED: '高度緊戒' should be '高度警戒'!", errors)
 
     # 5. HTML Hardcoded Partial-Weight & Typo Guard
-    idx_path = ROOT / "index.html"
+    idx_path = root / "index.html"
     if idx_path.exists():
         idx_txt = idx_path.read_text(encoding="utf-8")
         if "防禦股 40%／優質 AI 硬體 25%／現金短債 25%" in idx_txt:

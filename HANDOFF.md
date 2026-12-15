@@ -28,7 +28,26 @@ python tests/test_handoff_w51.py
 
 範例的三道紅線共需四項觀測值，分別為 US10Y_YIELD_PCT、TWII_CLOSE、TW_MARGIN_MAINT_RATIO_PCT 與 HYG_LQD_20D_ZSCORE。測試使用控制值。任一必要觀測缺漏時，即使基準仍有效也只減不加。60 日 Z 值不能替代 20 日 Z 值。
 
-同一天的 VOL_CREDIT_SPIKE 依觀測期間分開更新。W51 的 20 日異常沿用 HYG_LQD，晨報新增的 60 日異常使用 HYG_LQD_60D。若舊版 60 日紀錄已占用 HYG_LQD，系統保留原鍵，將 20 日異常寫入 HYG_LQD_20D。兩筆均為 OPEN 時，週報議程會分列兩筆摘要。已消費或已撤銷的紀錄不得重開。另行觸發的 HARD_TRIGGER_BREACH 仍按紅線代號去重。
+VOL_CREDIT_SPIKE 以來源交易日和完整指標名稱建鍵，created_at 另記台北寫入時間。美股休市沿用同一收盤日，同一指標只更新一次。HYG_LQD_20D_ZSCORE 為 HIGH，HYG_LQD_60D_ZSCORE 為 CRITICAL 並強制週末重評。台指期淨未平倉及單日增減也各自建鍵。HARD_TRIGGER_BREACH 仍按紅線代號去重。
+
+所有類別共用 build_idempotency_key。遇到同鍵不同 metric_name，整批拒寫並回報「冪等鍵碰撞阻斷」。舊版 HYG_LQD、HYG_LQD_20D、HYG_LQD_60D 僅在同一日期與視窗的 OPEN 訊號再次送達時轉換。對應不唯一時停止寫入，已消費或已撤銷的紀錄不得重開。讀取舊檔不會回寫或補造歷史訊號。
+
+## 每日六階段主控
+
+[run_daily_brief.py](scripts/run_daily_brief.py) 依序讀取週基準與結案清單、取得行情、組裝晨報、執行 QA、預演異常寫入、渲染與本機封存。單次執行持有互斥鎖，正式寫入前重讀基準、異常、觀測及索引，若已變更則中止。正式驗證失敗會留下 QA 稽核紀錄與 QA_GATE_FAILURE，當次市場訊號和頁面不會發布。
+
+1. 準備 `inputs/daily_narrative_YYYYMMDD.json`。頂層 `draft` 放含 meta 與 tactical_v2 的完整未簽章 v2 晨報，`plan` 放 [覆盤計畫](POST_MORTEM.md) 所需欄位。也可將計畫放在未簽章晨報的 audit_hooks。請使用當日稿件，已封存的預測不得重用。
+2. 可在隔離目錄先跑以下指令。第一行重播 12 月 15 日 BACKFILL，僅驗證舊封存，不產生前瞻預測。第二行示範完整流程，需另備 12 月 16 日稿件及當日快照。第三行以暫存目錄和測試資料覆蓋六階段，無需正式資料。
+
+```powershell
+python scripts/run_daily_brief.py --brief-date 2026-12-15 --skip-fetch --dry-run
+python scripts/run_daily_brief.py --brief-date 2026-12-16 --skip-fetch --dry-run
+python tests/test_daily_pipeline.py
+```
+
+`--skip-fetch` 讀取 data/ 下的 quant_latest.json、tw_chip_history.csv 與 tw_chip_zscore_latest.json，從同批行情產生 us_hf_metrics_latest.json。舊快照缺少 20 日或 60 日證據時須重新取數。事件日可用當日到期合約，其餘至少剩兩天。W51 融資維持率仍須由當日觀測檔提供。兩腿同日收盤比值觸及停損或目標時可結束追蹤，週末仍需獨立成交證據才能計入績效。
+
+`--dry-run` 僅寫 staging/ 與 logs/。logs/daily_pipeline_history.jsonl 記錄階段耗時及失敗位置，logs/qa_audit_log.jsonl 區分預演與正式驗證。預演不計入 QA 首過率。正式執行使用 `python scripts/run_daily_brief.py`，限台北時間當日週一至週五 09:00 前完成，每日只封存一次。正式輸出沿用 data/YYYY-MM-DD.json 與 data/audit/，並產生 data/briefs/brief_YYYYMMDD.json、archive/daily/YYYYMMDD.html、原有歷史頁與首頁。主控不推送 Git、不部署網站、不建立排程。
 
 ## 日間
 

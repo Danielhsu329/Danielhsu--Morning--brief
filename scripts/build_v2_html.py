@@ -575,6 +575,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     // =========================================================================
     function renderAll(data) {
       currentData = data;
+      const review = document.getElementById('dailyExceptionSummary');
+      if (review) review.hidden = data.meta?.date !== DEFAULT_DATA.meta.date;
       const meta = data.meta || {};
       const isV2 = String(data.schema_version || '').startsWith('2.') && !!data.tactical_v2;
       const tv2 = isV2 ? data.tactical_v2 : synthesizeV2FromLegacyV1(data);
@@ -1140,11 +1142,19 @@ def build_html_for_date(date_str: str = "2026-12-15"):
             raise ValueError(errors)
     data_path = ROOT / "data" / f"{date_str}.json"
     data = json.loads(data_path.read_text(encoding="utf-8"))
+    home, archive = render_pages(data)
+    (ROOT / "index.html").write_text(home, encoding="utf-8")
+    (ROOT / "archive" / (date_str.replace("-", "")+".html")).write_text(archive, encoding="utf-8")
+    print(f"BUILT index.html and archive/{date_str.replace('-','')}.html (Buy-Side Tactical v2.0)")
+
+
+def render_pages(data, *, weekly="20261212.html"):
+    """Render the same dashboard in memory without triggering another QA or publish attempt."""
     meta = data["meta"]
+    date_str = meta["date"]
     json_str = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
     indented_json = "\n".join("    " + line if i > 0 else line for i, line in enumerate(json_str.splitlines()))
     slash_date = date_str.replace("-", "/")
-    ymd = date_str.replace("-", "")
 
     def fill(is_archive: bool) -> str:
         out = TEMPLATE
@@ -1182,11 +1192,9 @@ def build_html_for_date(date_str: str = "2026-12-15"):
                 '<a href="archive/weekly/20261212.html" class="ares-nav-btn ares-nav-weekly">深度策略週報</a>'
                 '<a href="archive/" class="ares-nav-btn ares-nav-primary">歷史存檔目錄 →</a>'
             )
-        return out
+        return out.replace("weekly/20261212.html", "weekly/"+weekly)
 
-    (ROOT / "index.html").write_text(fill(is_archive=False), encoding="utf-8")
-    (ROOT / "archive" / f"{ymd}.html").write_text(fill(is_archive=True), encoding="utf-8")
-    print(f"BUILT index.html and archive/{ymd}.html (Buy-Side Tactical v2.0)")
+    return fill(False), fill(True)
 
 
 if __name__ == "__main__":

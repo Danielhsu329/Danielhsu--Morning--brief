@@ -115,7 +115,7 @@ class HandoffW51(unittest.TestCase):
     def test_06_missing_credit_window(self):
         """60 日信用 Z 值不能補 20 日紅線缺值"""
         metrics = {k: v for k, v in METRICS.items() if k != "HYG_LQD_20D_ZSCORE"}
-        indicators = {"credit_pulse_hyg_lqd": dict(ratio=0.8, sample_days=60, zscore_60d=-1.86)}
+        indicators = {"credit_pulse_hyg_lqd": dict(date="2026-12-15", ratio=0.8, sample_days=60, zscore_60d=-1.86)}
         view, tv = self.project(metrics=metrics, indicators=indicators)
         self.assertFalse(view["stale"])
         self.assertTrue(view["reduce_only"])
@@ -163,7 +163,7 @@ class HandoffW51(unittest.TestCase):
     def emit_credit(self, z):
         da.write(self.root / "state/observations/2026-12-15.json", dict(date="2026-12-15", metrics=METRICS))
         batch = dict(meta=dict(fetched_at=TUE.isoformat()), indicators={
-            "credit_pulse_hyg_lqd": dict(ratio=0.8, sample_days=60, zscore_60d=z)})
+            "credit_pulse_hyg_lqd": dict(date="2026-12-15", ratio=0.8, sample_days=60, zscore_60d=z)})
         daily.policy(self.root, TUE, batch, emit=True)
 
     def test_09_credit_windows_in_either_order(self):
@@ -183,9 +183,14 @@ class HandoffW51(unittest.TestCase):
                 self.assertEqual(len(spikes), 2)
                 self.assertIn(original, spikes)
                 longer = next(r for r in spikes if r != original)
-                self.assertEqual(longer["idempotency_key"], original["idempotency_key"] + "_60D")
+                self.assertEqual(longer["idempotency_key"], "2026-12-15__VOL_CREDIT_SPIKE__HYG_LQD_60D_ZSCORE")
                 self.assertEqual(longer["metric_snapshot"]["z_score"], -1.73)
-                self.assertEqual(longer["metric_snapshot"]["observed_value"], 0.8)
+                self.assertEqual(longer["metric_snapshot"]["observed_value"], -1.73)
+                self.assertEqual(longer["metric_snapshot"]["unit"], "sigma")
+                self.assertEqual(longer["severity"], "CRITICAL")
+                self.assertTrue(longer["requires_regime_review"])
+                self.assertIn(longer["idempotency_key"], agenda(state)["urgent"])
+                self.assertNotIn(original["idempotency_key"], agenda(state)["urgent"])
                 self.assertEqual(len(state["queue"]["exceptions"]), 5)  # Three fixtures, 60D and one redline
                 revised = deepcopy(original)
                 revised["metric_snapshot"].update(observed_value=-1.92, z_score=-1.92)
@@ -195,7 +200,7 @@ class HandoffW51(unittest.TestCase):
                                       [revised, longer])
 
     def test_10_legacy_credit_key(self):
-        """舊版 60 日紀錄保留原鍵，新增 20 日訊號不會覆蓋它或重開已撤銷紀錄"""
+        """同期間重試才升級舊鍵，新增 20 日訊號不覆蓋或重開已撤銷的 60 日紀錄"""
         original = self.queue["exceptions"][0]
         legacy = daily.exception(TUE, "VOL_CREDIT_SPIKE", "HYG_LQD", "previous", "HYG_LQD", 0.8,
                                  threshold=1.5, z=-1.65, unit="ratio")
@@ -207,9 +212,9 @@ class HandoffW51(unittest.TestCase):
         spikes = [r for r in updated["exceptions"] if r["category"] == "VOL_CREDIT_SPIKE"]
         self.assertEqual(len(spikes), 2)
         by_key = {r["idempotency_key"]: r for r in spikes}
-        key = legacy["idempotency_key"]
+        key = legacy["idempotency_key"] + "_60D_ZSCORE"
         self.assertEqual(by_key[key]["metric_snapshot"]["z_score"], -1.72)
-        self.assertEqual(by_key[key + "_20D"]["metric_snapshot"], original["metric_snapshot"])
+        self.assertEqual(by_key[original["idempotency_key"]]["metric_snapshot"], original["metric_snapshot"])
         by_key[key]["status"] = "DISMISSED"
         da.write(path, updated)
         with self.assertRaisesRegex(ValueError, "cannot reopen"):
@@ -219,10 +224,30 @@ class HandoffW51(unittest.TestCase):
     def test_11_mismatched_credit_key(self):
         """拒絕把 20 日指標寫到 60 日鍵，原檔保持不變"""
         credit = self.queue["exceptions"][0]
-        wrong = dict(credit, idempotency_key=credit["idempotency_key"] + "_60D")
-        with self.assertRaisesRegex(ValueError, "window disagree"):
+        wrong = dict(credit, idempotency_key=credit["idempotency_key"].replace("20D", "60D"))
+        with self.assertRaisesRegex(ValueError, "冪等鍵碰撞阻斷"):
             io.upsert_daily_exception(wrong, root=self.root, now=TUE)
         self.assertEqual(io.snapshot(self.root, TUE)["queue"], self.queue)
+
+    def test_12_metric_collision_rejects_entire_batch(self):
+        """跨指標碰撞一律中止，整批不落盤"""
+        credit = self.queue["exceptions"][0]
+        structural = deepcopy(credit)
+        structural.update(idempotency_key=io.build_idempotency_key("2026-12-15","VOL_CREDIT_SPIKE",
+                          "HYG_LQD_60D_ZSCORE"),severity="CRITICAL",requires_regime_review=True)
+        structural["metric_snapshot"].update(metric_name="HYG_LQD_60D_ZSCORE",observed_value=-2.15,z_score=-2.15)
+        after = io.upsert_daily_exception(structural,root=self.root,now=TUE)
+        self.assertEqual(len(after["exceptions"]),4)
+        path = self.root/"state/daily_exceptions.json"
+        before = path.read_bytes()
+        wrong = dict(structural,idempotency_key=credit["idempotency_key"])
+        with self.assertRaisesRegex(ValueError,"冪等鍵碰撞阻斷"):
+            io.upsert_daily_exception(wrong,root=self.root,now=TUE)
+        new = daily.exception(TUE,"QA_GATE_FAILURE","GATE","retry","errors",1)
+        conflict = dict(new,metric_snapshot=dict(new["metric_snapshot"],metric_name="warnings"))
+        with self.assertRaisesRegex(ValueError,"冪等鍵碰撞阻斷"):
+            io.upsert(self.root/"state",self.anchor,after,[new,conflict],TUE)
+        self.assertEqual(path.read_bytes(),before)
 
 
 if __name__ == "__main__":

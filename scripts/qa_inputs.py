@@ -63,6 +63,11 @@ def capture(data, quant):
             field = "tw_trade_date" if key.startswith("pair_tw_") else "us_trade_date"
             if row.get("date") == meta[field]:
                 evidence["sample_days"][key] = row["sample_days"]
+    credit = indicators.get("credit_pulse_hyg_lqd",{})
+    if credit.get("date")==meta["us_trade_date"]:
+        for n in (20,60):
+            if credit.get(f"zscore_{n}d") is not None:
+                evidence["sample_days"][f"HYG_LQD_{n}D_ZSCORE"] = min(n,credit["sample_days"])
     chips = quant["tw_chips"]
     check_snapshot(chips,meta["tw_trade_date"])
     evidence["tw_chips"] = deepcopy(chips)

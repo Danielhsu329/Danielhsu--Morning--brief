@@ -9,7 +9,8 @@ import operator
 import re
 
 from daily_audit import ROOT, TPE, brief_path, checked_lock, read
-from handoff_io import current, timestamp, transaction, upsert
+from fetch_quant_metrics import credit_metrics
+from handoff_io import build_idempotency_key, current, merge_queue, timestamp, transaction, upsert
 from pm_metrics import grade_event_matrix, number, positive
 from qa_inputs import BLOCK1, BLOCK3, BLOCK4, prepare_chips
 
@@ -20,15 +21,54 @@ GUARD = "只減不加，禁止新開多單。"
 
 
 def exception(now,category,entity,summary,metric,value,*,severity="HIGH",review=False,threshold=None,
-              z=None,unit=None,**links):
-    day = now.astimezone(TPE).date().isoformat()
-    if not re.fullmatch(r"[A-Z0-9_.-]+",entity) or "__" in entity:
+              z=None,unit=None,as_of=None,**links):
+    day = as_of or now.astimezone(TPE).date().isoformat()
+    if category=="VOL_CREDIT_SPIKE":
+        entity = metric
+    elif not re.fullmatch(r"[A-Z0-9_.-]+",entity) or "__" in entity:
         entity = "ID-"+hashlib.sha256(entity.encode()).hexdigest()[:20].upper()
-    return dict(idempotency_key=f"{day}__{category}__{entity}",date=day,created_at=timestamp(now),
+    return dict(idempotency_key=build_idempotency_key(day,category,entity),date=day,created_at=timestamp(now),
                 category=category,severity=severity,summary=summary[:200],
                 metric_snapshot=dict(metric_name=metric,observed_value=number(value),
                                      threshold_value=threshold,z_score=z,unit=unit),
                 requires_regime_review=review,status="OPEN",**links)
+
+
+def house_links(anchor,name):
+    return [name] if any(h["house_view_id"]==name for h in anchor["house_view_watch"]) else []
+
+
+def credit_exceptions(now,anchor,metrics,threshold):
+    for m in metrics:
+        name = m["metric_name"]
+        if name not in ("HYG_LQD_20D_ZSCORE","HYG_LQD_60D_ZSCORE") or not m["alert_active"]:
+            continue
+        if not m.get("as_of_date"):
+            raise ValueError("credit alert requires a source trading date")
+        z = number(m["z_score"])
+        structural = name=="HYG_LQD_60D_ZSCORE"
+        if abs(z)<threshold or m.get("sample_days",60)<(60 if structural else 20):
+            continue
+        label = "60D 結構性" if structural else "20D 高頻"
+        linked = next((r["trigger_id"] for r in anchor["hard_triggers"] if r["metric"]==name),None)
+        yield exception(now,"VOL_CREDIT_SPIKE",name,
+                        f"HYG/LQD {label}信用脈衝觸警，Z={z:+.2f}σ（門檻 ±{threshold:g}σ，{m['confidence_badge']}）。",
+                        name,z,as_of=m["as_of_date"],severity="CRITICAL" if structural else "HIGH",
+                        review=structural,threshold=-threshold if z<0 else threshold,z=z,unit="sigma",
+                        linked_trigger_id=None if structural else linked,
+                        linked_house_view_ids=house_links(anchor,"HV-AI-CREDIT-SPREAD"),
+                        pair_closure=None,consumed_in_weekly_id=None)
+
+
+def emit_credit_exceptions(us_hf_payload,threshold_z,*,root=ROOT,now=None):
+    """Write both windows under one lock, or none on invalid input."""
+    now = now or datetime.now(TPE)
+    with transaction(root) as folder:
+        a,q = current(folder,now)
+        if not a or positive(threshold_z)!=a["post_mortem_overrides"]["zscore_alert_threshold"]:
+            raise ValueError("credit alert threshold differs from weekly policy")
+        rows = list(credit_exceptions(now,a,us_hf_payload["zscore_metrics"],threshold_z))
+        return upsert(folder,a,q,rows,now) if rows else q
 
 
 def qa_failure(root,now,count):
@@ -94,7 +134,69 @@ def observed_exceptions(root,now,a,q,obs):
     return items
 
 
-def policy(root,now,quant,*,emit=False,locked_folder=None):
+def market_signals(now,anchor,quant,threshold,values):
+    indicators = quant["indicators"]
+    for ticker,name in (("^TNX","US10Y_YIELD_PCT"),("^TWII","TWII_CLOSE")):
+        quote = quant.get("regular_closes",{}).get(ticker)
+        if quote:
+            values[name] = number(quote["close"])
+    credit = indicators.get("credit_pulse_hyg_lqd",{})
+    if credit.get("ratio") is not None:
+        values["HYG_LQD"] = positive(credit["ratio"])
+    metrics = credit_metrics(credit,threshold)
+    for m in metrics:
+        values[m["metric_name"]] = number(m["z_score"])
+    yield from credit_exceptions(now,anchor,metrics,threshold)
+    vix = indicators.get("vix_term_structure",{})
+    if vix.get("vix") is not None:
+        values["VIX"] = positive(vix["vix"])
+        z = vix.get("zscore_60d")
+        if z is not None and vix.get("sample_days",0)>=60 and abs(number(z))>=threshold:
+            key = "VIX_VIX3M_60D_ZSCORE"
+            yield exception(now,"VOL_CREDIT_SPIKE",key,f"VIX/VIX3M 60D 異常 {z:+.2f}σ",
+                            key,z,as_of=vix["date"],z=z,threshold=-threshold if z<0 else threshold,unit="sigma")
+    if vix.get("ratio") is not None:
+        ratio = values["VIX_VIX3M_RATIO"] = positive(vix["ratio"])
+        if (vix["vix"]>=vix["vix3m"] if vix.get("vix3m") and vix.get("vix") else ratio>=1):
+            yield exception(now,"VOL_CREDIT_SPIKE","VIX_VIX3M_RATIO",f"VIX/VIX3M 逆價差警報 {ratio:.3f}",
+                            "VIX_VIX3M_RATIO",ratio,as_of=vix["date"],threshold=1,unit="ratio",severity="CRITICAL",
+                            review=True,linked_house_view_ids=house_links(anchor,"HV-US-RATES-TERM-PREM"))
+    for m in quant.get("tw_chips",{}).get("zscore_metrics",[]):
+        name,z = m["metric_name"],number(m["z_score"])
+        values[name] = number(m["latest_value"])
+        if m["sample_days"]>=20 and abs(z)>=threshold:
+            yield exception(now,"VOL_CREDIT_SPIKE",name,f"台股籌碼 {name} 觸警 {z:+.2f}σ",
+                            name,m["latest_value"],as_of=m["as_of_date"],z=z,threshold=threshold,unit=m["unit"],
+                            severity="HIGH" if abs(z)>=2 else "INFO",
+                            linked_house_view_ids=house_links(anchor,"HV-TW-AI-WORKING-CAP"))
+
+
+def tracked_closures(now,anchor,queue,obs,quant):
+    """A monitored ratio crossing retires an idea, never supplies a trade to settlement."""
+    closed = {r["pair_closure"]["pair_id"] for r in queue["exceptions"]
+              if r["category"]=="PAIR_CLOSED" and r["status"]=="OPEN" and r["date"]<=obs["date"]}
+    prices = quant["regular_closes"]
+    for pair in anchor["active_pairs"]:
+        name = pair["pair_id"]
+        if name in closed or name in obs.get("positions",{}):
+            continue
+        left,right = (prices[pair[k+"_ticker"]] for k in ("long","short"))
+        session = quant["monitor_sessions"]["tw" if name.startswith("PAIR-TW-") else "us"]
+        if left["date"]!=session or right["date"]!=session:
+            raise ValueError("pair legs must use the same verified trading session")
+        if session<anchor["valid_from"]:
+            continue
+        x = positive(left["close"])/positive(right["close"])
+        reason = "HIT_SL" if x<=pair["stop_ratio"] else "HIT_TP" if x>=pair["target_ratio"] else None
+        if reason:
+            level = pair["stop_ratio"] if reason=="HIT_SL" else pair["target_ratio"]
+            r = (x-pair["entry_ratio"])/(pair["entry_ratio"]-pair["stop_ratio"])
+            yield exception(now,"PAIR_CLOSED",name,f"{name} 收盤比值 {x:.4f} 觸及 {reason}，追蹤結案，未確認成交。",
+                            name.replace("-","_")+"_RATIO",x,threshold=level,unit="ratio",severity="INFO",
+                            pair_closure=dict(pair_id=name,close_reason=reason,exit_ratio=x,realized_r=round(r,6)))
+
+
+def policy(root,now,quant,*,emit=False,locked_folder=None,pending=None):
     now = now.astimezone(TPE)
     day = now.date().isoformat()
     with (transaction(root) if locked_folder is None else nullcontext(locked_folder)) as folder:
@@ -115,17 +217,9 @@ def policy(root,now,quant,*,emit=False,locked_folder=None):
             values = {k:number(v) for k,v in obs.get("metrics",{}).items()}
             if quant.get("meta",{}).get("fetched_at","")[:10]!=day:
                 raise ValueError("stale market observation batch")
-            for key,field,metric in (("vix_term_structure","vix","VIX"),
-                                     ("credit_pulse_hyg_lqd","ratio","HYG_LQD")):
-                record = quant["indicators"].get(key,{})
-                if record.get(field) is None:
-                    continue
-                val = values[metric] = number(record[field])
-                z = record.get("zscore_60d")
-                if z is not None and record.get("sample_days",0)>=20 and abs(number(z))>=threshold:
-                    entity = "HYG_LQD_60D" if metric=="HYG_LQD" else metric
-                    events.append(exception(now,"VOL_CREDIT_SPIKE",entity,f"{entity} 異常 {z:+.2f}σ",
-                                            metric,val,z=z,threshold=threshold,unit="ratio" if metric=="HYG_LQD" else "points"))
+            events.extend(market_signals(now,a,quant,threshold,values))
+            if not stale and quant.get("monitor_sessions"):
+                events.extend(tracked_closures(now,a,q,obs,quant))
             for rule in a["hard_triggers"]:
                 rid = rule["trigger_id"]
                 conds = [rule]+([rule["secondary_condition"]] if rule.get("secondary_condition") else [])
@@ -139,14 +233,16 @@ def policy(root,now,quant,*,emit=False,locked_folder=None):
                 if hit:
                     events.append(exception(now,"HARD_TRIGGER_BREACH",rid,desc,rule["metric"],values[rule["metric"]],
                                             threshold=rule["threshold"],linked_trigger_id=rid,
+                                            review=rule["severity"]=="HARD_STOP",
                                             severity="CRITICAL" if rule["severity"]=="HARD_STOP" else "HIGH"))
         if missing:
             events.append(exception(now,"QA_GATE_FAILURE","MISSING_METRICS","紅線資料不足 · "+"、".join(missing),
                                     "missing_metrics",len(missing),severity="HIGH"))
-        if emit and events:
-            q = upsert(folder,a,q,events,now)
+        if pending is not None:
+            pending.extend(events)
+        if events:
+            q = upsert(folder,a,q,events,now) if emit else merge_queue(a,q,events,now)
         combined = {x["idempotency_key"]:x for x in q["exceptions"] if x["status"]=="OPEN" and x["date"]<=day}
-        combined.update({x["idempotency_key"]:x for x in events})
         closed = sorted({x["pair_closure"]["pair_id"] for x in combined.values() if x["category"]=="PAIR_CLOSED"})
         stop = any(x["category"]=="HARD_TRIGGER_BREACH" and x["severity"]=="CRITICAL" for x in combined.values())
         cap = a["regime_policy"]["max_equity_exposure_pct"] if a else 0

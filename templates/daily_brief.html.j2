@@ -1,0 +1,12 @@
+<details id="dailyExceptionSummary" class="rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm" {% if urgent %}open{% endif %}>
+  <summary class="cursor-pointer font-bold {% if urgent %}text-rose-300{% else %}text-sky-300{% endif %}">
+    {{ day }}　晨報異常 {{ rows|length }} 筆　·　週末強制重評 {{ urgent }} 筆
+  </summary>
+  <ul class="mt-3 space-y-2">
+  {% for r in rows %}
+    <li><span class="font-mono text-slate-400">{{ r.date }}　{{ r.severity }}</span>　{{ r.summary }}</li>
+  {% else %}
+    <li>本次未觸發異常。</li>
+  {% endfor %}
+  </ul>
+</details>

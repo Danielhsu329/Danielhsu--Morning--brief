@@ -211,7 +211,7 @@ def effective_metrics(data,chips):
             for m in chips["zscore_metrics"]]
 
 
-def seal(root, data):
+def seal(root, data, *, now=None):
     verify_hooks(data)
     h = data["audit_hooks"]
     path = brief_path(root, h["date"])
@@ -224,7 +224,7 @@ def seal(root, data):
         if any(old[key] != value for key, value in payload.items()):
             raise ValueError("attempt to revise sealed forecast")
         return old
-    now = datetime.now(TPE).replace(microsecond=0)
+    now = (now or datetime.now(TPE)).astimezone(TPE).replace(microsecond=0)
     if h["mode"] == "FORWARD":
         if now.date().isoformat() != h["date"] or now.hour >= 9:
             raise ValueError("cannot backdate a pre-open brief")

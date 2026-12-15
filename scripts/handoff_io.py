@@ -13,6 +13,17 @@ from daily_audit import ROOT, TPE, digest, read, write
 SCHEMAS = ROOT/"schemas"
 
 
+def build_idempotency_key(event_date: str, category: str, metric_or_entity: str) -> str:
+    """Bind the source session, exception category and full metric or entity."""
+    if date.fromisoformat(event_date).isoformat()!=event_date:
+        raise ValueError("expected YYYY-MM-DD")
+    cat = re.sub(r"[^A-Z]+", "_", category.strip().upper())
+    name = re.sub(r"[^A-Z0-9.-]+", "_", metric_or_entity.strip().upper())
+    if any(not re.search("[A-Z0-9]",s) for s in (cat,name)):
+        raise ValueError("invalid exception category or entity")
+    return f"{event_date}__{cat}__{name}"
+
+
 def week(day):
     y, w, _ = day.isocalendar()
     return f"{y:04d}-W{w:02d}"
@@ -114,7 +125,8 @@ def validate_queue(q,a):
         entity = item["idempotency_key"].removeprefix(f"{day}__{category}__")
         if not re.fullmatch(r"[A-Z0-9_.-]+",entity) or "__" in entity:
             raise ValueError("exception key must bind day, category and entity")
-        if (datetime.fromisoformat(item["created_at"].replace("Z","+00:00")).astimezone(TPE).date()!=day
+        created = datetime.fromisoformat(item["created_at"].replace("Z","+00:00")).astimezone(TPE).date()
+        if (day>created or (category!="VOL_CREDIT_SPIKE" and day!=created)
                 or item["status"]=="CONSUMED" and not item.get("consumed_in_weekly_id")
                 or item["status"]!="CONSUMED" and item.get("consumed_in_weekly_id") is not None):
             raise ValueError("invalid exception timestamp or consumption status")
@@ -193,42 +205,58 @@ def load_active_anchor(today=None,root=ROOT):
     return a,not a or not a["valid_from"]<=ref.isoformat()<=a["valid_until"]
 
 
-def _credit_key(row,index):
-    """Preserve the original owner of the unqualified HYG_LQD key, including terminal rows."""
-    key = row["idempotency_key"]
-    base = f'{row["date"]}__VOL_CREDIT_SPIKE__HYG_LQD'
-    if row["category"]!="VOL_CREDIT_SPIKE" or key not in (base,base+"_20D",base+"_60D"):
-        return key
+def _legacy_alerts(index,row):
+    """Only known historical aliases are eligible for a same-window upgrade."""
     metric = row["metric_snapshot"]["metric_name"]
-    window = {"HYG_LQD_20D_ZSCORE":"20D","HYG_LQD":"60D"}.get(metric)
-    if not window:
-        raise ValueError("unknown HYG_LQD credit metric")
-    qualified = base+"_"+window
-    if key not in (base,qualified):
-        raise ValueError("credit key and measurement window disagree")
-    # W51 used the bare key for 20D. Older daily producers used it for 60D.
-    if base in index and index[base]["metric_snapshot"]["metric_name"]==metric:
-        if qualified in index:
-            raise ValueError("duplicate credit window in existing queue")
-        return base
-    if qualified in index and index[qualified]["metric_snapshot"]["metric_name"]!=metric:
-        raise ValueError("credit key belongs to another metric")
-    if base in index or qualified in index or window=="60D":
-        return qualified
-    return key
+    prefix = row["date"]+"__VOL_CREDIT_SPIKE__"
+    aliases = {
+        "HYG_LQD_20D_ZSCORE": (("HYG_LQD","HYG_LQD_20D"), {"HYG_LQD_20D_ZSCORE"}),
+        "HYG_LQD_60D_ZSCORE": (("HYG_LQD","HYG_LQD_60D"), {"HYG_LQD","HYG_LQD_60D_ZSCORE"}),
+    }
+    names,metrics = aliases.get(metric,((),set()))
+    return [prefix+n for n in names if prefix+n in index
+            and index[prefix+n]["metric_snapshot"]["metric_name"] in metrics]
+
+
+def merge_queue(a,q,items,now):
+    """Validate a complete batch in memory before replacing any file."""
+    index = {r["idempotency_key"]:r for r in q["exceptions"]}
+    today = now.astimezone(TPE).date().isoformat()
+    for row in items:
+        key = row["idempotency_key"]
+        metric = row["metric_snapshot"]["metric_name"]
+        if key in index:
+            existing = index[key]["metric_snapshot"]["metric_name"]
+            if existing!=metric:
+                raise ValueError(f"冪等鍵碰撞阻斷！{key} 已由 {existing} 使用，拒絕以 {metric} 覆蓋")
+            if index[key]["status"]!="OPEN":
+                raise ValueError("cannot reopen a consumed or dismissed exception")
+        market = row["category"]=="VOL_CREDIT_SPIKE"
+        created = datetime.fromisoformat(row["created_at"].replace("Z","+00:00"))
+        if (row["status"]!="OPEN" or not created.tzinfo or created.astimezone(TPE).date().isoformat()!=today
+                or row["date"]>today or not market and row["date"]!=today):
+            raise ValueError("daily producer requires a current OPEN observation")
+        if market:
+            if key!=build_idempotency_key(row["date"],row["category"],metric):
+                raise ValueError("冪等鍵碰撞阻斷！VOL_CREDIT_SPIKE 必須以完整 metric_name 建鍵")
+            aliases = _legacy_alerts(index,row)
+            if aliases:
+                if len(aliases)>1 or key in index:
+                    raise ValueError("duplicate legacy credit window, review the queue")
+                prior = index.pop(aliases[0])
+                if prior["status"]!="OPEN":
+                    raise ValueError("cannot reopen a consumed or dismissed exception")
+            if metric in ("HYG_LQD_20D_ZSCORE","HYG_LQD_60D_ZSCORE"):
+                structural = metric=="HYG_LQD_60D_ZSCORE"
+                if (row["severity"]!=("CRITICAL" if structural else "HIGH")
+                        or row["requires_regime_review"] is not structural):
+                    raise ValueError("credit window and escalation disagree")
+        index[key] = row
+    return validate_queue(dict(q,exceptions=list(index.values()),last_updated=timestamp(now)),a)
 
 
 def upsert(folder,a,q,items,now):
-    index = {r["idempotency_key"]:r for r in q["exceptions"]}
-    for row in items:
-        if row["status"]!="OPEN" or row["date"]!=now.astimezone(TPE).date().isoformat():
-            raise ValueError("daily producer may only upsert today's OPEN items")
-        key = _credit_key(row,index)
-        if key in index and index[key]["status"]!="OPEN":
-            raise ValueError("cannot reopen a consumed or dismissed exception")
-        index[key] = dict(row,idempotency_key=key)
-    updated = dict(q,exceptions=list(index.values()),last_updated=timestamp(now))
-    validate_queue(updated,a)
+    updated = merge_queue(a,q,items,now)
     write(folder/"daily_exceptions.json",updated)
     return updated
 

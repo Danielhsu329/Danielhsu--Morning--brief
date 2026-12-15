@@ -30,7 +30,7 @@
         "properties": {
           "idempotency_key": {
             "type": "string",
-            "description": "格式：{YYYY-MM-DD}__{CATEGORY}__{ENTITY}，防同一天重跑產生重複異常",
+            "description": "格式：{YYYY-MM-DD}__{CATEGORY}__{METRIC_OR_ENTITY}，VOL_CREDIT_SPIKE 使用完整 metric_name",
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}__[A-Z_]+__[A-Z0-9_.-]+$"
           },
           "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },

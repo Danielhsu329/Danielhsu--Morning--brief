@@ -358,7 +358,8 @@ class Publication(unittest.TestCase):
         q = da.read(self.root/"data/quant_latest.json")
         self.assertRaises(ValueError,daily_handoff.policy,self.root,self.now,q,emit=True)
         daily_handoff.policy(self.root,self.now+timedelta(hours=14),q,emit=True)
-        item = da.read(self.root/"state/daily_exceptions.json")["exceptions"][0]
+        rows = da.read(self.root/"state/daily_exceptions.json")["exceptions"]
+        item, = [r for r in rows if r["category"]=="REGIME_DECOUPLING"]
         self.assertEqual(item["category"],"REGIME_DECOUPLING")
         self.assertEqual(item["linked_house_view_ids"],["HV-B"])
         self.assertEqual(self.lock.read_bytes(),original)

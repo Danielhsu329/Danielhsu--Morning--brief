@@ -16,7 +16,7 @@ import math
 import statistics
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from backfill_tw_chips import cutoff, normalized_flows, refresh
 from daily_audit import TPE
@@ -67,7 +67,16 @@ def fetch_yahoo_series(symbol: str, range_str: str = "6mo", interval: str = "1d"
     return sorted(dedup.items())
 
 
-def fetch_yahoo_forward_atm_straddle(symbol: str) -> dict | None:
+def choose_expiry(chain,day,min_dte):
+    cutoff_day = day+timedelta(days=min_dte)
+    valid = [stamp for stamp in chain["expirationDates"]
+             if datetime.fromtimestamp(stamp,timezone.utc).date()>=cutoff_day]
+    if not valid:
+        raise ValueError("no eligible option expiry")
+    return min(valid)
+
+
+def fetch_yahoo_forward_atm_straddle(symbol: str, *, day=None, min_dte=0) -> dict | None:
     """Select true Forward-ATM strike by minimizing |call_mid - put_mid| near spot,
     stripping intrinsic ITM bias and guaranteeing call_mid + put_mid == straddle_usd."""
     try:
@@ -84,8 +93,14 @@ def fetch_yahoo_forward_atm_straddle(symbol: str) -> dict | None:
         data = json.loads(raw)
         res = data["optionChain"]["result"][0]
         spot = float(res["quote"]["regularMarketPrice"])
+        expiry = choose_expiry(res,day or datetime.now(TPE).date(),min_dte)
+        if not res["options"] or res["options"][0]["expirationDate"]!=expiry:
+            raw = opener.open(url+f"&date={expiry}",timeout=10).read().decode("utf-8")
+            res = json.loads(raw)["optionChain"]["result"][0]
         opt = res["options"][0]
-        exp_date = datetime.utcfromtimestamp(opt["expirationDate"]).strftime("%Y-%m-%d")
+        if opt["expirationDate"]!=expiry:
+            raise ValueError("option expiry differs from requested contract")
+        exp_date = datetime.fromtimestamp(expiry,timezone.utc).date().isoformat()
 
         def mid(contract: dict) -> float:
             b = float(contract.get("bid") or 0)
@@ -141,6 +156,19 @@ def zscore(series_vals: list[float], window: int = 60, min_n: int = 12) -> float
     if sd == 0:
         return 0.0
     return round((sub[-1] - mu) / sd, 2)
+
+
+def credit_metrics(record,threshold):
+    """Both windows end at the same aligned close. Never promote a partial 60D sample."""
+    rows = []
+    for window in (20,60):
+        z = record.get(f"zscore_{window}d")
+        if z is None or record.get("sample_days",0)<window:
+            continue
+        rows.append(dict(metric_name=f"HYG_LQD_{window}D_ZSCORE",as_of_date=record["date"],
+                         z_score=z,sample_days=window,alert_active=abs(z)>=threshold,
+                         confidence_badge="LOW_CONFIDENCE" if window==20 else "STANDARD_60D"))
+    return rows
 
 
 def pearson_corr(xs: list[float], ys: list[float]) -> float | None:
@@ -204,16 +232,18 @@ def fetch_total_tx_oi(tw_cutoff: str) -> dict:
     return out
 
 
-def main():
-    now_local = datetime.now(TPE)
+def collect(directory, *, now=None, min_dte=0, extra_symbols=(), cache_path=None, quant_path=None):
+    now_local = now or datetime.now(TPE)
     tw_cutoff = cutoff(now_local).isoformat()
-    chips, sessions = refresh(cutoff(now_local), ROOT/"data", now=now_local)
+    directory.mkdir(exist_ok=True,parents=True)
+    chips, sessions = refresh(cutoff(now_local), directory, now=now_local)
     report = {"fetched_at": now_local.strftime("%Y-%m-%d %H:%M:%S"), "tw_cutoff": tw_cutoff, "sources_ok": [], "errors": {}}
     yahoo_tickers = [
         "^VIX", "^VIX3M", "SPY", "QQQ", "RSP", "HYG", "LQD", "TLT",
         "^SOX", "^GSPC", "^TNX", "TSM", "2330.TW", "^TWII", "TWD=X",
         "AVGO", "NVDA", "ORCL", "MSFT", "GOOGL", "META", "3017.TW", "2345.TW", "6669.TW"
     ]
+    yahoo_tickers.extend(sorted(set(extra_symbols)-set(yahoo_tickers)))
     series = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         fut_y = {ex.submit(fetch_yahoo_series, sym, "6mo", "1d"): sym for sym in yahoo_tickers}
@@ -221,7 +251,7 @@ def main():
             try:
                 s = fut.result(timeout=12)
                 # Strip intraday Taiwan ticks after tw_cutoff so 08:30 brief uses strictly closed bars!
-                if sym.endswith(".TW") or sym == "^TWII":
+                if sym.endswith((".TW",".TWO")) or sym == "^TWII":
                     s = [(d, v) for d, v in s if d <= tw_cutoff]
                 if s:
                     series[sym] = s
@@ -229,8 +259,8 @@ def main():
             except Exception as e:
                 report["errors"][f"yahoo:{sym}"] = str(e)
 
-    spy_straddle = fetch_yahoo_forward_atm_straddle("SPY")
-    qqq_straddle = fetch_yahoo_forward_atm_straddle("QQQ")
+    spy_straddle = fetch_yahoo_forward_atm_straddle("SPY",day=now_local.date(),min_dte=min_dte)
+    qqq_straddle = fetch_yahoo_forward_atm_straddle("QQQ",day=now_local.date(),min_dte=min_dte)
     tw_flows_60d = [dict(date=r["date"],twse_turnover_yi=round(r["turnover_twd"]/1e8,2),
                          foreign_net_yi=round(r["foreign_net_twd"]/1e8,2),
                          foreign_txf_net_oi=r["foreign_txf_net_oi"],source="TWSE FMTQIK + BFI82U / TAIFEX")
@@ -244,7 +274,7 @@ def main():
     if taifex_60d.get("total_tx_oi_latest"):
         report["sources_ok"].append(f"taifex:TOTAL_TX_OI({taifex_60d['total_tx_oi_latest']})")
 
-    CACHE_PATH.write_text(
+    (cache_path or directory/"timeseries_cache.json").write_text(
         json.dumps({"meta": report, "yahoo": series, "tw_flows": tw_flows_60d, "taifex_60d": taifex_60d}, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
@@ -287,7 +317,8 @@ def main():
             "vs_ma20_pct": round(((vals[-1] / ma20) - 1) * 100.0, 2),
             "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
             "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
-            "zscore_60d": zscore(vals, 60),
+            "zscore_20d": zscore(vals, 20, min_n=20),
+            "zscore_60d": zscore(vals, 60, min_n=60),
             "sample_days": len(z_window(vals)),
         }
 
@@ -393,8 +424,13 @@ def main():
     # 7. Freeze the exact same official window used in the independent JSON.
     metrics["tw_chips"] = chips
     metrics["indicators"]["tw_flow_normalized"] = normalized_flows(chips,taifex_60d)
-    QUANT_OUT_PATH.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("OK sources:", len(report["sources_ok"]), "errors:", len(report["errors"]))
+    (quant_path or directory/"quant_latest.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    return metrics
+
+
+def main():
+    metrics = collect(ROOT/"data",cache_path=CACHE_PATH,quant_path=QUANT_OUT_PATH)
+    print("OK sources:", len(metrics["meta"]["sources_ok"]), "errors:", len(metrics["meta"]["errors"]))
     print(json.dumps(metrics["indicators"], ensure_ascii=False, indent=2))
 
 

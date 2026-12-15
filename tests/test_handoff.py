@@ -48,7 +48,7 @@ class Contract(unittest.TestCase):
         return daily.policy(self.root,WED,self.quant,emit=True)
 
     def alert(self,key="CREDIT",value=1):
-        return daily.exception(WED,"VOL_CREDIT_SPIKE",key,"test","credit",value)
+        return daily.exception(WED,"VOL_CREDIT_SPIKE",key,"test",key,value)
 
     def upsert(self,row):
         return io.upsert_daily_exception(row,root=self.root,now=WED)
@@ -105,8 +105,11 @@ class Contract(unittest.TestCase):
         for _ in range(3):
             a,view = self.produce()
         q = da.read(self.queue)
-        self.assertEqual(len(q["exceptions"]),1)
-        closed = q["exceptions"][0]
+        closures = [r for r in q["exceptions"] if r["category"]=="PAIR_CLOSED"]
+        self.assertEqual(len(closures),1)
+        self.assertCountEqual([r["metric_snapshot"]["metric_name"] for r in q["exceptions"]
+                               if r["category"]=="VOL_CREDIT_SPIKE"],["TW_FOREIGN_BUY_RATIO","TW_FOREIGN_TXF_NET_OI"])
+        closed = closures[0]
         self.assertEqual(closed["pair_closure"]["realized_r"],-1)
         self.assertRaises(ValueError,self.upsert,dict(closed,pair_closure=dict(closed["pair_closure"],realized_r=2)))
         draft = precompute_qa.precompute(self.draft,self.quant,root=self.root,now=WED)
