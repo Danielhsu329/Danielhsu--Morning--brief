@@ -4,8 +4,7 @@ Zero-dependency Buy-Side Quantitative Metrics Engine (v2.1) for Morning Brief.
 - Fetches 6mo daily closes via Yahoo Finance v8 Chart API (incl. TLT for true equity-bond price correlation).
 - Computes Forward-ATM Option Straddle by minimizing |Call_mid - Put_mid| (stripping ITM intrinsic bias)
   and enforcing exact cent addition: straddle_usd == round(call_mid + put_mid, 2).
-- Backfills 60+ trading days of Taiwan Foreign TXF Net OI directly from TAIFEX CSV (chunked into <=28d windows)
-  and 60+ trading days of TWSE daily turnover (FMTQIK) + Foreign Spot Net Buy (FinMind/TWSE).
+- Reuses official TWSE and TAIFEX history for cash participation, TX net OI and daily TX changes.
 - Computes exact Pair Ratios & 20D/60D stats from unified Yahoo official exchange closes.
 """
 import concurrent.futures
@@ -19,6 +18,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
+from backfill_tw_chips import cutoff, normalized_flows, refresh
+from daily_audit import TPE
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_PATH = ROOT / "data" / "timeseries_cache.json"
@@ -163,58 +164,10 @@ def align_ratio(s1: list[tuple[str, float]], s2: list[tuple[str, float]]) -> lis
     return [(d, v1 / m2[d]) for d, v1 in s1 if d in m2 and m2[d] != 0]
 
 
-def fetch_taifex_tx_60d(tw_cutoff: str) -> dict:
-    """Chunk TAIFEX futContractsDateDown into <=28-day windows (TAIFEX enforces max 30d per request!)
-    to backfill 60+ official trading days of Foreign TXF Net OI, plus latest all-market TX total OI."""
-    now = datetime.now()
-    out = {"foreign_net_oi_series": [], "total_tx_oi_latest": None, "total_tx_oi_date": None}
-
-    def pull_inst_chunk(s_dt: datetime, e_dt: datetime) -> list[tuple[str, int]]:
-        rows_out = []
-        form = urllib.parse.urlencode({
-            "queryStartDate": s_dt.strftime("%Y/%m/%d"),
-            "queryEndDate": e_dt.strftime("%Y/%m/%d"),
-            "commodityId": "TXF",
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            "https://www.taifex.com.tw/cht/3/futContractsDateDown",
-            data=form,
-            headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded"}
-        )
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            raw = resp.read().decode("cp950", errors="replace")
-        for row in csv.reader(io.StringIO(raw)):
-            if len(row) >= 14 and ("臺股期貨" in row[1] or "台股期貨" in row[1] or "TX" in row[1]) and "外資" in row[2]:
-                dt = row[0].strip().replace("/", "-")
-                # Normalize YYYY-M-D -> YYYY-MM-DD
-                parts = dt.split("-")
-                if len(parts) == 3:
-                    dt = f"{int(parts[0]):04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
-                try:
-                    net_oi = int(row[13].replace(",", "").strip())
-                    rows_out.append((dt, net_oi))
-                except Exception:
-                    continue
-        return rows_out
-
-    # Four sequential 24-day windows (~96 calendar days = ~65 trading days) ending at tw_cutoff (avoids TAIFEX parallel throttling!)
-    tw_end_dt = datetime.strptime(tw_cutoff, "%Y-%m-%d")
-    windows = []
-    cur_end = tw_end_dt
-    for _ in range(4):
-        cur_start = cur_end - timedelta(days=23)
-        windows.append((cur_start, cur_end))
-        cur_end = cur_start - timedelta(days=1)
-
-    dedup_oi = {}
-    for s, e in windows:
-        try:
-            for dt, val in pull_inst_chunk(s, e):
-                dedup_oi[dt] = val
-        except Exception as exc:
-            out.setdefault("inst_errs", []).append(f"{s.strftime('%Y-%m-%d')}..{e.strftime('%Y-%m-%d')}: {exc}")
-    out["foreign_net_oi_series"] = sorted(dedup_oi.items())
-
+def fetch_total_tx_oi(tw_cutoff: str) -> dict:
+    """All-market TX is separate from large foreign TX positions."""
+    now = datetime.strptime(tw_cutoff,"%Y-%m-%d")
+    out = {"total_tx_oi_latest": None, "total_tx_oi_date": None}
     # All-market TX total OI (last 15 calendar days)
     try:
         s15 = (now - timedelta(days=15)).strftime("%Y/%m/%d")
@@ -251,96 +204,10 @@ def fetch_taifex_tx_60d(tw_cutoff: str) -> dict:
     return out
 
 
-def fetch_twse_60d_flows() -> list[dict]:
-    """Backfill 60+ trading days of TWSE market turnover (TWSE FMTQIK) and Foreign Spot Net Buy
-    (FinMind TaiwanStockTotalInstitutionalInvestors), merged with local verified data/2026-*.json."""
-    turnover_map = {}  # date -> 億元
-    foreign_map = {}   # date -> 億元
-
-    # 1. TWSE FMTQIK across last 4 calendar months (~80 trading days)
-    now = datetime.now()
-    months = []
-    y, m = now.year, now.month
-    for _ in range(4):
-        months.append(f"{y:04d}{m:02d}01")
-        m -= 1
-        if m == 0:
-            m = 12
-            y -= 1
-
-    def pull_fmtqik(ym01: str) -> dict[str, float]:
-        res = {}
-        url = f"https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date={ym01}&response=json"
-        j = json.loads(http_get_text(url, timeout=10))
-        for row in j.get("data", []):
-            # row[0] = ROC date like "115/12/14", row[2] = 成交金額 (TWD)
-            try:
-                roc_parts = row[0].strip().split("/")
-                dt = f"{int(roc_parts[0]) + 1911:04d}-{int(roc_parts[1]):02d}-{int(roc_parts[2]):02d}"
-                amt_yi = float(row[2].replace(",", "")) / 1e8
-                res[dt] = round(amt_yi, 2)
-            except Exception:
-                continue
-        return res
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-        for fut in [ex.submit(pull_fmtqik, ym) for ym in months]:
-            try:
-                turnover_map.update(fut.result(timeout=12))
-            except Exception:
-                pass
-
-    # 2. FinMind TaiwanStockTotalInstitutionalInvestors (last 115 days -> ~75 trading days)
-    try:
-        start_d = (now - timedelta(days=115)).strftime("%Y-%m-%d")
-        fm_url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockTotalInstitutionalInvestors&start_date={start_d}"
-        fj = json.loads(http_get_text(fm_url, timeout=12))
-        for row in fj.get("data", []):
-            if row.get("name") == "Foreign_Investor":
-                dt = row["date"]
-                net_yi = (float(row["buy"]) - float(row["sell"])) / 1e8
-                foreign_map[dt] = round(net_yi, 2)
-    except Exception:
-        pass
-
-    merged = {}
-    for dt in sorted(set(turnover_map) | set(foreign_map)):
-        if dt in turnover_map and dt in foreign_map:
-            merged[dt] = {
-                "date": dt,
-                "twse_turnover_yi": turnover_map[dt],
-                "foreign_net_yi": foreign_map[dt],
-                "source": "twse+finmind",
-            }
-
-    # Overlay local verified daily JSONs (always authoritative for latest trade date!)
-    for p in sorted((ROOT / "data").glob("2026-*.json")):
-        try:
-            d = json.loads(p.read_text(encoding="utf-8"))
-            tw_dt = d.get("meta", {}).get("tw_trade_date")
-            sf = d.get("taiwan_market_and_bottom_checklist", {}).get("spot_and_futures", {})
-            if not tw_dt or not sf:
-                continue
-            turn_bn = sf.get("twse_turnover_twd_bn")
-            f_bn = sf.get("twse_foreign_net_twd_bn")
-            if turn_bn is not None and f_bn is not None:
-                merged[tw_dt] = {
-                    "date": tw_dt,
-                    "twse_turnover_yi": round(float(turn_bn) * 10.0, 2),
-                    "foreign_net_yi": round(float(f_bn) * 10.0, 2),
-                    "foreign_txf_net_oi": sf.get("foreign_txf_net_oi"),
-                    "source": "local_verified",
-                }
-        except Exception:
-            continue
-
-    return [merged[k] for k in sorted(merged)]
-
-
 def main():
-    # Strict pre-market cutoff: before 13:35 Taipei, Taiwan official close is previous completed trade date
-    now_local = datetime.now()
-    tw_cutoff = (now_local - timedelta(days=1)).strftime("%Y-%m-%d") if now_local.hour < 14 else now_local.strftime("%Y-%m-%d")
+    now_local = datetime.now(TPE)
+    tw_cutoff = cutoff(now_local).isoformat()
+    chips, sessions = refresh(cutoff(now_local), ROOT/"data", now=now_local)
     report = {"fetched_at": now_local.strftime("%Y-%m-%d %H:%M:%S"), "tw_cutoff": tw_cutoff, "sources_ok": [], "errors": {}}
     yahoo_tickers = [
         "^VIX", "^VIX3M", "SPY", "QQQ", "RSP", "HYG", "LQD", "TLT",
@@ -364,9 +231,12 @@ def main():
 
     spy_straddle = fetch_yahoo_forward_atm_straddle("SPY")
     qqq_straddle = fetch_yahoo_forward_atm_straddle("QQQ")
-    tw_flows_60d = fetch_twse_60d_flows()
-    taifex_60d = fetch_taifex_tx_60d(tw_cutoff)
-
+    tw_flows_60d = [dict(date=r["date"],twse_turnover_yi=round(r["turnover_twd"]/1e8,2),
+                         foreign_net_yi=round(r["foreign_net_twd"]/1e8,2),
+                         foreign_txf_net_oi=r["foreign_txf_net_oi"],source="TWSE FMTQIK + BFI82U / TAIFEX")
+                    for r in sessions]
+    taifex_60d = fetch_total_tx_oi(chips["as_of_date"])
+    taifex_60d["foreign_net_oi_series"] = [(r["date"],r["foreign_txf_net_oi"]) for r in sessions]
     if tw_flows_60d:
         report["sources_ok"].append(f"twse_flows({len(tw_flows_60d)}d)")
     if taifex_60d.get("foreign_net_oi_series"):
@@ -520,38 +390,9 @@ def main():
                 "sparkline_20d": [round(x, 4) for x in vals[-20:]],
             }
 
-    # 7. Taiwan 60D Institutional Spot Flow Ratio & TAIFEX 60D Foreign Net OI
-    if tw_flows_60d:
-        f_ratios = [(r["foreign_net_yi"] / r["twse_turnover_yi"]) * 100.0 for r in tw_flows_60d if r.get("twse_turnover_yi") and r["date"] <= tw_cutoff]
-        last_tw = [r for r in tw_flows_60d if r["date"] <= tw_cutoff][-1]
-        oi_map = dict(taifex_60d.get("foreign_net_oi_series", []))
-        for r in tw_flows_60d:
-            if r["date"] <= tw_cutoff and r.get("foreign_txf_net_oi") is not None:
-                oi_map[r["date"]] = int(r["foreign_txf_net_oi"])
-        oi_sorted = sorted((d, v) for d, v in oi_map.items() if d <= tw_cutoff)
-        ois = [float(v) for _, v in oi_sorted]
-        oi_source = "taifex_official+local" if taifex_60d.get("foreign_net_oi_series") else "local_fallback"
-
-        metrics["indicators"]["tw_flow_normalized"] = {
-            "date": last_tw["date"],
-            "spot_sample_days": len(z_window(f_ratios)),
-            "spot_total_history": len(f_ratios),
-            "oi_sample_days": len(z_window(ois)),
-            "oi_total_history": len(ois),
-            "oi_latest_date": oi_sorted[-1][0] if oi_sorted else None,
-            "oi_source": oi_source,
-            "foreign_net_yi": last_tw["foreign_net_yi"],
-            "twse_turnover_yi": last_tw["twse_turnover_yi"],
-            "foreign_turnover_share_pct": round(f_ratios[-1], 2),
-            "foreign_share_mean_60d": round(statistics.mean(f_ratios[-60:]), 2),
-            "foreign_share_zscore": zscore(f_ratios, 60, min_n=10),
-            "foreign_txf_net_oi": int(ois[-1]) if ois else None,
-            "foreign_oi_zscore": zscore(ois, 60, min_n=10),
-            "foreign_oi_mean": round(statistics.mean(ois[-60:]), 0) if ois else None,
-            "total_tx_oi_latest": taifex_60d.get("total_tx_oi_latest"),
-            "total_tx_oi_date": taifex_60d.get("total_tx_oi_date"),
-        }
-
+    # 7. Freeze the exact same official window used in the independent JSON.
+    metrics["tw_chips"] = chips
+    metrics["indicators"]["tw_flow_normalized"] = normalized_flows(chips,taifex_60d)
     QUANT_OUT_PATH.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     print("OK sources:", len(report["sources_ok"]), "errors:", len(report["errors"]))
     print(json.dumps(metrics["indicators"], ensure_ascii=False, indent=2))

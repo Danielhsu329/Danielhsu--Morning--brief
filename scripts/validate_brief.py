@@ -23,6 +23,7 @@ from daily_audit import START, TPE, read, seal, verify_hooks, write, brief_path,
 from brief_qa import QAIssue, run_v2_qa_gate
 from qa_audit import record_attempt
 from qa_inputs import verify_inputs
+from backfill_tw_chips import verify_history
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -67,6 +68,7 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
         if latest_date > START and not lock.exists():
             try:
                 verify_inputs(data,read(ROOT/"data/quant_latest.json"))
+                verify_history(ROOT/"data/tw_chip_history.csv",data["qa_inputs"]["tw_chips"])
             except (ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as exc:
                 findings.append(QAIssue("QA_EVIDENCE","ERROR","qa_inputs",str(exc),"quant_latest"))
         if issues is not None:

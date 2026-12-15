@@ -19,9 +19,10 @@ import post_mortem_engine as engine
 import prepare_brief
 import publish_brief
 import validate_brief as validator
+import backfill_tw_chips as chips
 from brief_qa import run_v2_qa_gate
 from precompute_qa import precompute
-from qa_inputs import BLOCK1, BLOCK2, BLOCK3, BLOCK4, inputs_for
+from qa_inputs import BLOCK1, BLOCK2, BLOCK3, BLOCK4, inputs_for, prepare_chips
 from qa_audit import read_attempts, record_attempt
 
 
@@ -74,6 +75,10 @@ def codes(data):
     return [i.rule_id for i in run_v2_qa_gate(data)[1]]
 
 
+def chip_history(end):
+    return [chips.make_row(end-timedelta(days=64-i),100000,i*10,0,i-1000) for i in range(65)]
+
+
 def fixture():
     data = da.read(ROOT/"data/2026-12-15.json")
     e = inputs_for(data)
@@ -84,12 +89,15 @@ def fixture():
     prices, n = e["spot_prices"],e["sample_days"]
     us, tw = meta["us_trade_date"],meta["tw_trade_date"]
     ind = {k:dict(sample_days=v,date=tw if k.startswith("pair_tw") else us) for k,v in n.items()}
-    ind["tw_flow_normalized"] = dict(date=tw,oi_latest_date=tw,spot_sample_days=60,oi_sample_days=60)
+    sessions = chip_history(date.fromisoformat(tw))
+    snapshot = chips.summarize(sessions,datetime.fromisoformat("2026-12-16T08:00:00+08:00"))
+    prepare_chips(data,snapshot)
+    ind["tw_flow_normalized"] = chips.normalized_flows(snapshot,{})
     im = tv[BLOCK2]["implied_move"]
     for sym in ("spy","qqq"):
         ind[sym+"_atm_straddle"] = dict(symbol=sym.upper(),strike=im[sym+"_strike"],
                                         call_mid=im[sym+"_call_mid"],put_mid=im[sym+"_put_mid"])
-    quant = dict(meta=dict(fetched_at="2026-12-16 08:01:00"),indicators=ind,
+    quant = dict(meta=dict(fetched_at="2026-12-16 08:01:00"),indicators=ind,tw_chips=snapshot,
                  regular_closes={k:dict(date=tw if k.endswith(".TW") else us,close=p) for k,p in prices.items()})
     event = hooks["event_matrix"]
     event.update(metric_scope="CORE_MOM",series="WPSFD49104",release_at="2026-12-16T21:30:00+08:00",
@@ -214,10 +222,12 @@ class Publication(unittest.TestCase):
             self.enterContext(patch.object(mod,"datetime",wraps=datetime)).now.side_effect = lambda tz:self.now
         self.enterContext(redirect_stdout(io.StringIO()))
         draft, q, plan = fixture()
-        q["indicators"]["tw_flow_normalized"]["oi_sample_days"] = 59
+        q["indicators"]["tsm_adr_premium"]["sample_days"] = 59
         self.data = da.bind_forward(precompute(draft,q),plan)
         da.write(self.root/"data/manifest.json",dict(latest=self.day,dates=[self.day]))
         da.write(self.root/"data/quant_latest.json",q)
+        rows = chip_history(date.fromisoformat(draft["meta"]["tw_trade_date"]))
+        chips.save_history(self.root/"data/tw_chip_history.csv",{date.fromisoformat(r["date"]):r for r in rows})
         self.save(self.data)
 
     def save(self, data):
@@ -271,8 +281,8 @@ class Publication(unittest.TestCase):
         self.assertRaises(ValueError,publish_brief.mark_confidence,"no body",badge)
 
     def test_tampered_evidence_cannot_seal(self):
-        self.data["qa_inputs"]["sample_days"]["tw_oi"] = 60
-        self.data["tactical_v2"][BLOCK1]["alerts"][-1]["sample_days"] = 60
+        self.data["qa_inputs"]["sample_days"]["tsm_adr_premium"] = 60
+        self.data["tactical_v2"][BLOCK1]["alerts"][2]["sample_days"] = 60
         self.save(self.data)
         self.assertIn("collector snapshot",str(validator.audit_attempt()))
         self.assertFalse(self.lock.exists())
@@ -306,6 +316,14 @@ class Publication(unittest.TestCase):
         self.assertIn("QA_EVIDENCE",str(validator.audit_attempt()))
         self.assertFalse(self.lock.exists())
         self.assertEqual(read_attempts(self.audit,self.day)[0]["issues"][-1]["source"],"quant_latest")
+
+    def test_inconsistent_tw_exchange_history_blocks_seal(self):
+        path = self.root/"data/tw_chip_history.csv"
+        rows = chips.load_history(path)
+        rows[max(rows)]["foreign_txf_net_oi"] += 10
+        chips.save_history(path,rows)
+        self.assertIn("official Taiwan chip history",str(validator.audit_attempt()))
+        self.assertFalse(self.lock.exists())
 
     def test_receipt_conflict_and_log_only(self):
         row = record_attempt(self.root,self.now,["failed"])

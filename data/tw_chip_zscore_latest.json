@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-15T12:08:45+08:00",
+  "as_of_date": "2026-12-14",
+  "sources": {
+    "turnover": "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK",
+    "foreign": "https://www.twse.com.tw/rwd/zh/fund/BFI82U",
+    "oi": "https://www.taifex.com.tw/cht/3/futContractsDateDown"
+  },
+  "turnover_scope": "FMTQIK",
+  "foreign_scope": "FOREIGN_PLUS_FOREIGN_DEALER",
+  "first_session": "2026-09-08",
+  "sessions": 65,
+  "alert_threshold": 1.5,
+  "latest_raw": {
+    "turnover_twd": 639077314929,
+    "foreign_net_twd": 24907277963,
+    "foreign_ex_dealer_twd": 24907277963,
+    "foreign_dealer_twd": 0,
+    "turnover_twd_100m": 6390.77,
+    "foreign_net_twd_100m": 249.07,
+    "foreign_buy_ratio_pct": 3.9,
+    "foreign_txf_net_oi": -91932,
+    "foreign_txf_oi_chg": 4721
+  },
+  "zscore_metrics": [
+    {
+      "metric_name": "TW_FOREIGN_BUY_RATIO",
+      "as_of_date": "2026-12-14",
+      "latest_value": 3.897381,
+      "unit": "%",
+      "rolling_mean": -3.794622,
+      "rolling_std": 5.771159,
+      "z_score": 1.33,
+      "sample_days": 60,
+      "confidence_badge": "STANDARD_60D",
+      "alert_active": false
+    },
+    {
+      "metric_name": "TW_FOREIGN_TXF_NET_OI",
+      "as_of_date": "2026-12-14",
+      "latest_value": -91932,
+      "unit": "contracts",
+      "rolling_mean": -92079.766667,
+      "rolling_std": 10536.100625,
+      "z_score": 0.01,
+      "sample_days": 60,
+      "confidence_badge": "STANDARD_60D",
+      "alert_active": false
+    },
+    {
+      "metric_name": "TW_FOREIGN_TXF_OI_CHG",
+      "as_of_date": "2026-12-14",
+      "latest_value": 4721,
+      "unit": "contracts_chg",
+      "rolling_mean": -154.566667,
+      "rolling_std": 3061.642593,
+      "z_score": 1.59,
+      "sample_days": 60,
+      "confidence_badge": "STANDARD_60D",
+      "alert_active": true
+    }
+  ]
+}

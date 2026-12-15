@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from daily_audit import ROOT, read, write
-from qa_inputs import BLOCK2, BLOCK4, capture
+from qa_inputs import BLOCK2, BLOCK4, capture, prepare_chips
 from brief_qa import Gate, option_row
 
 
@@ -13,6 +13,7 @@ def precompute(draft, quant):
         raise ValueError("expected unsigned draft")
     data = deepcopy(draft)
     evidence = capture(data, quant)
+    prepare_chips(data,evidence["tw_chips"])
     tv = data["tactical_v2"]
     prices = evidence["spot_prices"]
     gate = Gate(auto_fix=True)

@@ -17,6 +17,27 @@ python scripts/precompute_qa.py ..\draft.json ..\numbers.json
 
 以 numbers.json 補寫文字，保留 qa_inputs、現貨比值、損益比、跨式合計與隱含幅度，再存成當天日檔並更新 manifest。配對、跨式使用正股收盤價。資料日期分別比對 us_trade_date 及 tw_trade_date。發布前另與 quant_latest.json 核對；資料缺漏、盤後價或快照遭修改都會阻斷。舊版資料收集器沒有 regular_closes 和完整樣本數，第一次須以新版本取數。
 
+### 台股籌碼的交易日與口徑
+
+fetch_quant_metrics.py 會先執行台股增量回補。日常依上面的取數、預算、撰稿及送驗順序即可。只更新籌碼或重播指定日期時，可分別執行以下命令。歷史重播請使用獨立目錄，避免覆蓋較新日期的快照。
+
+```powershell
+python scripts/backfill_tw_chips.py
+python scripts/backfill_tw_chips.py --as-of 2026-12-14 --data-dir ..\tw-chip-replay
+```
+
+以台北 16:00 為當日資料可用的最早檢查時間。此時間之前只查至前一曆日，再以證交所實際交易日為準。程式只使用 Python 標準庫，每次檢查最近 65 個交易日。已結束月份的交易日曆會快取，缺日才補查現貨與期貨。未結算、缺值、欄位不符或金額無法勾稽時，保留上次完整 JSON 並報錯。月初尚無交易時會查前月，第一天與假日不補零。
+
+| Block 01 指標 | 資料來源與算法 |
+| --- | --- |
+| TW_FOREIGN_BUY_RATIO | [TWSE BFI82U](https://www.twse.com.tw/zh/trading/foreign/bfi82u.html) 外資及陸資淨買超加外資自營商，除以 [FMTQIK](https://www.twse.com.tw/zh/trading/historical/fmtqik.html) 成交額。分子與分母均用元，轉為百分點。分母含大盤、零股、盤後定價及鉅額交易。外資自營商不再重複計入三大法人合計。 |
+| TW_FOREIGN_TXF_NET_OI | [TAIFEX 區分各期貨契約](https://www.taifex.com.tw/cht/3/futContractsDate) 的臺股期貨外資及陸資多方未平倉減空方未平倉，單位為口。一次至多查 25 個曆日，排除小台與微台。 |
+| TW_FOREIGN_TXF_OI_CHG | 前一列相鄰兩個正式交易日的差值。60 筆單日變化需要至少 61 筆水位。正值代表淨部位增加，可能來自多單增加或空單減少。 |
+
+data/tw_chip_history.csv 保存現貨金額明細與期貨水位。data/tw_chip_zscore_latest.json 保存日期、原始值、取數口徑和三個指標。各用最近 60 筆含當日的樣本標準差計分，顯示至小數二位，與晨報共用 |Z| ≥ 1.50 的亮燈規則。門檻只描述統計異常。當天所有數值取自同一批次，撰稿前由 precompute_qa.py 寫進 Block 01。其他建置器可透過 qa_inputs.prepare_chips 進行相同步驟。
+
+送驗時從 CSV 重算並核對當日前的完整視窗、取數快照、晨報數字、樣本數及亮燈。封存檔另含 latest_raw 和 zscore_metrics，亮燈才進入週報 48 小時追蹤。2026-12-15 舊版 4.05% 使用一般盤成交額，新版回算 2026-12-14 的 3.90% 採 FMTQIK。兩種分母分開保存，不溯改舊稿或回填當時未發布的訊號。
+
 ### 送驗及封存
 
 ```json

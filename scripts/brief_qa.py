@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
 import re
 
-from qa_inputs import BLOCK1, BLOCK2, BLOCK3, BLOCK4, historical, inputs_for, metric_key
+from qa_inputs import BLOCK1, BLOCK2, BLOCK3, BLOCK4, chip_rows, historical, inputs_for, metric_key
 
 D = Decimal
 
@@ -279,6 +279,13 @@ class Gate:
             if z is not None:
                 self.at(f"{BLOCK2}.{section}.{field}",key)
                 self.zscore(samples.get(key),z,False)
+        if not historical(data):
+            self.at(BLOCK1,"tw_chips")
+            for source, expected in chip_rows(evidence["tw_chips"]).items():
+                matches = [r for r in tv[BLOCK1]["alerts"] if metric_key(r)==source]
+                if len(matches)!=1 or any(matches[0].get(k)!=v for k,v in expected.items() if k!="signal"):
+                    self.at(BLOCK1+"."+source,source)
+                    self.issue("TW_CHIP_DRIFT","籌碼指標缺漏、重複或與官方快照不一致")
         for i, row in enumerate(tv[BLOCK1]["alerts"]):
             z = row.get("zscore")
             if historical(data) and row.get("z_window") == "結構警戒" and z == -1.45:

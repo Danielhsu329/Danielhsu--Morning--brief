@@ -6,6 +6,7 @@ from pathlib import Path
 
 from daily_audit import START
 from pm_metrics import positive
+from backfill_tw_chips import KEYS, THRESHOLD, check_snapshot
 
 BLOCK1 = "block1_anomalies_and_zscores"
 BLOCK2 = "block2_vol_and_cross_asset_thermometer"
@@ -15,10 +16,10 @@ BLOCK4 = "block4_relative_value_pairs"
 
 def metric_key(row):
     if row.get("source_key"):
-        return row["source_key"]
+        return KEYS.get(row["source_key"],row["source_key"])
     for text, key in (("AVGO / ORCL", "pair_us_avgo_orcl"), ("HYG / LQD", "credit_pulse_hyg_lqd"),
                       ("TSM ADR", "tsm_adr_premium"), ("外資上市現貨", "tw_spot"),
-                      ("外資台指期", "tw_oi")):
+                      ("外資台指期淨未平倉單日變化","tw_oi_chg"), ("外資台指期", "tw_oi")):
         if text in row["metric"]:
             return key
     return row["metric"]
@@ -60,10 +61,11 @@ def capture(data, quant):
             field = "tw_trade_date" if key.startswith("pair_tw_") else "us_trade_date"
             if row.get("date") == meta[field]:
                 evidence["sample_days"][key] = row["sample_days"]
-    flows = indicators.get("tw_flow_normalized", {})
-    for source, field, expected in (("tw_spot","spot_sample_days","date"), ("tw_oi","oi_sample_days","oi_latest_date")):
-        if flows.get(expected) == meta["tw_trade_date"] and field in flows:
-            evidence["sample_days"][source] = flows[field]
+    chips = quant["tw_chips"]
+    check_snapshot(chips,meta["tw_trade_date"])
+    evidence["tw_chips"] = deepcopy(chips)
+    for m in chips["zscore_metrics"]:
+        evidence["sample_days"][KEYS[m["metric_name"]]] = m["sample_days"]
     data["qa_inputs"] = evidence
     for row in data["tactical_v2"][BLOCK1]["alerts"]:
         if row.get("zscore") is None:
@@ -78,3 +80,41 @@ def verify_inputs(data, quant):
     """Before the first seal, check the submitted snapshot against the independent collector."""
     if capture(deepcopy(data), quant) != data.get("qa_inputs"):
         raise ValueError("QA evidence differs from collector snapshot")
+
+
+def chip_rows(snapshot):
+    """Stable metric names keep the 48-hour follow-up independent of the current sample count."""
+    raw = snapshot["latest_raw"]
+    rows = {}
+    for m in snapshot["zscore_metrics"]:
+        key = KEYS[m["metric_name"]]
+        z, n = m["z_score"],m["sample_days"]
+        if key == "tw_spot":
+            name = "外資上市現貨買賣超占成交額比"
+            display = f'{raw["foreign_buy_ratio_pct"]:+.2f}%'
+            detail = (f'外陸資含外資自營商 {raw["foreign_net_twd_100m"]:+,.2f} 億元'
+                      f' / FMTQIK 成交額 {raw["turnover_twd_100m"]:,.2f} 億元')
+        elif key == "tw_oi":
+            name = "外資台指期淨未平倉"
+            display = f'{raw["foreign_txf_net_oi"]:+,} 口'
+            detail = f'大台淨部位水位 · {n} 日平均 {m["rolling_mean"]:+,.0f} 口'
+        else:
+            name = "外資台指期淨未平倉單日變化"
+            display = f'{raw["foreign_txf_oi_chg"]:+,} 口'
+            detail = f'相鄰交易日淨部位變化 · {n} 日平均 {m["rolling_mean"]:+,.0f} 口'
+        active = m["alert_active"]
+        signal = f'達到 |Z| ≥ {THRESHOLD}σ 警戒值' if active else f'未觸發 {THRESHOLD}σ 警報'
+        rows[key] = dict(metric=name,category="台股期現貨籌碼",source_key=key,
+                         current_display=display,context_baseline=f'{m["as_of_date"]} · {detail}',
+                         zscore=z,z_window=f"{n}D",sample_days=n,confidence_badge=m["confidence_badge"],
+                         alert_active=active,severity=("extreme_pos" if z>0 else "extreme_neg") if active else "watch",
+                         signal=signal)
+    return rows
+
+
+def prepare_chips(data, snapshot):
+    block = data["tactical_v2"][BLOCK1]
+    others = [r for r in block["alerts"] if metric_key(r) not in KEYS.values()]
+    block["alerts"] = others + list(chip_rows(snapshot).values())
+    total = sum(r.get("zscore") is not None and abs(r["zscore"]) >= THRESHOLD for r in block["alerts"])
+    block["summary"] = f"共 {total} 項指標達到 |Z| ≥ {THRESHOLD}σ。外資台指期水位與單日變化分列。"

@@ -199,6 +199,9 @@ def seal(root, data):
     h = data["audit_hooks"]
     path = brief_path(root, h["date"])
     payload = {"date": h["date"], "audit_hooks": h, "brief_sha256": digest(data)}
+    chips = data.get("qa_inputs",{}).get("tw_chips")
+    if chips:
+        payload.update(zscore_metrics=chips["zscore_metrics"],latest_raw=chips["latest_raw"])
     if path.exists():
         old = checked_lock(path)
         if any(old[key] != value for key, value in payload.items()):
@@ -225,6 +228,9 @@ def checked_lock(path):
     source = path.parents[1] / (obj["date"] + ".json")
     data = read(source)
     verify_hooks(data)
+    chips = data.get("qa_inputs",{}).get("tw_chips")
+    if chips and any(obj.get(k) != chips[k] for k in ("zscore_metrics","latest_raw")):
+        raise ValueError("changed Taiwan chip receipt")
     if obj["brief_sha256"] != digest(data) or obj["audit_hooks"] != data["audit_hooks"]:
         raise ValueError(f"changed brief {source.name}")
     return obj
