@@ -189,15 +189,40 @@ def load_active_anchor(today=None,root=ROOT):
     return a,not a or not a["valid_from"]<=ref.isoformat()<=a["valid_until"]
 
 
+def _credit_key(row,index):
+    """Preserve the original owner of the unqualified HYG_LQD key, including terminal rows."""
+    key = row["idempotency_key"]
+    base = f'{row["date"]}__VOL_CREDIT_SPIKE__HYG_LQD'
+    if row["category"]!="VOL_CREDIT_SPIKE" or key not in (base,base+"_20D",base+"_60D"):
+        return key
+    metric = row["metric_snapshot"]["metric_name"]
+    window = {"HYG_LQD_20D_ZSCORE":"20D","HYG_LQD":"60D"}.get(metric)
+    if not window:
+        raise ValueError("unknown HYG_LQD credit metric")
+    qualified = base+"_"+window
+    if key not in (base,qualified):
+        raise ValueError("credit key and measurement window disagree")
+    # W51 used the bare key for 20D. Older daily producers used it for 60D.
+    if base in index and index[base]["metric_snapshot"]["metric_name"]==metric:
+        if qualified in index:
+            raise ValueError("duplicate credit window in existing queue")
+        return base
+    if qualified in index and index[qualified]["metric_snapshot"]["metric_name"]!=metric:
+        raise ValueError("credit key belongs to another metric")
+    if base in index or qualified in index or window=="60D":
+        return qualified
+    return key
+
+
 def upsert(folder,a,q,items,now):
     index = {r["idempotency_key"]:r for r in q["exceptions"]}
     for row in items:
-        key = row["idempotency_key"]
         if row["status"]!="OPEN" or row["date"]!=now.astimezone(TPE).date().isoformat():
             raise ValueError("daily producer may only upsert today's OPEN items")
+        key = _credit_key(row,index)
         if key in index and index[key]["status"]!="OPEN":
             raise ValueError("cannot reopen a consumed or dismissed exception")
-        index[key] = row
+        index[key] = dict(row,idempotency_key=key)
     updated = dict(q,exceptions=list(index.values()),last_updated=timestamp(now))
     validate_queue(updated,a)
     write(folder/"daily_exceptions.json",updated)

@@ -28,6 +28,8 @@ python tests/test_handoff_w51.py
 
 範例的三道紅線共需四項觀測值，分別為 US10Y_YIELD_PCT、TWII_CLOSE、TW_MARGIN_MAINT_RATIO_PCT 與 HYG_LQD_20D_ZSCORE。測試使用控制值。任一必要觀測缺漏時，即使基準仍有效也只減不加。60 日 Z 值不能替代 20 日 Z 值。
 
+同一天的 VOL_CREDIT_SPIKE 依觀測期間分開更新。W51 的 20 日異常沿用 HYG_LQD，晨報新增的 60 日異常使用 HYG_LQD_60D。若舊版 60 日紀錄已占用 HYG_LQD，系統保留原鍵，將 20 日異常寫入 HYG_LQD_20D。兩筆均為 OPEN 時，週報議程會分列兩筆摘要。已消費或已撤銷的紀錄不得重開。另行觸發的 HARD_TRIGGER_BREACH 仍按紅線代號去重。
+
 ## 日間
 
 依 [每日交接](POST_MORTEM.md) 執行取數、預算、撰稿與送驗。預算時只讀狀態，送驗和封存前重新核對並留下異常。依 [weekly_anchor.schema.json](schemas/weekly_anchor.schema.json) 解析週一至週五的配置、配對與事件。每一組 Pair 的代號、兩腿與價位須吻合，現價、10MA 回檔及 20 日突破分別對應 OPEN、LIMIT 及 BREAKOUT。ATR_1_5X 的計畫需另帶 ratio_atr14，驗證停損距離至少達 1.5 倍或週報指定的更高倍數。未核定及已結案的 Pair 從晨報移除。倉位上限的調整採相對百分比，例如上限 60% 調降 10% 得 54%。Z 值以核定門檻亮燈，原始行情快照保留當時的 1.5σ 基準。

@@ -123,7 +123,8 @@ def policy(root,now,quant,*,emit=False,locked_folder=None):
                 val = values[metric] = number(record[field])
                 z = record.get("zscore_60d")
                 if z is not None and record.get("sample_days",0)>=20 and abs(number(z))>=threshold:
-                    events.append(exception(now,"VOL_CREDIT_SPIKE",metric,f"{metric} 異常 {z:+.2f}σ",
+                    entity = "HYG_LQD_60D" if metric=="HYG_LQD" else metric
+                    events.append(exception(now,"VOL_CREDIT_SPIKE",entity,f"{entity} 異常 {z:+.2f}σ",
                                             metric,val,z=z,threshold=threshold,unit="ratio" if metric=="HYG_LQD" else "points"))
             for rule in a["hard_triggers"]:
                 rid = rule["trigger_id"]
