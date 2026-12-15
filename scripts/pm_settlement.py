@@ -15,13 +15,20 @@ def close(snap, a, b, day):
     return positive(snap["daily"][a][day]) / positive(snap["daily"][b][day])
 
 
+def expected_count(snap, a, b, day):
+    default = 54 if a.endswith((".TW", ".TWO")) else 78
+    # Both instruments must agree on a shortened session. Missing data is not a holiday.
+    return max(snap["intraday"][sym].get("counts", {}).get(day, default) for sym in (a,b))
+
+
 def samples(snap, a, b, day):
     x, y = snap["intraday"][a], snap["intraday"][b]
     left, right = x["bars"][day], y["bars"][day]
     times = sorted(left.keys() & right.keys())
     tw = a.endswith((".TW", ".TWO"))
-    if len(times) < (46 if tw else 66) or times[0] != ("09:00" if tw else "09:30"):
-        raise ValueError("insufficient synchronized 5m samples")
+    count = expected_count(snap,a,b,day)
+    if len(times) < round(.85*count) or times[0] != ("09:00" if tw else "09:30"):
+        raise ValueError(f"{day}: {len(times)}/{count} synchronized bars or missing open")
     opening = positive(x["opens"][day]) / positive(y["opens"][day])
     return [("OPEN", opening)] + [(t, positive(left[t]) / positive(right[t])) for t in times] + [
         ("CLOSE", close(snap, a, b, day))]
@@ -79,7 +86,7 @@ def pair(snap, day, p):
     if not path:
         path = points[idx:]
     result = grade_pair_trade(entry, p["target"], p["stop"], [x for _, x in path], liquidate=True)
-    coverage = (len(points) - 2 * len(dates)) / (len(dates) * (54 if a.endswith((".TW", ".TWO")) else 78))
+    coverage = (len(points) - 2 * len(dates)) / sum(expected_count(snap,a,b,d) for d in dates)
     return dict(coverage=coverage, entry_at=points[idx][0], exit_at=path[result["exit_idx"]][0],
                 entry_ratio=entry, planned_entry=p["entry"], **result)
 

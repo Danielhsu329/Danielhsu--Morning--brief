@@ -26,7 +26,17 @@ def chart(raw, symbol, interval, cutoff):
     if data["meta"]["symbol"].upper() != symbol.upper():
         raise ValueError("symbol mismatch")
     tw = symbol.endswith((".TW", ".TWO")) or symbol == "^TWII"
-    prices, opens = {}, {}
+    prices, opens, counts = {}, {}, {}
+    periods = data["meta"].get("tradingPeriods") or []
+    if isinstance(periods, dict):
+        periods = periods.get("regular", [])
+    for group in periods:
+        for session in group:
+            stamp = datetime.fromtimestamp(session["start"], timezone.utc)
+            key = (stamp.astimezone(TPE) if tw else ny_day(stamp)).date().isoformat()
+            count = (session["end"]-session["start"]) // 300
+            if key <= cutoff and count in ((54,) if tw else (42,78)):
+                counts[key] = count
     bar = data["indicators"]["quote"][0]
     for stamp, opening, close in zip(data["timestamp"], bar["open"], bar["close"], strict=True):
         dt = datetime.fromtimestamp(stamp, timezone.utc)
@@ -39,6 +49,8 @@ def chart(raw, symbol, interval, cutoff):
         else:
             minute = dt.hour * 60 + dt.minute
             first, end = (540, 810) if tw else (570, 960)
+            if day in counts:
+                end = first + counts[day] * 5
             if minute < first or minute >= end or dt.second or minute % 5:
                 continue
             if minute == first and opening is not None:
@@ -46,7 +58,7 @@ def chart(raw, symbol, interval, cutoff):
             prices.setdefault(day, {})[dt.strftime("%H:%M")] = positive(close)
     if not prices:
         raise ValueError("no data")
-    return prices if interval == "1d" else {"bars": prices, "opens": opens}
+    return prices if interval == "1d" else {"bars": prices, "opens": opens, "counts": counts}
 
 
 def bls(raw, series_id):

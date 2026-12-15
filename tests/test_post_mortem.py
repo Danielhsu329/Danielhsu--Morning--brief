@@ -218,6 +218,17 @@ class Integration(unittest.TestCase):
         s["intraday"]["AAA"]["bars"]["2026-12-14"]={}
         self.assertRaises(ValueError,settle.variant,s,make_lock()["audit_hooks"])
 
+    def test_half_day_needs_both_calendars(self):
+        s=sample()
+        day = "2026-11-27"
+        for sym in ("AAA","BBB"):
+            leg = s["intraday"][sym]
+            leg["bars"][day] = {t:x for t,x in leg["bars"][day].items() if t < "13:00"}
+        s["intraday"]["AAA"]["counts"] = {day:42}
+        self.assertRaises(ValueError,settle.samples,s,"AAA","BBB",day)
+        s["intraday"]["BBB"]["counts"] = {day:42}
+        self.assertEqual(len(settle.samples(s,"AAA","BBB",day)),44)
+
     def test_first_plan_and_feedback(self):
         data=fixture()
         prev=[]
