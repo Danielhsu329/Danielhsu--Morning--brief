@@ -1,2 +1,4 @@
 __pycache__/
 *.py[cod]
+/post_mortem_runs/
+/upload/

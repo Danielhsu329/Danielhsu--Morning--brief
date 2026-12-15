@@ -5,12 +5,22 @@ Computes ALL ratios, Reward/Risk multiples, Forward-ATM straddles, 60D Taiwan ch
 and accounting-verified earnings figures directly from Python — zero LLM mental arithmetic!
 """
 import json
+import sys
 from pathlib import Path
+from daily_audit import brief_path, dec15, read, verify_hooks
 
 ROOT = Path(__file__).resolve().parent.parent
 d15_path = ROOT / "data" / "2026-12-15.json"
 latest_path = ROOT / "data" / "latest.json"
 quant_path = ROOT / "data" / "quant_latest.json"
+
+if __name__ == "__main__" and len(sys.argv) > 1:
+    from prepare_brief import main
+    main()
+    raise SystemExit(0)
+
+if read(ROOT / "data/manifest.json")["latest"] != "2026-12-15":
+    raise SystemExit("Pass a dated plan to build the current edition")
 
 data = json.loads(d15_path.read_text(encoding="utf-8"))
 quant = json.loads(quant_path.read_text(encoding="utf-8"))["indicators"]
@@ -429,6 +439,13 @@ data["tactical_v2"] = {
     ]
 }
 
+data["audit_hooks"] = dec15(data)
+verify_hooks(data)
+lock = brief_path(ROOT, "2026-12-15")
+if lock.exists():
+    from daily_audit import digest
+    if digest(data) != read(lock)["brief_sha256"]:
+        raise ValueError("historical reconstruction would revise the archive")
 json_str = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 d15_path.write_text(json_str, encoding="utf-8")
 latest_path.write_text(json_str, encoding="utf-8")

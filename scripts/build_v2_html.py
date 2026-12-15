@@ -1112,6 +1112,13 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 
 def build_html_for_date(date_str: str = "2026-12-15"):
+    from validate_brief import audit_attempt
+    if date_str >= "2026-12-15":
+        if json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))["latest"] != date_str:
+            raise ValueError("refusing to replace latest HTML with an older edition")
+        errors = audit_attempt()
+        if errors:
+            raise ValueError(errors)
     data_path = ROOT / "data" / f"{date_str}.json"
     data = json.loads(data_path.read_text(encoding="utf-8"))
     meta = data["meta"]
@@ -1160,4 +1167,6 @@ def build_html_for_date(date_str: str = "2026-12-15"):
 
 
 if __name__ == "__main__":
-    build_html_for_date("2026-12-15")
+    import sys
+    build_html_for_date(sys.argv[1] if len(sys.argv) > 1 else
+                        json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))["latest"])

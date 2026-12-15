@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-15",
+  "audit_hooks": {
+    "mode": "BACKFILL",
+    "date": "2026-12-15",
+    "variant": {
+      "thesis_id": "VAR-20261215",
+      "proxy_type": "ratio",
+      "long_ticker": "AVGO",
+      "short_ticker": "ORCL",
+      "expected_dir": "UP",
+      "horizon_days": 5,
+      "entry_basis": "PUBLICATION_CLOSE",
+      "reference_ratio": 3.5306
+    },
+    "event_matrix": {
+      "event_name": "US_2026_11_PPI",
+      "metric_scope": "PPI_JOINT_20261215",
+      "release_at": "2026-12-15T21:30:00+08:00",
+      "period": "2026-11",
+      "tick": 0.1,
+      "scenarios": [
+        {
+          "id": "A",
+          "prob": 0.25,
+          "min": null,
+          "max": 0,
+          "us10y_bps": [
+            null,
+            -11
+          ],
+          "spy_pct": [
+            1.11,
+            null
+          ]
+        },
+        {
+          "id": "B",
+          "prob": 0.5,
+          "min": 0.1,
+          "max": 0.2,
+          "us10y_bps": [
+            -6,
+            4
+          ],
+          "spy_pct": [
+            -1.11,
+            1.11
+          ]
+        },
+        {
+          "id": "C",
+          "prob": 0.25,
+          "min": 0.3,
+          "max": null,
+          "us10y_bps": [
+            14,
+            null
+          ]
+        }
+      ],
+      "yield_reference_pct": 4.86,
+      "predicates": [
+        "core <= 0 AND headline <= -0.3",
+        "0.1 <= core <= 0.2 AND -0.2 <= headline <= -0.1",
+        "core >= 0.3 OR headline >= 0"
+      ]
+    },
+    "pairs": [
+      {
+        "pair_id": "PAIR-US-01",
+        "long": "AVGO",
+        "short": "ORCL",
+        "entry": 3.29,
+        "target": 3.85,
+        "stop": 3.11,
+        "trigger": "LIMIT"
+      },
+      {
+        "pair_id": "PAIR-TW-02",
+        "long": "3017.TW",
+        "short": "6669.TW",
+        "entry": 1.674,
+        "target": 1.85,
+        "stop": 1.58,
+        "trigger": "REFERENCE"
+      }
+    ],
+    "z_signals": {
+      "美股 AI 資本效率配對 (AVGO / ORCL)": 2.63,
+      "盤中即時信用脈衝 (HYG / LQD 比值)": -1.86,
+      "TSM ADR 換算溢價率 (1 ADR = 5 股 2330)": -1.58
+    },
+    "redlines": [
+      {
+        "id": "美債 10Y 殖利率 (^TNX)",
+        "triggered": false,
+        "rule": "連續 2 日收盤 ≤ 4.65%"
+      },
+      {
+        "id": "即時信用脈衝 (HYG / LQD)",
+        "triggered": false,
+        "rule": "重新站回 20 日均線 ≥ 0.7384"
+      },
+      {
+        "id": "外資台指期淨空單 & 櫃買量能",
+        "triggered": false,
+        "rule": "結算後新倉空單顯著回補跌破 -75,000 口（脫離 60D 均值 -92,080）且 上櫃成交 ≥ 1,200 億"
+      },
+      {
+        "id": "波動率期限結構 (VIX / VIX3M)",
+        "triggered": false,
+        "rule": "日盤或收盤突破 ≥ 1.000（進入恐慌逆價差）"
+      },
+      {
+        "id": "台股頸線與大盤融資維持率",
+        "triggered": false,
+        "rule": "加權收盤跌破 36,500 點 且 上市維持率跌破 145%（註：現已低於季線 -15.6%）"
+      },
+      {
+        "id": "長端利率與高收益債利差",
+        "triggered": false,
+        "rule": "美債 10Y ≥ 5.05% 或 ICE HY OAS ≥ 400 bps"
+      }
+    ]
+  },
+  "brief_sha256": "ed98f0099e8838a827e6f88c9bf8a93be0c25827d7ae84b66673dec99149bb43",
+  "sealed_at": "2026-12-15T11:28:35+08:00",
+  "sha256": "a59f6e158d82cc234c99fe78ca9314d9231adf6688abdce2c72cc337060e8c17"
+}

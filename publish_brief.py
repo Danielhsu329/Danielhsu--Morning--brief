@@ -168,6 +168,13 @@ def publish_dashboard(
     print(f"[讀取檔案] {src.name}（對應日期：{date_str[:4]}/{date_str[4:6]}/{date_str[6:8]}）")
 
     raw_html = src.read_text(encoding="utf-8")
+    if date_str >= "20261215":
+        import json
+        manifest = json.loads((repo / "data/manifest.json").read_text(encoding="utf-8"))
+        if manifest["latest"].replace("-", "") != date_str:
+            raise ValueError("Publication date differs from audited brief")
+        subprocess.run([sys.executable, str(repo / "scripts/validate_brief.py"), "--seal"],
+                       cwd=repo, check=True)
 
     # 1. 生成含「歷史存檔目錄 →」按鈕的首頁 index.html
     latest_html = inject_nav_bar(raw_html, date_str, is_archive=False)

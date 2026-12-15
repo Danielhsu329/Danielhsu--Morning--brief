@@ -17,7 +17,10 @@ Hard-fails (exit code 1) on ANY of:
 import json
 import re
 import sys
+import argparse
+from datetime import datetime
 from pathlib import Path
+from daily_audit import START, TPE, read, seal, verify_hooks, write, brief_path, checked_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -50,6 +53,16 @@ def validate_brief(target_date: str | None = None) -> list[str]:
 
     raw_text = dated_path.read_text(encoding="utf-8")
     data = json.loads(raw_text)
+    if latest_date >= START:
+        try:
+            if data["meta"]["date"] != latest_date:
+                raise ValueError("date mismatch")
+            verify_hooks(data)
+            lock = brief_path(ROOT, latest_date)
+            if lock.exists():
+                checked_lock(lock)
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
+            fail(f"AUDIT HOOK ERROR: {exc}", errors)
     latest_data = json.loads(latest_path.read_text(encoding="utf-8"))
     if target_date is None and data != latest_data:
         fail(f"data/{latest_date}.json does not match data/latest.json", errors)
@@ -285,9 +298,27 @@ def validate_brief(target_date: str | None = None) -> list[str]:
     return errors
 
 
+def audit_attempt(target=None, *, freeze=True):
+    now = datetime.now(TPE)
+    day = target or read(ROOT / "data/manifest.json")["latest"]
+    try:
+        errs = validate_brief(target)
+        if not errs and freeze and day >= START:
+            seal(ROOT, read(ROOT / "data" / f"{day}.json"))
+    except (ValueError, KeyError, TypeError, OSError, IndexError, AttributeError, ArithmeticError) as exc:
+        errs = [f"VALIDATION ERROR: {exc}"]
+    if freeze and day > START and day == now.date().isoformat():
+        write(ROOT / "data/audit/qa" / f"{day}_{now:%H%M%S%f}.json",
+              dict(day=day, at=now.isoformat(), passed=not errs, errors=errs), once=True)
+    return errs
+
+
 def main():
-    target = sys.argv[1] if len(sys.argv) > 1 else None
-    errs = validate_brief(target)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", nargs="?")
+    parser.add_argument("--seal", action="store_true", help="record a real publication attempt")
+    args = parser.parse_args()
+    errs = audit_attempt(args.target, freeze=args.seal)
     if errs:
         print("==========================================")
         print(f"[QA GATE FAILED] {len(errs)} violation(s) detected:")
