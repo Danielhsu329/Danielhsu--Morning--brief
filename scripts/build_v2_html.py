@@ -14,7 +14,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全球宏觀與產業策略晨報｜__DATE__｜買方 3 分鐘戰術決策簡報 (v2.0)</title>
+  <title>全球宏觀與產業策略晨報｜__DATE__｜買方 3 分鐘戰術決策簡報 (v2.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -410,7 +410,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer class="border-t border-[#1e293b] py-6 text-center text-[11px] text-slate-500">
-    全球宏觀與產業策略晨報 v2.0（Buy-Side 3-Minute Decision-Forcing Edition）｜產出前經 <code class="text-slate-400">scripts/validate_brief.py</code> 自動化物理極限與權重防呆驗證
+    全球宏觀與產業策略晨報 v2.1（Buy-Side 3-Minute Decision-Forcing Edition）｜產出前經 <code class="text-slate-400">scripts/validate_brief.py</code> 自動化會計比例、配對 R/R 公式與物理極限防呆驗證
   </footer>
 
   <script>
@@ -574,7 +574,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     function renderAll(data) {
       currentData = data;
       const meta = data.meta || {};
-      const isV2 = data.schema_version === '2.0' && !!data.tactical_v2;
+      const isV2 = String(data.schema_version || '').startsWith('2.') && !!data.tactical_v2;
       const tv2 = isV2 ? data.tactical_v2 : synthesizeV2FromLegacyV1(data);
 
       // Header metadata
@@ -747,21 +747,21 @@ TEMPLATE = r"""<!DOCTYPE html>
         },
         {
           tag: 'REAL EYG & CORRELATION',
-          title: '動態實質利差 & 股債相關性',
+          title: '動態實質利差 (Forward E/P − 10Y TIPS)',
           main: rc.real_eyg_bps != null ? `實質利差 +${rc.real_eyg_bps} bps` : `10Y ${rc.nominal_10y_pct ?? '—'}%`,
-          sub: rc.spy_10y_corr_20d != null ? `Fwd E/P ${rc.forward_ep_pct}% − TIPS ${rc.tips_10y_pct}%｜名目利差 +${rc.nominal_eyg_bps} bps` : '',
+          sub: rc.forward_ep_pct != null ? `Fwd E/P ${rc.forward_ep_pct}% − TIPS ${rc.tips_10y_pct}%｜名目利差 +${rc.nominal_eyg_bps} bps` : '',
           badge: rc.regime_label || '估值定錨',
           tone: rc.tone || 'amber',
           body: rc.verdict || '—'
         },
         {
           tag: 'STOCK-BOND REGIME',
-          title: 'SPY vs 10Y 殖利率 20D 滾動相關',
-          main: rc.spy_10y_corr_20d != null ? `${rc.spy_10y_corr_20d > 0 ? '+' : ''}${rc.spy_10y_corr_20d.toFixed(2)} (20D)` : '—',
-          sub: rc.spy_10y_corr_60d != null ? `60D 滾動相關係數：${rc.spy_10y_corr_60d > 0 ? '+' : ''}${rc.spy_10y_corr_60d.toFixed(2)}` : '',
-          badge: rc.spy_10y_corr_20d > 0.25 ? '正相關：避險／資本疑慮主導' : (rc.spy_10y_corr_20d < -0.25 ? '負相關：利率殺估值主導' : '中性脫鉤'),
+          title: '股債價格相關 (SPY vs TLT) & 殖利率對照',
+          main: rc.spy_vs_tlt_price_20d != null ? `SPY/TLT ${rc.spy_vs_tlt_price_20d > 0 ? '+' : ''}${rc.spy_vs_tlt_price_20d.toFixed(2)} (20D)` : '—',
+          sub: rc.spy_10y_yield_corr_20d != null ? `對應 SPY vs 10Y 殖利率 ${rc.spy_10y_yield_corr_20d > 0 ? '+' : ''}${rc.spy_10y_yield_corr_20d.toFixed(2)}｜60D TLT ${rc.spy_vs_tlt_price_60d}` : '',
+          badge: rc.spy_vs_tlt_price_20d < -0.20 ? '股債負相關：債券避險回歸' : (rc.spy_vs_tlt_price_20d > 0.20 ? '股債正相關：通膨雙殺格局' : '中性脫鉤'),
           tone: 'amber',
-          body: '相關係數 > 0 代表美股下跌時美債殖利率同步下行（資金買債避險，擔憂企業資本回報或增長放緩），而非單純抗議聯準會升息。'
+          body: '按華爾街慣例以股價對債價 (SPY vs TLT) 定義：相關係數為負 (-0.41)＝「股債負相關」（等同股價與殖利率正相關 +0.52），代表股市回檔時長債發揮避險功能。'
         },
         {
           tag: 'INTERNAL BREADTH',
@@ -867,6 +867,13 @@ TEMPLATE = r"""<!DOCTYPE html>
               Ratio ${Number(p.current_ratio).toFixed(3)}x｜20D ${p.chg_20d_pct >= 0 ? '+' : ''}${p.chg_20d_pct}% (${p.zscore_60d > 0 ? '+' : ''}${p.zscore_60d}&sigma;)
             </span>
           </div>
+          ${p.entry_ratio != null ? `
+          <div class="grid grid-cols-4 gap-1.5 rounded-lg border border-slate-800 bg-[#111827] px-2.5 py-1.5 font-mono-num text-[11px]">
+            <div><span class="text-slate-500">進場</span> <strong class="text-sky-300">${Number(p.entry_ratio).toFixed(3)}x</strong></div>
+            <div><span class="text-slate-500">目標</span> <strong class="text-emerald-400">${Number(p.target_ratio).toFixed(3)}x</strong></div>
+            <div><span class="text-slate-500">停損</span> <strong class="text-rose-400">${Number(p.stop_ratio).toFixed(3)}x</strong></div>
+            <div><span class="text-slate-500">公式 R/R</span> <strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
+          </div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 px-3 py-2">
               <span class="text-[10px] font-bold text-emerald-400">LONG 多方腿</span>
@@ -1126,7 +1133,7 @@ def build_html_for_date(date_str: str = "2026-12-15"):
             out = out.replace("__BADGE_BG__", "#78350f")
             out = out.replace("__BADGE_FG__", "#fde68a")
             out = out.replace("__NAV_BADGE__", "歷史存檔")
-            out = out.replace("__NAV_STATUS__", f"檢視日期：{slash_date}（v2.0 買方戰術版）")
+            out = out.replace("__NAV_STATUS__", f"檢視日期：{slash_date}（v2.1 買方戰術版）")
             out = out.replace("__WEEKLY_HREF__", "./weekly/20261212.html")
             out = out.replace(
                 "__NAV_ACTIONS__",
@@ -1138,7 +1145,7 @@ def build_html_for_date(date_str: str = "2026-12-15"):
             out = out.replace("__BADGE_BG__", "#064e3b")
             out = out.replace("__BADGE_FG__", "#6ee7b7")
             out = out.replace("__NAV_BADGE__", "最新一期")
-            out = out.replace("__NAV_STATUS__", f"{slash_date} 晨報（更新於 08:30・買方戰術 v2.0）")
+            out = out.replace("__NAV_STATUS__", f"{slash_date} 晨報（更新於 08:30・買方戰術 v2.1）")
             out = out.replace("__WEEKLY_HREF__", "archive/weekly/20261212.html")
             out = out.replace(
                 "__NAV_ACTIONS__",

@@ -1,19 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Zero-dependency Buy-Side Quantitative Metrics Engine for Morning Brief.
-Fetches real 90-day / 1-year time series from Yahoo Finance v8 Chart API, FRED CSV,
-and TWSE/TAIFEX official endpoints (plus local verified data/*.json fallback),
-and computes exact Z-scores, rolling correlations, breadth, credit pulse, and ADR premium.
+Zero-dependency Buy-Side Quantitative Metrics Engine (v2.1) for Morning Brief.
+- Fetches 6mo daily closes via Yahoo Finance v8 Chart API (incl. TLT for true equity-bond price correlation).
+- Computes Forward-ATM Option Straddle by minimizing |Call_mid - Put_mid| (stripping ITM intrinsic bias)
+  and enforcing exact cent addition: straddle_usd == round(call_mid + put_mid, 2).
+- Backfills 60+ trading days of Taiwan Foreign TXF Net OI directly from TAIFEX CSV (chunked into <=28d windows)
+  and 60+ trading days of TWSE daily turnover (FMTQIK) + Foreign Spot Net Buy (FinMind/TWSE).
+- Computes exact Pair Ratios & 20D/60D stats from unified Yahoo official exchange closes.
 """
 import concurrent.futures
 import csv
+import http.cookiejar
 import io
 import json
 import math
 import statistics
 import urllib.parse
 import urllib.request
-import http.cookiejar
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -24,7 +27,7 @@ QUANT_OUT_PATH = ROOT / "data" / "quant_latest.json"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 
-def http_get_text(url: str, timeout: int = 12, headers: dict | None = None) -> str:
+def http_get_text(url: str, timeout: int = 10, headers: dict | None = None) -> str:
     hdrs = {"User-Agent": UA, "Accept": "*/*"}
     if headers:
         hdrs.update(headers)
@@ -63,8 +66,9 @@ def fetch_yahoo_series(symbol: str, range_str: str = "6mo", interval: str = "1d"
     return sorted(dedup.items())
 
 
-def fetch_yahoo_atm_straddle(symbol: str) -> dict | None:
-    """Attempt live ATM straddle from Yahoo Finance v7 options with cookie+crumb."""
+def fetch_yahoo_forward_atm_straddle(symbol: str) -> dict | None:
+    """Select true Forward-ATM strike by minimizing |call_mid - put_mid| near spot,
+    stripping intrinsic ITM bias and guaranteeing call_mid + put_mid == straddle_usd."""
     try:
         cj = http.cookiejar.CookieJar()
         opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
@@ -80,60 +84,47 @@ def fetch_yahoo_atm_straddle(symbol: str) -> dict | None:
         res = data["optionChain"]["result"][0]
         spot = float(res["quote"]["regularMarketPrice"])
         opt = res["options"][0]
-        exp_ts = opt["expirationDate"]
-        exp_date = datetime.utcfromtimestamp(exp_ts).strftime("%Y-%m-%d")
-        calls = opt["calls"]
-        puts = opt["puts"]
-        if not calls or not puts or spot <= 0:
-            return None
-        atm_call = min(calls, key=lambda x: abs(float(x["strike"]) - spot))
-        strike = float(atm_call["strike"])
-        matching_puts = [p for p in puts if abs(float(p["strike"]) - strike) < 0.01]
-        atm_put = matching_puts[0] if matching_puts else min(puts, key=lambda x: abs(float(x["strike"]) - spot))
+        exp_date = datetime.utcfromtimestamp(opt["expirationDate"]).strftime("%Y-%m-%d")
 
         def mid(contract: dict) -> float:
             b = float(contract.get("bid") or 0)
             a = float(contract.get("ask") or 0)
             last = float(contract.get("lastPrice") or 0)
-            if b > 0 and a > 0:
-                return 0.5 * (b + a)
-            return last
+            return round(0.5 * (b + a), 2) if (b > 0 and a > 0) else round(last, 2)
 
-        c_mid = mid(atm_call)
-        p_mid = mid(atm_put)
-        if c_mid <= 0 or p_mid <= 0:
-            return None
-        straddle = c_mid + p_mid
-        # Standard rule-of-thumb expected move = 0.85 * ATM straddle, raw breakeven = 100% straddle
-        breakeven_pct = (straddle / spot) * 100.0
+        calls_by_k = {round(float(c["strike"]), 2): mid(c) for c in opt["calls"]}
+        puts_by_k = {round(float(p["strike"]), 2): mid(p) for p in opt["puts"]}
+        common_strikes = [
+            k for k in calls_by_k
+            if k in puts_by_k and calls_by_k[k] > 0 and puts_by_k[k] > 0 and abs(k - spot) / spot <= 0.015
+        ]
+        if not common_strikes:
+            return {"error": "No valid near-ATM strikes found"}
+
+        # Pick true Forward-ATM strike minimizing |call_mid - put_mid| (tie-break by distance to spot)
+        best_k = min(common_strikes, key=lambda k: (abs(calls_by_k[k] - puts_by_k[k]), abs(k - spot)))
+        c_mid = calls_by_k[best_k]
+        p_mid = puts_by_k[best_k]
+        straddle = round(c_mid + p_mid, 2)
+        forward_implied_spot = round(best_k + (c_mid - p_mid), 2)
+        breakeven_pct = round((straddle / spot) * 100.0, 2)
+        # Also record nearest spot strike for audit comparison
+        nearest_k = min(common_strikes, key=lambda k: abs(k - spot))
         return {
             "symbol": symbol,
             "spot": round(spot, 2),
             "expiry": exp_date,
-            "strike": strike,
-            "call_mid": round(c_mid, 2),
-            "put_mid": round(p_mid, 2),
-            "straddle_usd": round(straddle, 2),
-            "implied_move_pct": round(breakeven_pct, 2)
+            "strike": best_k,
+            "nearest_spot_strike": nearest_k,
+            "call_mid": c_mid,
+            "put_mid": p_mid,
+            "intrinsic_gap_usd": round(abs(c_mid - p_mid), 2),
+            "forward_implied_spot": forward_implied_spot,
+            "straddle_usd": straddle,
+            "implied_move_pct": breakeven_pct,
         }
     except Exception as e:
         return {"error": str(e)}
-
-
-def fetch_fred_series(series_id: str, limit_days: int = 1300) -> list[tuple[str, float]]:
-    start_5y = (datetime.now() - timedelta(days=365 * 5)).strftime("%Y-%m-%d")
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_5y}"
-    txt = http_get_text(url, timeout=8)
-    reader = csv.reader(io.StringIO(txt))
-    header = next(reader, None)
-    out = []
-    for row in reader:
-        if len(row) >= 2 and row[1] not in ("", "."):
-            try:
-                out.append((row[0], float(row[1])))
-            except ValueError:
-                continue
-    return out[-limit_days:]
 
 
 def zscore(series_vals: list[float], window: int = 60, min_n: int = 12) -> float | None:
@@ -145,15 +136,6 @@ def zscore(series_vals: list[float], window: int = 60, min_n: int = 12) -> float
     if sd == 0:
         return 0.0
     return round((sub[-1] - mu) / sd, 2)
-
-
-def percentile_rank(series_vals: list[float], val: float | None = None) -> float | None:
-    sub = [v for v in series_vals if v is not None]
-    if len(sub) < 20:
-        return None
-    target = sub[-1] if val is None else val
-    below = sum(1 for x in sub if x <= target)
-    return round((below / len(sub)) * 100.0, 1)
 
 
 def pearson_corr(xs: list[float], ys: list[float]) -> float | None:
@@ -174,67 +156,79 @@ def pearson_corr(xs: list[float], ys: list[float]) -> float | None:
 
 def align_ratio(s1: list[tuple[str, float]], s2: list[tuple[str, float]]) -> list[tuple[str, float]]:
     m2 = dict(s2)
-    out = []
-    for d, v1 in s1:
-        v2 = m2.get(d)
-        if v2 and v2 != 0:
-            out.append((d, v1 / v2))
-    return out
+    return [(d, v1 / m2[d]) for d, v1 in s1 if d in m2 and m2[d] != 0]
 
 
-def fetch_taifex_tx_60d() -> dict:
-    """Fetch 60+ days of TAIFEX TX institutional net OI and all-market total TX OI directly from official TAIFEX CSV."""
-    end_dt = datetime.now().strftime("%Y/%m/%d")
-    start_dt = (datetime.now() - timedelta(days=105)).strftime("%Y/%m/%d")
+def fetch_taifex_tx_60d(tw_cutoff: str) -> dict:
+    """Chunk TAIFEX futContractsDateDown into <=28-day windows (TAIFEX enforces max 30d per request!)
+    to backfill 60+ official trading days of Foreign TXF Net OI, plus latest all-market TX total OI."""
+    now = datetime.now()
     out = {"foreign_net_oi_series": [], "total_tx_oi_latest": None, "total_tx_oi_date": None}
 
-    # 1. Institutional TX net OI CSV
-    try:
+    def pull_inst_chunk(s_dt: datetime, e_dt: datetime) -> list[tuple[str, int]]:
+        rows_out = []
         form = urllib.parse.urlencode({
-            "queryStartDate": start_dt,
-            "queryEndDate": end_dt,
-            "commodity_id": "TXF"
+            "queryStartDate": s_dt.strftime("%Y/%m/%d"),
+            "queryEndDate": e_dt.strftime("%Y/%m/%d"),
+            "commodityId": "TXF",
         }).encode("utf-8")
         req = urllib.request.Request(
             "https://www.taifex.com.tw/cht/3/futContractsDateDown",
             data=form,
             headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded"}
         )
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             raw = resp.read().decode("cp950", errors="replace")
-        reader = csv.reader(io.StringIO(raw))
-        for row in reader:
-            if len(row) >= 14 and ("臺股期貨" in row[1] or "TX" in row[1]) and "外資" in row[2]:
+        for row in csv.reader(io.StringIO(raw)):
+            if len(row) >= 14 and ("臺股期貨" in row[1] or "台股期貨" in row[1] or "TX" in row[1]) and "外資" in row[2]:
                 dt = row[0].strip().replace("/", "-")
+                # Normalize YYYY-M-D -> YYYY-MM-DD
+                parts = dt.split("-")
+                if len(parts) == 3:
+                    dt = f"{int(parts[0]):04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
                 try:
-                    # TAIFEX futContractsDateDown columns: [0]日期 [1]商品 [2]身份別 ... [13]多空未平倉口數淨額
                     net_oi = int(row[13].replace(",", "").strip())
-                    out["foreign_net_oi_series"].append((dt, net_oi))
+                    rows_out.append((dt, net_oi))
                 except Exception:
                     continue
-    except Exception as e:
-        out["inst_err"] = str(e)
+        return rows_out
 
-    # 2. All-market TX daily trading & OI CSV (last 15 days)
+    # Four sequential 24-day windows (~96 calendar days = ~65 trading days) ending at tw_cutoff (avoids TAIFEX parallel throttling!)
+    tw_end_dt = datetime.strptime(tw_cutoff, "%Y-%m-%d")
+    windows = []
+    cur_end = tw_end_dt
+    for _ in range(4):
+        cur_start = cur_end - timedelta(days=23)
+        windows.append((cur_start, cur_end))
+        cur_end = cur_start - timedelta(days=1)
+
+    dedup_oi = {}
+    for s, e in windows:
+        try:
+            for dt, val in pull_inst_chunk(s, e):
+                dedup_oi[dt] = val
+        except Exception as exc:
+            out.setdefault("inst_errs", []).append(f"{s.strftime('%Y-%m-%d')}..{e.strftime('%Y-%m-%d')}: {exc}")
+    out["foreign_net_oi_series"] = sorted(dedup_oi.items())
+
+    # All-market TX total OI (last 15 calendar days)
     try:
-        s15 = (datetime.now() - timedelta(days=20)).strftime("%Y/%m/%d")
+        s15 = (now - timedelta(days=15)).strftime("%Y/%m/%d")
         form2 = urllib.parse.urlencode({
             "down_type": "1",
             "commodity_id": "TX",
             "queryStartDate": s15,
-            "queryEndDate": end_dt,
+            "queryEndDate": now.strftime("%Y/%m/%d"),
         }).encode("utf-8")
         req2 = urllib.request.Request(
             "https://www.taifex.com.tw/cht/3/futDataDown",
             data=form2,
             headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded"}
         )
-        with urllib.request.urlopen(req2, timeout=15) as resp:
+        with urllib.request.urlopen(req2, timeout=12) as resp:
             raw2 = resp.read().decode("cp950", errors="replace")
-        reader2 = csv.reader(io.StringIO(raw2))
         by_date_oi = {}
-        for row in reader2:
-            # Columns: [0]交易日期 [1]契約 [2]到期月份(週別) ... [11]未沖銷契約數 ... [17]交易時段
+        for row in csv.reader(io.StringIO(raw2)):
             if len(row) >= 18 and row[1].strip() == "TX" and "一般" in row[17]:
                 dt = row[0].strip().replace("/", "-")
                 try:
@@ -250,14 +244,72 @@ def fetch_taifex_tx_60d() -> dict:
     except Exception as e:
         out["mkt_err"] = str(e)
 
-    out["foreign_net_oi_series"] = sorted(dict(out["foreign_net_oi_series"]).items())
     return out
 
 
 def fetch_twse_60d_flows() -> list[dict]:
-    """Fetch recent months of TWSE daily market turnover (FMTQIK) + institutional net buy if reachable,
-    and merge with local data/2026-*.json verified history."""
-    local_rows = {}
+    """Backfill 60+ trading days of TWSE market turnover (TWSE FMTQIK) and Foreign Spot Net Buy
+    (FinMind TaiwanStockTotalInstitutionalInvestors), merged with local verified data/2026-*.json."""
+    turnover_map = {}  # date -> 億元
+    foreign_map = {}   # date -> 億元
+
+    # 1. TWSE FMTQIK across last 4 calendar months (~80 trading days)
+    now = datetime.now()
+    months = []
+    y, m = now.year, now.month
+    for _ in range(4):
+        months.append(f"{y:04d}{m:02d}01")
+        m -= 1
+        if m == 0:
+            m = 12
+            y -= 1
+
+    def pull_fmtqik(ym01: str) -> dict[str, float]:
+        res = {}
+        url = f"https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date={ym01}&response=json"
+        j = json.loads(http_get_text(url, timeout=10))
+        for row in j.get("data", []):
+            # row[0] = ROC date like "115/12/14", row[2] = 成交金額 (TWD)
+            try:
+                roc_parts = row[0].strip().split("/")
+                dt = f"{int(roc_parts[0]) + 1911:04d}-{int(roc_parts[1]):02d}-{int(roc_parts[2]):02d}"
+                amt_yi = float(row[2].replace(",", "")) / 1e8
+                res[dt] = round(amt_yi, 2)
+            except Exception:
+                continue
+        return res
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        for fut in [ex.submit(pull_fmtqik, ym) for ym in months]:
+            try:
+                turnover_map.update(fut.result(timeout=12))
+            except Exception:
+                pass
+
+    # 2. FinMind TaiwanStockTotalInstitutionalInvestors (last 115 days -> ~75 trading days)
+    try:
+        start_d = (now - timedelta(days=115)).strftime("%Y-%m-%d")
+        fm_url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockTotalInstitutionalInvestors&start_date={start_d}"
+        fj = json.loads(http_get_text(fm_url, timeout=12))
+        for row in fj.get("data", []):
+            if row.get("name") == "Foreign_Investor":
+                dt = row["date"]
+                net_yi = (float(row["buy"]) - float(row["sell"])) / 1e8
+                foreign_map[dt] = round(net_yi, 2)
+    except Exception:
+        pass
+
+    merged = {}
+    for dt in sorted(set(turnover_map) | set(foreign_map)):
+        if dt in turnover_map and dt in foreign_map:
+            merged[dt] = {
+                "date": dt,
+                "twse_turnover_yi": turnover_map[dt],
+                "foreign_net_yi": foreign_map[dt],
+                "source": "twse+finmind",
+            }
+
+    # Overlay local verified daily JSONs (always authoritative for latest trade date!)
     for p in sorted((ROOT / "data").glob("2026-*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -265,83 +317,64 @@ def fetch_twse_60d_flows() -> list[dict]:
             sf = d.get("taiwan_market_and_bottom_checklist", {}).get("spot_and_futures", {})
             if not tw_dt or not sf:
                 continue
-            turn_yi = sf.get("twse_turnover_twd_bn")
-            f_net = sf.get("twse_foreign_net_twd_bn")
-            inst_net = sf.get("twse_inst_net_twd_bn")
-            if turn_yi is not None:
-                turn_yi = float(turn_yi) * 10.0
-            # Guard against the 2026-12-15 10x bug when reading raw JSON before fix
-            if f_net is not None:
-                f_val = float(f_net)
-                f_yi = f_val if (turn_yi and abs(f_val * 10.0) / turn_yi > 0.35) else f_val * 10.0
-            else:
-                f_yi = None
-            if inst_net is not None:
-                i_val = float(inst_net)
-                i_yi = i_val if (turn_yi and abs(i_val * 10.0) / turn_yi > 0.45) else i_val * 10.0
-            else:
-                i_yi = None
-            local_rows[tw_dt] = {
-                "date": tw_dt,
-                "twse_turnover_yi": round(turn_yi, 2) if turn_yi else None,
-                "foreign_net_yi": round(f_yi, 2) if f_yi is not None else None,
-                "inst_net_yi": round(i_yi, 2) if i_yi is not None else None,
-                "foreign_txf_net_oi": sf.get("foreign_txf_net_oi"),
-                "options_pc_ratio": sf.get("options_pc_ratio_oi_pct"),
-            }
+            turn_bn = sf.get("twse_turnover_twd_bn")
+            f_bn = sf.get("twse_foreign_net_twd_bn")
+            if turn_bn is not None and f_bn is not None:
+                merged[tw_dt] = {
+                    "date": tw_dt,
+                    "twse_turnover_yi": round(float(turn_bn) * 10.0, 2),
+                    "foreign_net_yi": round(float(f_bn) * 10.0, 2),
+                    "foreign_txf_net_oi": sf.get("foreign_txf_net_oi"),
+                    "source": "local_verified",
+                }
         except Exception:
             continue
-    return [local_rows[k] for k in sorted(local_rows)]
+
+    return [merged[k] for k in sorted(merged)]
 
 
 def main():
-    report = {"fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "sources_ok": [], "errors": {}}
+    # Strict pre-market cutoff: before 13:35 Taipei, Taiwan official close is previous completed trade date
+    now_local = datetime.now()
+    tw_cutoff = (now_local - timedelta(days=1)).strftime("%Y-%m-%d") if now_local.hour < 14 else now_local.strftime("%Y-%m-%d")
+    report = {"fetched_at": now_local.strftime("%Y-%m-%d %H:%M:%S"), "tw_cutoff": tw_cutoff, "sources_ok": [], "errors": {}}
     yahoo_tickers = [
-        "^VIX", "^VIX3M", "SPY", "QQQ", "RSP", "HYG", "LQD",
+        "^VIX", "^VIX3M", "SPY", "QQQ", "RSP", "HYG", "LQD", "TLT",
         "^SOX", "^GSPC", "^TNX", "TSM", "2330.TW", "^TWII", "TWD=X",
         "AVGO", "NVDA", "ORCL", "MSFT", "GOOGL", "META", "3017.TW", "2345.TW", "6669.TW"
     ]
     series = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         fut_y = {ex.submit(fetch_yahoo_series, sym, "6mo", "1d"): sym for sym in yahoo_tickers}
         for fut, sym in fut_y.items():
             try:
                 s = fut.result(timeout=12)
+                # Strip intraday Taiwan ticks after tw_cutoff so 08:30 brief uses strictly closed bars!
+                if sym.endswith(".TW") or sym == "^TWII":
+                    s = [(d, v) for d, v in s if d <= tw_cutoff]
                 if s:
                     series[sym] = s
                     report["sources_ok"].append(f"yahoo:{sym}({len(s)})")
             except Exception as e:
                 report["errors"][f"yahoo:{sym}"] = str(e)
 
-    fred_ids = ["BAMLH0A0HYM2", "BAMLC0A0CM", "DFII10", "DGS10", "DGS2"]
-    fred = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
-        fut_f = {ex.submit(fetch_fred_series, fid, 1260): fid for fid in fred_ids}
-        for fut, fid in fut_f.items():
-            try:
-                f = fut.result(timeout=12)
-                if f:
-                    fred[fid] = f
-                    report["sources_ok"].append(f"fred:{fid}({len(f)})")
-            except Exception as e:
-                report["errors"][f"fred:{fid}"] = str(e)
+    spy_straddle = fetch_yahoo_forward_atm_straddle("SPY")
+    qqq_straddle = fetch_yahoo_forward_atm_straddle("QQQ")
+    tw_flows_60d = fetch_twse_60d_flows()
+    taifex_60d = fetch_taifex_tx_60d(tw_cutoff)
 
-    spy_straddle = fetch_yahoo_atm_straddle("SPY")
-    qqq_straddle = fetch_yahoo_atm_straddle("QQQ")
-    tw_local = fetch_twse_60d_flows()
-    taifex_60d = fetch_taifex_tx_60d()
+    if tw_flows_60d:
+        report["sources_ok"].append(f"twse_flows({len(tw_flows_60d)}d)")
     if taifex_60d.get("foreign_net_oi_series"):
-        report["sources_ok"].append(f"taifex:TXF_OI({len(taifex_60d['foreign_net_oi_series'])})")
+        report["sources_ok"].append(f"taifex:TXF_OI({len(taifex_60d['foreign_net_oi_series'])}d)")
     if taifex_60d.get("total_tx_oi_latest"):
         report["sources_ok"].append(f"taifex:TOTAL_TX_OI({taifex_60d['total_tx_oi_latest']})")
 
-    # Save raw cache
     CACHE_PATH.write_text(
-        json.dumps({"meta": report, "yahoo": series, "fred": fred, "tw_flows": tw_local, "taifex_60d": taifex_60d}, ensure_ascii=False, indent=2),
+        json.dumps({"meta": report, "yahoo": series, "tw_flows": tw_flows_60d, "taifex_60d": taifex_60d}, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
 
-    # Compute Buy-Side Quantitative Indicators
     metrics = {"meta": report, "indicators": {}}
 
     # 1. Volatility Term Structure (VIX / VIX3M)
@@ -358,64 +391,51 @@ def main():
             "ratio": round(ratio_last, 3),
             "zscore_60d": zscore(vals, 60),
             "regime": "BACKWARDATION_PANIC" if ratio_last >= 1.0 else ("FLAT_CAUTION" if ratio_last >= 0.92 else "CONTANGO_NORMAL"),
-            "vix_1d_implied_move_pct": round(vix_last / math.sqrt(252), 2),
         }
 
     metrics["indicators"]["spy_atm_straddle"] = spy_straddle
     metrics["indicators"]["qqq_atm_straddle"] = qqq_straddle
 
-    # 2. Credit Pulse (HYG / LQD + FRED OAS)
+    # 2. Credit Pulse (HYG / LQD)
     if "HYG" in series and "LQD" in series:
         hl = align_ratio(series["HYG"], series["LQD"])
         vals = [v for _, v in hl]
-        ma20 = statistics.mean(vals[-20:]) if len(vals) >= 20 else vals[-1]
-        chg_20d = ((vals[-1] / vals[-21]) - 1) * 100.0 if len(vals) >= 21 else 0.0
-        chg_5d = ((vals[-1] / vals[-6]) - 1) * 100.0 if len(vals) >= 6 else 0.0
+        ma20 = statistics.mean(vals[-20:])
         metrics["indicators"]["credit_pulse_hyg_lqd"] = {
             "date": hl[-1][0],
             "ratio": round(vals[-1], 4),
             "ma20": round(ma20, 4),
             "above_ma20": vals[-1] >= ma20,
             "vs_ma20_pct": round(((vals[-1] / ma20) - 1) * 100.0, 2),
-            "chg_5d_pct": round(chg_5d, 2),
-            "chg_20d_pct": round(chg_20d, 2),
+            "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
+            "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
             "zscore_60d": zscore(vals, 60),
         }
 
-    if "BAMLH0A0HYM2" in fred:
-        hy_vals = [v * 100.0 for _, v in fred["BAMLH0A0HYM2"]]  # in bps
-        metrics["indicators"]["hy_oas_stats"] = {
-            "date": fred["BAMLH0A0HYM2"][-1][0],
-            "oas_bps": round(hy_vals[-1], 0),
-            "zscore_60d": zscore(hy_vals, 60),
-            "percentile_5y": percentile_rank(hy_vals),
-        }
-    if "BAMLC0A0CM" in fred:
-        ig_vals = [v * 100.0 for _, v in fred["BAMLC0A0CM"]]
-        metrics["indicators"]["ig_oas_stats"] = {
-            "date": fred["BAMLC0A0CM"][-1][0],
-            "oas_bps": round(ig_vals[-1], 0),
-            "zscore_60d": zscore(ig_vals, 60),
-            "percentile_5y": percentile_rank(ig_vals),
-        }
-
-    # 3. Stock-Bond 20D Rolling Correlation (SPY daily ret vs 10Y yield chg)
+    # 3. Stock-Yield AND Stock-Bond Price 20D/60D Rolling Correlations
     if "SPY" in series and "^TNX" in series:
         m_tnx = dict(series["^TNX"])
         common = [(d, p, m_tnx[d]) for d, p in series["SPY"] if d in m_tnx]
-        spy_rets, tnx_chgs = [], []
-        for i in range(1, len(common)):
-            spy_rets.append((common[i][1] / common[i - 1][1]) - 1.0)
-            tnx_chgs.append(common[i][2] - common[i - 1][2])
-        corr20 = pearson_corr(spy_rets[-20:], tnx_chgs[-20:])
-        corr60 = pearson_corr(spy_rets[-60:], tnx_chgs[-60:])
-        metrics["indicators"]["spy_10y_corr"] = {
+        spy_r = [(common[i][1] / common[i - 1][1]) - 1.0 for i in range(1, len(common))]
+        tnx_c = [common[i][2] - common[i - 1][2] for i in range(1, len(common))]
+        corr_y_20 = pearson_corr(spy_r[-20:], tnx_c[-20:])
+        corr_y_60 = pearson_corr(spy_r[-60:], tnx_c[-60:])
+
+        corr_b_20 = corr_b_60 = None
+        if "TLT" in series:
+            m_tlt = dict(series["TLT"])
+            common_b = [(d, p, m_tlt[d]) for d, p in series["SPY"] if d in m_tlt]
+            sr_b = [(common_b[i][1] / common_b[i - 1][1]) - 1.0 for i in range(1, len(common_b))]
+            tr_b = [(common_b[i][2] / common_b[i - 1][2]) - 1.0 for i in range(1, len(common_b))]
+            corr_b_20 = pearson_corr(sr_b[-20:], tr_b[-20:])
+            corr_b_60 = pearson_corr(sr_b[-60:], tr_b[-60:])
+
+        metrics["indicators"]["stock_bond_corr"] = {
             "date": common[-1][0],
-            "corr_20d": corr20,
-            "corr_60d": corr60,
-            "regime": "RATE_KILLING_VALUATION" if (corr20 is not None and corr20 < -0.25) else (
-                "GROWTH_SCARE" if (corr20 is not None and corr20 > 0.25) else "DECOUPLED_DISPERSION"
-            )
+            "spy_vs_10y_yield_20d": corr_y_20,
+            "spy_vs_10y_yield_60d": corr_y_60,
+            "spy_vs_tlt_price_20d": corr_b_20,
+            "spy_vs_tlt_price_60d": corr_b_60,
         }
 
     # 4. Market Breadth (RSP/SPY & SOX/SPY)
@@ -423,28 +443,23 @@ def main():
         if num_sym in series and "SPY" in series:
             rs = align_ratio(series[num_sym], series["SPY"])
             vals = [v for _, v in rs]
-            chg_20d = ((vals[-1] / vals[-21]) - 1) * 100.0 if len(vals) >= 21 else 0.0
-            chg_5d = ((vals[-1] / vals[-6]) - 1) * 100.0 if len(vals) >= 6 else 0.0
             metrics["indicators"][name] = {
                 "date": rs[-1][0],
                 "ratio": round(vals[-1], 4),
-                "chg_5d_pct": round(chg_5d, 2),
-                "chg_20d_pct": round(chg_20d, 2),
+                "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
+                "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
                 "zscore_60d": zscore(vals, 60),
             }
 
-    # 5. TSM ADR Premium & TWII 60MA Distance
+    # 5. TSM ADR Premium & TWII Technicals
     if "TSM" in series and "2330.TW" in series and "TWD=X" in series:
         m_2330 = dict(series["2330.TW"])
         m_fx = dict(series["TWD=X"])
-        prems = []
         last_fx = series["TWD=X"][-1][1]
-        for d, adr in series["TSM"]:
-            tw = m_2330.get(d)
-            fx = m_fx.get(d, last_fx)
-            if tw and fx:
-                prem = (((adr * fx) / 5.0) / tw - 1.0) * 100.0
-                prems.append((d, prem))
+        prems = [
+            (d, (((adr * m_fx.get(d, last_fx)) / 5.0) / m_2330[d] - 1.0) * 100.0)
+            for d, adr in series["TSM"] if d in m_2330
+        ]
         if prems:
             pvals = [v for _, v in prems]
             metrics["indicators"]["tsm_adr_premium"] = {
@@ -459,8 +474,8 @@ def main():
 
     if "^TWII" in series:
         twii_vals = [v for _, v in series["^TWII"]]
-        ma20 = statistics.mean(twii_vals[-20:]) if len(twii_vals) >= 20 else twii_vals[-1]
-        ma60 = statistics.mean(twii_vals[-60:]) if len(twii_vals) >= 60 else twii_vals[-1]
+        ma20 = statistics.mean(twii_vals[-20:])
+        ma60 = statistics.mean(twii_vals[-60:])
         metrics["indicators"]["twii_technicals"] = {
             "date": series["^TWII"][-1][0],
             "close": round(twii_vals[-1], 2),
@@ -469,45 +484,55 @@ def main():
             "vs_ma60_pct": round(((twii_vals[-1] / ma60) - 1.0) * 100.0, 2),
         }
 
-    # 6. Pair Trade Trackers (AVGO/ORCL & 3017.TW/6669.TW)
+    # 6. Pair Trade Trackers (with exact long/short official closes & MAs!)
     for pname, s_long, s_short in [("pair_us_avgo_orcl", "AVGO", "ORCL"), ("pair_tw_3017_6669", "3017.TW", "6669.TW")]:
         if s_long in series and s_short in series:
             pr = align_ratio(series[s_long], series[s_short])
             vals = [v for _, v in pr]
-            chg_20d = ((vals[-1] / vals[-21]) - 1.0) * 100.0 if len(vals) >= 21 else 0.0
-            chg_5d = ((vals[-1] / vals[-6]) - 1.0) * 100.0 if len(vals) >= 6 else 0.0
+            last_dt = pr[-1][0]
+            l_px = dict(series[s_long])[last_dt]
+            s_px = dict(series[s_short])[last_dt]
             metrics["indicators"][pname] = {
-                "date": pr[-1][0],
+                "date": last_dt,
                 "long_leg": s_long,
                 "short_leg": s_short,
-                "ratio": round(vals[-1], 4),
-                "chg_5d_pct": round(chg_5d, 2),
-                "chg_20d_pct": round(chg_20d, 2),
+                "long_price": round(l_px, 2),
+                "short_price": round(s_px, 2),
+                "ratio": round(l_px / s_px, 4),
+                "ma10": round(statistics.mean(vals[-10:]), 4),
+                "ma20": round(statistics.mean(vals[-20:]), 4),
+                "mean_60d": round(statistics.mean(vals[-60:]), 4),
+                "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
+                "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
                 "zscore_60d": zscore(vals, 60),
                 "sparkline_20d": [round(x, 4) for x in vals[-20:]],
             }
 
-    # 7. Taiwan Local Institutional Flow Ratio & OI Stats
-    if tw_local:
-        f_ratios = [
-            (r["foreign_net_yi"] / r["twse_turnover_yi"]) * 100.0
-            for r in tw_local
-            if r.get("foreign_net_yi") is not None and r.get("twse_turnover_yi")
-        ]
-        if taifex_60d.get("foreign_net_oi_series"):
-            ois = [float(v) for _, v in taifex_60d["foreign_net_oi_series"]]
-            oi_window_days = min(60, len(ois))
-        else:
-            ois = [float(r["foreign_txf_net_oi"]) for r in tw_local if r.get("foreign_txf_net_oi") is not None]
-            oi_window_days = len(ois)
-        last_tw = tw_local[-1]
+    # 7. Taiwan 60D Institutional Spot Flow Ratio & TAIFEX 60D Foreign Net OI
+    if tw_flows_60d:
+        f_ratios = [(r["foreign_net_yi"] / r["twse_turnover_yi"]) * 100.0 for r in tw_flows_60d if r.get("twse_turnover_yi") and r["date"] <= tw_cutoff]
+        last_tw = [r for r in tw_flows_60d if r["date"] <= tw_cutoff][-1]
+        oi_map = dict(taifex_60d.get("foreign_net_oi_series", []))
+        for r in tw_flows_60d:
+            if r["date"] <= tw_cutoff and r.get("foreign_txf_net_oi") is not None:
+                oi_map[r["date"]] = int(r["foreign_txf_net_oi"])
+        oi_sorted = sorted((d, v) for d, v in oi_map.items() if d <= tw_cutoff)
+        ois = [float(v) for _, v in oi_sorted]
+        oi_n = min(60, len(ois))
+        oi_source = "taifex_official+local" if taifex_60d.get("foreign_net_oi_series") else "local_fallback"
+
         metrics["indicators"]["tw_flow_normalized"] = {
             "date": last_tw["date"],
-            "sample_days": len(f_ratios),
-            "oi_sample_days": oi_window_days,
+            "spot_sample_days": min(60, len(f_ratios)),
+            "spot_total_history": len(f_ratios),
+            "oi_sample_days": oi_n,
+            "oi_total_history": len(ois),
+            "oi_latest_date": oi_sorted[-1][0] if oi_sorted else None,
+            "oi_source": oi_source,
             "foreign_net_yi": last_tw["foreign_net_yi"],
             "twse_turnover_yi": last_tw["twse_turnover_yi"],
-            "foreign_turnover_share_pct": round(f_ratios[-1], 2) if f_ratios else None,
+            "foreign_turnover_share_pct": round(f_ratios[-1], 2),
+            "foreign_share_mean_60d": round(statistics.mean(f_ratios[-60:]), 2),
             "foreign_share_zscore": zscore(f_ratios, 60, min_n=10),
             "foreign_txf_net_oi": int(ois[-1]) if ois else None,
             "foreign_oi_zscore": zscore(ois, 60, min_n=10),
