@@ -1,0 +1,82 @@
+{
+  "schema_version": "2.0.0",
+  "week_id": "2026-W51",
+  "anchor_id": "ANC-2026-W51-v1",
+  "last_updated": "2026-12-15T07:35:00+08:00",
+  "exceptions": [
+    {
+      "idempotency_key": "2026-12-15__VOL_CREDIT_SPIKE__HYG_LQD",
+      "date": "2026-12-15",
+      "created_at": "2026-12-15T07:15:00+08:00",
+      "category": "VOL_CREDIT_SPIKE",
+      "severity": "HIGH",
+      "summary": "HYG/LQD 跌破 20MA 達 -1.86σ，信用脈衝轉弱與高舉債 AI 雲商融資風險升溫吻合。",
+      "metric_snapshot": {
+        "metric_name": "HYG_LQD_20D_ZSCORE",
+        "observed_value": -1.86,
+        "threshold_value": -1.8,
+        "z_score": -1.86,
+        "unit": "sigma"
+      },
+      "linked_trigger_id": "TRG-HYGLQD-Z18",
+      "linked_house_view_ids": [
+        "HV-AI-CREDIT-SPREAD"
+      ],
+      "pair_closure": null,
+      "requires_regime_review": false,
+      "status": "OPEN",
+      "consumed_in_weekly_id": null
+    },
+    {
+      "idempotency_key": "2026-12-15__EARNINGS_FALSIFICATION__ORCL",
+      "date": "2026-12-15",
+      "created_at": "2026-12-15T07:20:00+08:00",
+      "category": "EARNINGS_FALSIFICATION",
+      "severity": "HIGH",
+      "summary": "ORCL 單季 CapEx 飆升至 $31.0B、FCF 急轉負 -$24.4B（單季營收 $22.09B），列入週末 AI 資本消耗與信用排擠重點稽核。",
+      "metric_snapshot": {
+        "metric_name": "ORCL_QTR_FCF_BN",
+        "observed_value": -24.4,
+        "threshold_value": 0.0,
+        "z_score": null,
+        "unit": "USD_BN"
+      },
+      "linked_trigger_id": null,
+      "linked_house_view_ids": [
+        "HV-AI-CREDIT-SPREAD"
+      ],
+      "pair_closure": null,
+      "requires_regime_review": true,
+      "status": "OPEN",
+      "consumed_in_weekly_id": null
+    },
+    {
+      "idempotency_key": "2026-12-15__PAIR_CLOSED__PAIR-TW-02",
+      "date": "2026-12-15",
+      "created_at": "2026-12-15T07:35:00+08:00",
+      "category": "PAIR_CLOSED",
+      "severity": "INFO",
+      "summary": "[測試樣本] PAIR-TW-02（奇鋐/緯穎）比值觸及停損線 1.580，標記週中結案並排入週末 Post-Mortem 洗盤診斷。",
+      "metric_snapshot": {
+        "metric_name": "PAIR_TW_02_RATIO",
+        "observed_value": 1.58,
+        "threshold_value": 1.58,
+        "z_score": null,
+        "unit": "ratio"
+      },
+      "linked_trigger_id": null,
+      "linked_house_view_ids": [
+        "HV-TW-AI-WORKING-CAP"
+      ],
+      "pair_closure": {
+        "pair_id": "PAIR-TW-02",
+        "close_reason": "HIT_SL",
+        "exit_ratio": 1.58,
+        "realized_r": -1.0
+      },
+      "requires_regime_review": false,
+      "status": "OPEN",
+      "consumed_in_weekly_id": null
+    }
+  ]
+}

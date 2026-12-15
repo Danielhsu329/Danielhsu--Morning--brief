@@ -1,0 +1,127 @@
+{
+  "schema_version": "2.0.0",
+  "anchor_id": "ANC-2026-W51-v1",
+  "week_id": "2026-W51",
+  "generated_at": "2026-12-13T21:00:00+08:00",
+  "valid_from": "2026-12-14",
+  "valid_until": "2026-12-18",
+  "regime_policy": {
+    "regime_code": "DEFENSIVE_CAUTIOUS",
+    "max_equity_exposure_pct": 65.0,
+    "target_weights_pct": {
+      "defensive_equity": 40.0,
+      "quality_ai_hardware": 20.0,
+      "cash_short_bond": 30.0,
+      "commodities_intl": 10.0
+    },
+    "stance_note": "Fed 升息至 4.00%-4.25% 且長端逼近 4.9%，盤面主矛盾轉向高舉債 AI 資本消耗。維持防禦偏審慎，僅透過賣鏟現金牛配對捕捉相對強弱。"
+  },
+  "hard_triggers": [
+    {
+      "trigger_id": "TRG-US10Y-500",
+      "metric": "US10Y_YIELD_PCT",
+      "operator": "GTE",
+      "threshold": 5.0,
+      "secondary_condition": null,
+      "action_directive": "啟動強制風控：砍除高 Beta 多單，美股淨曝險壓至 0% 至 -10%，台指夜盤補齊 70%-100% Beta 空單對沖。",
+      "severity": "HARD_STOP"
+    },
+    {
+      "trigger_id": "TRG-TWII-36500",
+      "metric": "TWII_CLOSE",
+      "operator": "LT",
+      "threshold": 36500.0,
+      "secondary_condition": {
+        "metric": "TW_MARGIN_MAINT_RATIO_PCT",
+        "operator": "LT",
+        "threshold": 145.0
+      },
+      "action_directive": "加權失守支撐且融資維持率破線，強制將現金與短債比重拉升至 35% 以上，嚴禁抄底接刀。",
+      "severity": "HARD_STOP"
+    },
+    {
+      "trigger_id": "TRG-HYGLQD-Z18",
+      "metric": "HYG_LQD_20D_ZSCORE",
+      "operator": "LTE",
+      "threshold": -1.8,
+      "secondary_condition": null,
+      "action_directive": "信用脈衝轉弱警戒：禁止新開高負債雲商多單，優先檢視 AI 供應鏈營運資金惡化標的汰弱留強。",
+      "severity": "WARNING"
+    }
+  ],
+  "active_pairs": [
+    {
+      "pair_id": "PAIR-US-01",
+      "long_ticker": "AVGO",
+      "short_ticker": "ORCL",
+      "entry_ratio": 3.28,
+      "target_ratio": 3.85,
+      "stop_ratio": 3.12,
+      "planned_rr": 3.56,
+      "entry_basis": "PULLBACK_10MA",
+      "stop_mode": "FIXED_LEVEL",
+      "max_position_pct": 8.0
+    },
+    {
+      "pair_id": "PAIR-TW-02",
+      "long_ticker": "3017.TW",
+      "short_ticker": "6669.TW",
+      "entry_ratio": 1.674,
+      "target_ratio": 1.85,
+      "stop_ratio": 1.58,
+      "planned_rr": 1.87,
+      "entry_basis": "SPOT_NOW",
+      "stop_mode": "FIXED_LEVEL",
+      "max_position_pct": 6.0
+    }
+  ],
+  "event_switches": [
+    {
+      "event_date": "2026-12-15",
+      "event_name": "US_Nov_Core_PPI_MoM",
+      "metric_scope": "CORE_MOM",
+      "enable_payoff_matrix": true,
+      "linked_house_view_ids": [
+        "HV-US-RATES-TERM-PREM",
+        "HV-AI-CREDIT-SPREAD"
+      ]
+    },
+    {
+      "event_date": "2026-12-17",
+      "event_name": "Central_Bank_Super_Thursday_ECB_BOE_BOJ",
+      "metric_scope": "POLICY_RATE",
+      "enable_payoff_matrix": true,
+      "linked_house_view_ids": [
+        "HV-US-RATES-TERM-PREM"
+      ]
+    }
+  ],
+  "house_view_watch": [
+    {
+      "house_view_id": "HV-US-RATES-TERM-PREM",
+      "theme": "Fed 鷹派升息與縮久期預期墊高長端期限溢價，10Y 殖利率短期難破 4.50% 門檻",
+      "falsification_rule": "核心通膨連續降溫且 10Y 殖利率連兩日收於 4.65% 以下",
+      "current_status": "INTACT"
+    },
+    {
+      "house_view_id": "HV-AI-CREDIT-SPREAD",
+      "theme": "盤面主矛盾由利率殺估值轉向高舉債 AI 資本消耗引發的信用緊縮",
+      "falsification_rule": "HYG/LQD 站回 20MA 且大型雲商新季 FCF 轉換率回升至 50% 以上",
+      "current_status": "WATCH"
+    },
+    {
+      "house_view_id": "HV-TW-AI-WORKING-CAP",
+      "theme": "台股 AI 供應鏈分化加劇，散熱與電源現金流優於高存貨二線組裝",
+      "falsification_rule": "二線組裝族群平均 DIO 季減超過 10 天且合約負債轉正成長",
+      "current_status": "INTACT"
+    }
+  ],
+  "post_mortem_overrides": {
+    "exposure_cap_adj_pct": 0.0,
+    "zscore_alert_threshold": 1.5,
+    "pair_stop_atr_mult": 1.5,
+    "notes": [
+      "W51 啟用 v2.0 雙軌架構首週，沿用基準曝險上限 65% 與 1.5σ 亮燈門檻。"
+    ]
+  }
+}

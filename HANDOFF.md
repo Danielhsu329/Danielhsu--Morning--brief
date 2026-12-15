@@ -16,6 +16,18 @@
 
 從未核定過週基準時，晨報顯示 STALE ANCHOR、禁止新開多單，並將 QA_GATE_FAILURE 寫入保留的 v0 診斷佇列。v0 不得作為正式週基準。週日首次定稿後，診斷佇列放在原週次的 uninitialized 子目錄。已有基準但過期時，保留原參數，停止加碼並記錄失效。若既有佇列缺失、綁錯基準或格式不合法，停止送驗，保留原檔待核對。
 
+## 離線重播 2026-W51
+
+安裝 requirements-handoff.txt 後，在專案根目錄執行以下指令。測試固定使用台北時間，透過週日定稿與每日寫入程序在暫存目錄重建交接狀態，不讀寫正式 state/。
+
+```powershell
+python tests/test_handoff_w51.py
+```
+
+[週基準](tests/fixtures/2026-W51/state/weekly_anchor.json) 與 [三筆異常](tests/fixtures/2026-W51/state/daily_exceptions.json) 僅供測試，請勿複製到正式目錄。信用異常從 −1.86σ 更新到 −1.92σ 只發生在測試副本。PAIR-TW-02 模擬停損會讓晨報移除該組，週報沒有獨立成交資料時不計入績效。ORCL 證偽應在週報指標前顯示重評警示。
+
+範例的三道紅線共需四項觀測值，分別為 US10Y_YIELD_PCT、TWII_CLOSE、TW_MARGIN_MAINT_RATIO_PCT 與 HYG_LQD_20D_ZSCORE。測試使用控制值。任一必要觀測缺漏時，即使基準仍有效也只減不加。60 日 Z 值不能替代 20 日 Z 值。
+
 ## 日間
 
 依 [每日交接](POST_MORTEM.md) 執行取數、預算、撰稿與送驗。預算時只讀狀態，送驗和封存前重新核對並留下異常。依 [weekly_anchor.schema.json](schemas/weekly_anchor.schema.json) 解析週一至週五的配置、配對與事件。每一組 Pair 的代號、兩腿與價位須吻合，現價、10MA 回檔及 20 日突破分別對應 OPEN、LIMIT 及 BREAKOUT。ATR_1_5X 的計畫需另帶 ratio_atr14，驗證停損距離至少達 1.5 倍或週報指定的更高倍數。未核定及已結案的 Pair 從晨報移除。倉位上限的調整採相對百分比，例如上限 60% 調降 10% 得 54%。Z 值以核定門檻亮燈，原始行情快照保留當時的 1.5σ 基準。
