@@ -1,0 +1,1156 @@
+# -*- coding: utf-8 -*-
+"""
+Generates index.html and archive/<YYYYMMDD>.html for the Buy-Side 3-Minute 4-Block Tactical Brief (v2.0),
+preserving ARES_NAV navigation, weekly House View dual-track link, and seamless backward compatibility
+for historical v1 JSON editions.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="zh-Hant" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球宏觀與產業策略晨報｜__DATE__｜買方 3 分鐘戰術決策簡報 (v2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090e1a;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090e1a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090e1a] text-slate-200 antialiased selection:bg-[#38bdf8]/30 selection:text-white">
+<!-- ARES_NAV_START -->
+<style>
+  #ares-brief-nav {
+    position: sticky;
+    top: 0;
+    z-index: 99999;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 20px;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    color: #f1f5f9;
+    border-bottom: 1px solid #334155;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #ares-brief-nav .ares-nav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #ares-brief-nav .ares-nav-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: __BADGE_BG__;
+    color: __BADGE_FG__;
+  }
+  #ares-brief-nav .ares-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #ares-brief-nav .ares-nav-btn {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+  }
+  #ares-brief-nav .ares-nav-primary { background: #2563eb; color: #ffffff; }
+  #ares-brief-nav .ares-nav-primary:hover { background: #1d4ed8; }
+  #ares-brief-nav .ares-nav-secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; }
+  #ares-brief-nav .ares-nav-secondary:hover { background: #334155; color: #ffffff; }
+  #ares-brief-nav .ares-nav-weekly { background: #115e59; color: #99f6e4; border: 1px solid #0d9488; }
+  #ares-brief-nav .ares-nav-weekly:hover { background: #0f766e; color: #ffffff; }
+  @media print { #ares-brief-nav { display: none !important; } }
+</style>
+<div id="ares-brief-nav">
+  <div class="ares-nav-left">
+    <span class="ares-nav-badge">__NAV_BADGE__</span>
+    <span>__NAV_STATUS__</span>
+  </div>
+  <div class="ares-nav-actions">
+    __NAV_ACTIONS__
+  </div>
+</div>
+<!-- ARES_NAV_END -->
+
+  <!-- ==================== STICKY TACTICAL COMMAND BAR ==================== -->
+  <header class="sticky top-[41px] z-40 border-b border-[#1e293b] bg-[#090e1a]/95 backdrop-blur-md shadow-lg shadow-black/40">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-2.5 py-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#38bdf8] to-blue-600 text-xs font-extrabold text-slate-950">
+            PM
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">買方跨資產戰術晨報</h1>
+              <span id="headerDateBadge" class="rounded border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[11px] font-bold text-[#38bdf8]">__DATE__</span>
+              <span class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono-num text-[10px] font-bold text-emerald-400">QA GATE PASSED ✓</span>
+            </div>
+            <p class="text-[11px] font-mono-num text-slate-400">
+              截止：<span id="headerCutoff" class="text-slate-200">__CUTOFF__</span>
+              <span class="mx-1.5 text-slate-600">|</span>
+              美股 <span id="metaUsDate" class="text-slate-200">__US_DATE__</span> · 台股 <span id="metaTwDate" class="text-slate-200">__TW_DATE__</span> · 夜盤歸屬 <span id="metaNightDate" class="text-[#38bdf8]">__NIGHT_DATE__</span>
+            </p>
+          </div>
+          <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/40 bg-[#f59e0b]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#f59e0b]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#f59e0b]"></span>Built-in __DATE__
+          </span>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center rounded-lg border border-[#334155] bg-[#111827] p-0.5">
+            <button id="btnPrevDate" type="button" title="較早一期" class="rounded px-2 py-1 text-xs font-bold text-slate-300 hover:bg-[#1e293b] hover:text-white disabled:opacity-35 transition">‹</button>
+            <select id="dateSelect" aria-label="歷史日期切換" class="bg-transparent px-2 py-1 text-xs font-mono-num font-semibold text-slate-100 focus:outline-none cursor-pointer">
+              <option value="__DATE__" class="bg-[#111827]">__DATE__ (最新 v2)</option>
+            </select>
+            <button id="btnNextDate" type="button" title="較新一期" class="rounded px-2 py-1 text-xs font-bold text-slate-300 hover:bg-[#1e293b] hover:text-white disabled:opacity-35 transition">›</button>
+          </div>
+          <button id="btnRefreshData" type="button" class="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#111827] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-[#38bdf8] hover:text-[#38bdf8] transition">
+            <span id="refreshIcon" class="inline-block">↻</span><span class="hidden sm:inline">同步</span>
+          </button>
+          <button id="btnOpenJsonModal" type="button" class="inline-flex items-center gap-1 rounded-lg border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-2.5 py-1.5 text-xs font-bold text-[#38bdf8] hover:bg-[#38bdf8]/20 transition">
+            <span class="font-mono-num">{ }</span><span>JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Minute Section Jump Bar -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-2 text-xs font-semibold text-slate-400">
+        <a href="#sec-decision" class="whitespace-nowrap rounded-md bg-[#1e293b]/80 px-2.5 py-1 text-white hover:bg-[#38bdf8]/20 hover:text-[#38bdf8] transition">決策指令 & Variant</a>
+        <a href="#sec-block1" class="whitespace-nowrap rounded-md px-2.5 py-1 hover:bg-[#1e293b] hover:text-white transition">① 隔夜異常 & Z-Score</a>
+        <a href="#sec-block2" class="whitespace-nowrap rounded-md px-2.5 py-1 hover:bg-[#1e293b] hover:text-white transition">② 波動率與跨資產溫度計</a>
+        <a href="#sec-block3" class="whitespace-nowrap rounded-md px-2.5 py-1 hover:bg-[#1e293b] hover:text-white transition">③ 事件 Payoff 矩陣 & 機械觸發線</a>
+        <a href="#sec-block4" class="whitespace-nowrap rounded-md px-2.5 py-1 hover:bg-[#1e293b] hover:text-white transition">④ 核心配對交易 (Pairs)</a>
+        <a href="#sec-appendix" class="whitespace-nowrap rounded-md px-2.5 py-1 text-slate-500 hover:bg-[#1e293b] hover:text-slate-200 transition">附表：25 跨資產／台股原始明細</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[#334155] bg-[#111827]/95 px-4 py-3 text-xs font-medium text-slate-100 shadow-2xl backdrop-blur-md">
+    <div class="flex items-center gap-2.5">
+      <span id="toastDot" class="h-2 w-2 shrink-0 rounded-full bg-[#38bdf8]"></span>
+      <span id="toastText">已載入資料</span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN 4-BLOCK TACTICAL WORKSPACE ==================== -->
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- Legacy v1 Compatibility Banner (Hidden on v2 Editions) -->
+    <div id="legacyV1Banner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs text-amber-100 space-y-0.5">
+        <div class="font-extrabold text-amber-300">歷史存檔相容模式（Schema v1 六模組版）</div>
+        <p>您目前選取的是改版前之六模組完整日報 JSON；下方已自動轉換顯示核心摘要與附表，亦可直接開啟當日原始封存快照。</p>
+      </div>
+      <a id="legacyArchiveLink" href="archive/" class="shrink-0 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
+        開啟當日完整六模組快照 →
+      </a>
+    </div>
+
+    <!-- ==================== DECISION HEADER: ACTION DELTA & VARIANT PERCEPTION ==================== -->
+    <section id="sec-decision" class="space-y-4">
+      <div class="rounded-2xl border border-[#334155] bg-gradient-to-br from-[#111827] via-[#0f172a] to-[#1e293b]/70 p-5 shadow-xl space-y-4">
+        <!-- Action Delta Command Strip -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#1e293b] pb-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-mono-num font-bold uppercase tracking-widest text-slate-400">TODAY'S ACTION DELTA // 開盤決策指令</span>
+              <span id="actionCodeBadge" class="rounded-md border px-2.5 py-0.5 font-mono-num text-xs font-extrabold">NO ACTION</span>
+            </div>
+            <h2 id="actionDeltaText" class="text-base sm:text-lg font-extrabold text-white leading-snug"></h2>
+            <p id="positionPostureText" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="shrink-0 rounded-xl border border-teal-500/30 bg-teal-950/30 px-3.5 py-2.5 text-xs max-w-xs">
+            <div class="font-bold text-teal-300">雙軌分工・慢變數已移至週報</div>
+            <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">雲端巨頭 FCF/SBC、供應鏈 DSO/DIO、PJM 電力與 FMS 模擬器均收納於週六策略週報。</p>
+            <a id="weeklyTrackLink" href="__WEEKLY_HREF__" class="mt-1.5 inline-block text-[11px] font-extrabold text-teal-300 hover:text-white underline">查閱最新深度週報 →</a>
+          </div>
+        </div>
+
+        <!-- 30-Second Overnight Synthesis -->
+        <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/80 px-4 py-3">
+          <span class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-[#38bdf8]">30-SECOND OVERNIGHT SYNTHESIS // 隔夜定價主軸</span>
+          <p id="headline30sText" class="mt-1 text-xs sm:text-sm font-semibold text-slate-100 leading-relaxed"></p>
+        </div>
+
+        <!-- Consensus vs Variant Perception (Edge) -->
+        <div id="variantGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-[#334155] bg-[#090e1a]/90 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono-num font-extrabold uppercase tracking-wider text-slate-400">MARKET CONSENSUS // 市場已定價共識</span>
+              <span id="vpTopicLabel" class="text-[10px] text-slate-500 truncate max-w-[220px]"></span>
+            </div>
+            <p id="vpConsensusText" class="text-xs text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl border border-[#38bdf8]/50 bg-[#38bdf8]/10 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono-num font-extrabold uppercase tracking-wider text-[#38bdf8]">VARIANT PERCEPTION (EDGE) // 本報非共識定價差</span>
+              <span class="rounded bg-[#38bdf8]/20 px-2 py-0.5 text-[10px] font-mono-num font-bold text-[#38bdf8]">ALPHA EDGE</span>
+            </div>
+            <p id="vpEdgeText" class="text-xs text-slate-100 font-medium leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Event-Triggered Fundamental Delta (Only shows on earnings / monthly rev release day!) -->
+        <div id="eventDeltaBox" class="hidden rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-950/30 via-[#111827] to-[#111827] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="eventDeltaBadge" class="rounded bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-amber-300">EVENT DELTA</span>
+              <h3 id="eventDeltaTitle" class="text-xs sm:text-sm font-extrabold text-white"></h3>
+            </div>
+            <span class="text-[10px] text-slate-400">事件觸發自動彈出・平時隱藏免除警報疲勞</span>
+          </div>
+          <div id="eventDeltaMetrics" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+          <p id="eventDeltaImplication" class="text-xs text-amber-100/90 leading-relaxed border-t border-amber-500/20 pt-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCK 1: OVERNIGHT ANOMALIES & Z-SCORE ALERTS ==================== -->
+    <section id="sec-block1" class="rounded-2xl border border-[#1e293b] bg-[#111827] p-5 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1e293b] pb-3.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="rounded bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-rose-400">BLOCK 01</span>
+            <h2 class="text-base font-extrabold text-white">隔夜異常與標準化 Z-Score 亮燈清單</h2>
+          </div>
+          <p id="b1Summary" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-zfilter="all" class="z-filter-btn rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1 font-bold text-[#38bdf8]">全部訊號</button>
+          <button type="button" data-zfilter="extreme" class="z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white">|Z| &ge; 1.5&sigma; 極端亮燈</button>
+          <button type="button" data-zfilter="tw" class="z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white">台股微結構／套利</button>
+        </div>
+      </div>
+
+      <div id="b1AlertsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== BLOCK 2: VOLATILITY & CROSS-ASSET THERMOMETER ==================== -->
+    <section id="sec-block2" class="rounded-2xl border border-[#1e293b] bg-[#111827] p-5 shadow-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e293b] pb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="rounded bg-[#38bdf8]/15 border border-[#38bdf8]/30 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#38bdf8]">BLOCK 02</span>
+          <h2 class="text-base font-extrabold text-white">跨資產定價與波動率溫度計</h2>
+        </div>
+        <span class="text-[11px] font-mono-num text-slate-400">波動率期限結構 · ATM 隱含振幅 · 信用脈衝 · 動態實質利差 · 股債相關性 · 市場廣度</span>
+      </div>
+
+      <div id="b2GaugesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== BLOCK 3: EVENT PAYOFF MATRIX & HARD MECHANICAL TRIGGERS ==================== -->
+    <section id="sec-block3" class="rounded-2xl border border-[#1e293b] bg-[#111827] p-5 shadow-lg space-y-5">
+      <div class="border-b border-[#1e293b] pb-3.5 space-y-1">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-amber-400">BLOCK 03</span>
+            <h2 class="text-base font-extrabold text-white">今日關鍵事件不對稱損益矩陣 &amp; 機械化觸發線</h2>
+          </div>
+          <span class="text-[11px] font-mono-num text-emerald-400">機率總和 = 100%｜研究與盤中執行分離</span>
+        </div>
+        <p id="b3EventBanner" class="text-xs font-semibold text-amber-200/90"></p>
+      </div>
+
+      <!-- 3-Scenario Pre-Committed Payoff Matrix -->
+      <div id="b3PayoffGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
+
+      <!-- Hard Mechanical Triggers (Add Risk vs Force Hedge/Stop) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+        <!-- Add Risk Gates -->
+        <div class="rounded-xl border border-emerald-500/30 bg-[#090e1a]/90 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🟢 進場加碼機械觸發線 (Add-Risk Gates)</h3>
+            <span class="text-[10px] font-mono-num text-slate-400">未觸價前不主觀搶跑</span>
+          </div>
+          <div id="b3AddGatesList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Stop / Force Hedge Gates -->
+        <div class="rounded-xl border border-rose-500/30 bg-[#090e1a]/90 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400">🔴 強制避險／停損觸發線 (Hard Stop / Hedge Gates)</h3>
+            <span class="text-[10px] font-mono-num text-slate-400">觸價即按紀律執行</span>
+          </div>
+          <div id="b3StopGatesList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLOCK 4: CORE RELATIVE VALUE / PAIR TRADES ==================== -->
+    <section id="sec-block4" class="rounded-2xl border border-[#1e293b] bg-[#111827] p-5 shadow-lg space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e293b] pb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-emerald-400">BLOCK 04</span>
+          <h2 class="text-base font-extrabold text-white">核心相對強弱配對追蹤（Relative Value Pairs）</h2>
+        </div>
+        <span class="text-[11px] font-mono-num text-slate-400">剝離大盤 Beta・聚焦現金流轉換與營運資金閉環分化</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div id="b4PairsCards" class="lg:col-span-7 space-y-3.5"></div>
+        <div class="lg:col-span-5 rounded-xl border border-[#1e293b] bg-[#090e1a] p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold text-slate-200">近 20 交易日相對強弱比值走勢（Base = 100）</h3>
+            <span class="text-[10px] font-mono-num text-slate-400">實盤日收序列</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="pairsSparkChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">註：以近 20 日起點標準化為 100，向上代表多方腿（高現金轉換賣鏟／短 DSO 散熱）跑贏空方腿。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COLLAPSIBLE APPENDICES (RAW AUDIT TABLES) ==================== -->
+    <section id="sec-appendix" class="space-y-3">
+      <!-- Appendix A: Taiwan Raw Spot/Futures Chips & Catalysts -->
+      <details class="group rounded-2xl border border-[#1e293b] bg-[#111827]/80 overflow-hidden">
+        <summary class="flex cursor-pointer items-center justify-between px-5 py-3.5 text-xs font-extrabold text-slate-300 hover:bg-[#1e293b]/50 transition">
+          <span>附表 A｜台股三大交易所原始籌碼明細 &amp; 未來四週催化劑行事曆（點擊展開稽核實數）</span>
+          <span class="font-mono-num text-[#38bdf8] group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="border-t border-[#1e293b] p-5 space-y-4">
+          <div id="appTwKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+          <p id="appTwNote" class="rounded-xl border border-[#1e293b] bg-[#090e1a] p-3.5 text-xs text-slate-300 leading-relaxed"></p>
+          <div>
+            <h4 class="text-xs font-bold text-slate-300 mb-2">未來四週關鍵事件行事曆</h4>
+            <div id="appCatalystsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Appendix B: 25 Cross-Assets Master Quote Table & Fed Policy -->
+      <details class="group rounded-2xl border border-[#1e293b] bg-[#111827]/80 overflow-hidden">
+        <summary class="flex cursor-pointer items-center justify-between px-5 py-3.5 text-xs font-extrabold text-slate-300 hover:bg-[#1e293b]/50 transition">
+          <span>附表 B｜25 項跨資產全市場收盤基準表 &amp; Fed 政策定價明細（點擊展開）</span>
+          <span class="font-mono-num text-[#38bdf8] group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="border-t border-[#1e293b] p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div id="appFedSummary" class="text-xs text-slate-300"></div>
+            <input id="assetSearchInput" type="text" placeholder="篩選資產名稱或類別..." class="w-full sm:w-56 rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:border-[#38bdf8] focus:outline-none" />
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-[#1e293b]">
+            <table class="min-w-full divide-y divide-[#1e293b] text-xs">
+              <thead class="bg-[#1e293b]/70 text-[11px] text-slate-400">
+                <tr>
+                  <th class="px-3 py-2 text-left">類別</th>
+                  <th class="px-3 py-2 text-left">資產名稱</th>
+                  <th class="px-3 py-2 text-right">最新收盤</th>
+                  <th class="px-3 py-2 text-right">單日變動</th>
+                  <th class="px-3 py-2 text-left">波段脈絡</th>
+                </tr>
+              </thead>
+              <tbody id="assetTableBody" class="divide-y divide-[#1e293b] bg-[#090e1a]/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- JSON Import Modal -->
+  <div id="jsonModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl border border-[#334155] bg-[#111827] p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">匯入自訂晨報 JSON（自動執行前端結構相容渲染）</h3>
+        <button id="btnCloseJsonModal" type="button" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <textarea id="jsonInputArea" rows="10" placeholder='{"schema_version": "2.0", "meta": {"date": "__DATE__"}, ...}' class="w-full rounded-xl border border-[#334155] bg-[#090e1a] p-3 font-mono-num text-xs text-[#38bdf8] focus:border-[#38bdf8] focus:outline-none"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btnResetDefault" type="button" class="rounded-lg border border-[#334155] px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">還原內建 __DATE__</button>
+        <button id="btnApplyJson" type="button" class="rounded-lg bg-[#38bdf8] px-4 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-sky-300">套用渲染</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-[#1e293b] py-6 text-center text-[11px] text-slate-500">
+    全球宏觀與產業策略晨報 v2.0（Buy-Side 3-Minute Decision-Forcing Edition）｜產出前經 <code class="text-slate-400">scripts/validate_brief.py</code> 自動化物理極限與權重防呆驗證
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN DEFAULT_DATA (__DATE__ VERBATIM JSON)
+    // =========================================================================
+    const DEFAULT_DATA = __DEFAULT_DATA_JSON__;
+
+    // =========================================================================
+    // 2. STATE & HELPERS
+    // =========================================================================
+    const IS_ARCHIVE_PAGE = __IS_ARCHIVE_BOOL__;
+    let currentData = structuredClone(DEFAULT_DATA);
+    let availableDates = [DEFAULT_DATA.meta.date];
+    let zFilter = 'all';
+    let pairsChart = null;
+
+    const NULL_BADGE = '<span class="inline-flex items-center rounded border border-slate-700 bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">未取得／Unclear</span>';
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, tone = 'sky') {
+      const banner = document.getElementById('toastBanner');
+      const dot = document.getElementById('toastDot');
+      const colors = { sky: 'bg-[#38bdf8]', emerald: 'bg-emerald-400', amber: 'bg-amber-400', rose: 'bg-rose-400' };
+      dot.className = `h-2 w-2 shrink-0 rounded-full ${colors[tone] || colors.sky}`;
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function setSyncBadge(mode, dateLabel) {
+      const badge = document.getElementById('syncBadge');
+      if (mode === 'online') {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400';
+        badge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Live JSON (${escapeHtml(dateLabel)})`;
+      } else if (mode === 'manual') {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#38bdf8]';
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-[#38bdf8]"></span>Custom JSON';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-400';
+        badge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>Built-in ${escapeHtml(DEFAULT_DATA.meta.date)}`;
+      }
+    }
+
+    function fmtTwdBnToYi(val, decimals = 1, signed = false) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return NULL_BADGE;
+      const yi = Number(val) * 10;
+      const sign = signed && yi > 0 ? '+' : '';
+      return `${sign}${yi.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} 億`;
+    }
+
+    function fmtAssetClose(asset) {
+      if (asset.close === null || asset.close === undefined) return NULL_BADGE;
+      const n = Number(asset.close);
+      const name = asset.name || '';
+      if (name.includes('利差') || name.includes('OAS')) return `${n.toLocaleString('en-US')} bps`;
+      if (name.includes('殖利率') || name.includes('TIPS') || name.includes('平衡通膨')) return `${n.toFixed(2)}%`;
+      if (name.includes('原油') || name.includes('天然氣') || name.includes('期銅') || name.includes('黃金') || name.includes('比特幣')) {
+        return `$${n.toLocaleString('en-US', { minimumFractionDigits: n < 100 ? 2 : 0, maximumFractionDigits: 3 })}`;
+      }
+      if (name.includes('新台幣')) return `${n.toFixed(3)}`;
+      return n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+    }
+
+    // Synthesize a clean v2 tactical view when loading older v1 6-module JSONs
+    function synthesizeV2FromLegacyV1(data) {
+      const meta = data.meta || {};
+      const eb = meta.executive_brief || {};
+      const sf = (data.taiwan_market_and_bottom_checklist || {}).spot_and_futures || {};
+      const assets = (data.cross_assets_and_macro || {}).assets || [];
+      const findA = kw => assets.find(a => (a.name || '').includes(kw)) || {};
+
+      return {
+        weekly_report_url: IS_ARCHIVE_PAGE ? './weekly/20261212.html' : 'archive/weekly/20261212.html',
+        decision_header: {
+          action_code: 'LEGACY_V1',
+          action_delta: eb.action_note || meta.stance || '歷史存檔檢視模式',
+          position_posture: `原始配置立場：${meta.stance || '—'}｜信心水準：${meta.confidence || '—'}`,
+          headline_30s: meta.headline_thesis || '—',
+          variant_perception: {
+            focus_topic: `${meta.date || ''} 核心總體重點`,
+            consensus: (eb.top_3_takeaways && eb.top_3_takeaways[0]) || meta.valuation_gap_status || '請參閱當日完整六模組快照',
+            edge: (eb.top_3_takeaways && eb.top_3_takeaways[1]) || (eb.top_3_takeaways && eb.top_3_takeaways[2]) || '請點擊上方按鈕開啟當日完整六模組存檔快照'
+          },
+          event_fundamental_delta: { triggered: false }
+        },
+        block1_anomalies_and_zscores: {
+          summary: '歷史 v1 存檔自動摘要（點擊上方黃色橫幅可開啟當日完整六模組獨立頁面）',
+          alerts: [
+            {
+              metric: '外資上市現貨買賣超 / 成交額',
+              category: '台股現貨籌碼',
+              current_display: sf.twse_foreign_net_twd_bn != null ? `${(sf.twse_foreign_net_twd_bn * 10).toFixed(1)} 億` : '未取得',
+              context_baseline: `上市成交額 ${sf.twse_turnover_twd_bn != null ? (sf.twse_turnover_twd_bn * 10).toFixed(0) + ' 億' : '—'}`,
+              zscore: null,
+              z_window: 'v1',
+              severity: 'watch',
+              signal: sf.note || '詳見附表 A'
+            },
+            {
+              metric: '外資台指期淨未平倉 & 夜盤',
+              category: '台股期權籌碼',
+              current_display: sf.foreign_txf_net_oi != null ? `${sf.foreign_txf_net_oi.toLocaleString()} 口` : '未取得',
+              context_baseline: `夜盤收盤 ${sf.txf_night_close || '—'}｜P/C Ratio ${sf.options_pc_ratio_oi_pct || '—'}%`,
+              zscore: null,
+              z_window: 'v1',
+              severity: 'extreme_neg',
+              signal: '歷史期權籌碼快照'
+            }
+          ]
+        },
+        block2_vol_and_cross_asset_thermometer: {
+          vix_term_structure: { vix: findA('VIX').close, vix3m: null, ratio: null, status_label: `VIX 收盤 ${findA('VIX').close ?? '—'}`, tone: 'amber', detail: findA('VIX').range_note || '—' },
+          implied_move: { spy_straddle_pct: null, spy_detail: findA('S&P 500').range_note || '—', qqq_detail: findA('那斯達克').range_note || '—', txo_note: '', tone: 'sky', verdict: '歷史 v1 存檔未記錄選擇權跨式報價' },
+          credit_pulse: { hyg_lqd_ratio: null, hy_oas_bps: findA('高收益債').close, ig_oas_bps: findA('投資級債').close, tone: 'amber', verdict: findA('高收益債').range_note || '—' },
+          real_eyg_and_corr: { sp500_close: findA('S&P 500').close, nominal_10y_pct: findA('10 年期公債').close, tips_10y_pct: findA('TIPS').close, regime_label: '歷史估值快照', tone: 'sky', verdict: meta.valuation_gap_status || '—' },
+          market_breadth: { rsp_spy_20d_pct: null, sox_spy_20d_pct: null, tone: 'sky', verdict: findA('費城半導體').range_note || '—' }
+        },
+        block3_event_payoff_and_hard_triggers: {
+          event_banner: '歷史當日三大觸發條件（由 v1 Executive Brief 自動映射）',
+          payoff_matrix: ((data.commodities_sentiment_and_scenarios || {}).scenarios || []).map(s => ({
+            scenario: `${s.name}｜${s.label}`,
+            prob_pct: s.probability_pct,
+            tone: s.name.includes('Bull') ? 'emerald' : (s.name.includes('Bear') ? 'rose' : 'sky'),
+            market_reaction: s.key_assumptions,
+            execution_order: `觸發門檻：${s.trigger}`
+          })),
+          hard_triggers: {
+            add_risk_gates: (eb.triggers || []).map(t => ({ indicator: t.title, rule: t.detail, current: 'v1 存檔', distance: '—', met: false })),
+            stop_hedge_gates: ((data.taiwan_market_and_bottom_checklist || {}).bottom_signals || []).slice(0, 3).map(b => ({ indicator: b.signal, rule: b.target_gate, current: b.status, distance: '—', triggered: false }))
+          }
+        },
+        block4_relative_value_pairs: [
+          {
+            id: 'LEGACY-ROTATION',
+            title: '當日美股類股輪動與台股核心供應鏈觀察（v1 存檔）',
+            long_leg: '高現金流核心硬體／防禦資產',
+            short_leg: '負 FCF 高資本密集度組',
+            current_ratio: 1.0,
+            chg_5d_pct: 0,
+            chg_20d_pct: 0,
+            zscore_60d: 0,
+            sparkline_20d: [1, 1],
+            fundamental_edge: ((data.us_cashflow_penetration || {}).sector_rotation || {}).relative_price || '請開啟當日完整六模組存檔檢視美股 7 巨頭與台股 7 核心企業完整財報表。',
+            trade_execution: ((data.us_cashflow_penetration || {}).sector_rotation || {}).counter_evidence || '—',
+            reward_risk: '詳見當日完整快照',
+            hard_invalidation: '—'
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. RENDERERS (4 TACTICAL BLOCKS + APPENDICES)
+    // =========================================================================
+    function renderAll(data) {
+      currentData = data;
+      const meta = data.meta || {};
+      const isV2 = data.schema_version === '2.0' && !!data.tactical_v2;
+      const tv2 = isV2 ? data.tactical_v2 : synthesizeV2FromLegacyV1(data);
+
+      // Header metadata
+      document.getElementById('headerDateBadge').textContent = meta.date || '—';
+      document.getElementById('headerCutoff').textContent = meta.cutoff_taipei || '—';
+      document.getElementById('metaUsDate').textContent = meta.us_trade_date || '—';
+      document.getElementById('metaTwDate').textContent = meta.tw_trade_date || '—';
+      document.getElementById('metaNightDate').textContent = meta.night_futures_official_date || '—';
+
+      // Legacy v1 banner handling
+      const legacyBanner = document.getElementById('legacyV1Banner');
+      if (!isV2 && meta.date) {
+        const ymd = meta.date.replace(/-/g, '');
+        document.getElementById('legacyArchiveLink').href = IS_ARCHIVE_PAGE ? `./${ymd}.html` : `archive/${ymd}.html`;
+        legacyBanner.classList.remove('hidden');
+      } else {
+        legacyBanner.classList.add('hidden');
+      }
+
+      // Weekly report dual-track link
+      const wkHref = IS_ARCHIVE_PAGE ? './weekly/20261212.html' : (tv2.weekly_report_url || 'archive/weekly/20261212.html');
+      document.getElementById('weeklyTrackLink').href = wkHref;
+
+      // Decision Header
+      const dh = tv2.decision_header || {};
+      const code = dh.action_code || 'NO_ACTION';
+      const codeBadge = document.getElementById('actionCodeBadge');
+      const codeStyles = {
+        NO_ACTION: 'border-amber-500/50 bg-amber-500/15 text-amber-300',
+        ADD_RISK: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
+        HEDGE_REDUCE: 'border-rose-500/50 bg-rose-500/15 text-rose-300',
+        LEGACY_V1: 'border-slate-500/50 bg-slate-500/15 text-slate-300'
+      };
+      codeBadge.className = `rounded-md border px-2.5 py-0.5 font-mono-num text-xs font-extrabold ${codeStyles[code] || codeStyles.NO_ACTION}`;
+      codeBadge.textContent = code.replace('_', ' ');
+      document.getElementById('actionDeltaText').textContent = dh.action_delta || '—';
+      document.getElementById('positionPostureText').textContent = dh.position_posture || '';
+      document.getElementById('headline30sText').textContent = dh.headline_30s || meta.headline_thesis || '—';
+
+      const vp = dh.variant_perception || {};
+      document.getElementById('vpTopicLabel').textContent = vp.focus_topic || '';
+      document.getElementById('vpConsensusText').textContent = vp.consensus || '—';
+      document.getElementById('vpEdgeText').textContent = vp.edge || '—';
+
+      // Event-Triggered Fundamental Delta
+      const ed = dh.event_fundamental_delta || {};
+      const edBox = document.getElementById('eventDeltaBox');
+      if (ed.triggered) {
+        edBox.classList.remove('hidden');
+        document.getElementById('eventDeltaBadge').textContent = ed.badge || 'EVENT DELTA';
+        document.getElementById('eventDeltaTitle').textContent = ed.title || '';
+        document.getElementById('eventDeltaMetrics').innerHTML = (ed.metrics || []).map(m => {
+          const cls = m.tone === 'positive'
+            ? 'border-emerald-500/30 bg-emerald-950/25 text-emerald-300'
+            : (m.tone === 'negative' ? 'border-rose-500/35 bg-rose-950/30 text-rose-300' : 'border-slate-700 bg-[#090e1a] text-slate-200');
+          return `
+            <div class="rounded-lg border p-2.5 ${cls}">
+              <div class="text-[10px] font-bold text-slate-400">${escapeHtml(m.label)}</div>
+              <div class="font-mono-num text-xs sm:text-sm font-extrabold mt-0.5">${escapeHtml(m.value)}</div>
+              <div class="text-[10px] opacity-85 mt-0.5">${escapeHtml(m.vs_est)}</div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('eventDeltaImplication').textContent = ed.implication || '';
+      } else {
+        edBox.classList.add('hidden');
+      }
+
+      renderBlock1(tv2.block1_anomalies_and_zscores || {});
+      renderBlock2(tv2.block2_vol_and_cross_asset_thermometer || {});
+      renderBlock3(tv2.block3_event_payoff_and_hard_triggers || {});
+      renderBlock4(tv2.block4_relative_value_pairs || []);
+      renderAppendices(data);
+    }
+
+    function renderBlock1(b1) {
+      document.getElementById('b1Summary').textContent = b1.summary || '';
+      const alerts = (b1.alerts || []).filter(a => {
+        if (zFilter === 'extreme') return a.zscore != null && Math.abs(a.zscore) >= 1.5;
+        if (zFilter === 'tw') return (a.category || '').includes('台');
+        return true;
+      });
+
+      document.getElementById('b1AlertsGrid').innerHTML = alerts.map(a => {
+        const z = a.zscore;
+        const isExtreme = z != null && Math.abs(z) >= 1.5;
+        const cardCls = a.severity === 'extreme_neg'
+          ? 'border-rose-500/45 bg-rose-950/15'
+          : (a.severity === 'extreme_pos' ? 'border-emerald-500/45 bg-emerald-950/15' : 'border-[#1e293b] bg-[#090e1a]/90');
+        const zBadgeCls = a.severity === 'extreme_neg'
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          : (a.severity === 'extreme_pos' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border-amber-500/30');
+
+        // Visual Z-bar (-3 to +3 mapped to 0%..100%, center 50%)
+        let barHtml = '';
+        if (z != null) {
+          const clamped = Math.max(-3, Math.min(3, Number(z)));
+          const leftPct = clamped >= 0 ? 50 : 50 + (clamped / 3) * 50;
+          const widthPct = (Math.abs(clamped) / 3) * 50;
+          const barColor = clamped < 0 ? 'bg-rose-500' : 'bg-emerald-400';
+          barHtml = `
+            <div class="space-y-1 pt-1">
+              <div class="relative h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="absolute top-0 bottom-0 left-1/2 w-px bg-slate-500"></div>
+                <div class="absolute top-0 bottom-0 ${barColor} rounded-full" style="left:${leftPct}%;width:${widthPct}%"></div>
+              </div>
+              <div class="flex justify-between text-[9px] font-mono-num text-slate-500">
+                <span>-3&sigma;</span><span>-1.5&sigma;</span><span>均值 0</span><span>+1.5&sigma;</span><span>+3&sigma;</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-xl border p-4 space-y-2.5 ${cardCls}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-slate-400">${escapeHtml(a.category)}</span>
+                <h3 class="text-xs sm:text-sm font-extrabold text-white mt-0.5">${escapeHtml(a.metric)}</h3>
+              </div>
+              <span class="shrink-0 rounded border px-2 py-0.5 font-mono-num text-xs font-extrabold ${zBadgeCls}">
+                ${z != null ? `${z > 0 ? '+' : ''}${Number(z).toFixed(2)}&sigma; (${escapeHtml(a.z_window)})` : 'SNAPSHOT'}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <span class="font-mono-num text-base font-extrabold text-white">${escapeHtml(a.current_display)}</span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(a.context_baseline)}</span>
+            </div>
+            ${barHtml}
+            <p class="text-xs text-slate-200 leading-relaxed border-t border-slate-800/80 pt-2">${escapeHtml(a.signal)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBlock2(b2) {
+      const vt = b2.vix_term_structure || {};
+      const im = b2.implied_move || {};
+      const cp = b2.credit_pulse || {};
+      const rc = b2.real_eyg_and_corr || {};
+      const mb = b2.market_breadth || {};
+
+      const cards = [
+        {
+          tag: 'VOL TERM STRUCTURE',
+          title: '波動率期限結構 (VIX / VIX3M)',
+          main: vt.ratio != null ? `${vt.ratio.toFixed(3)}x` : (vt.vix != null ? `VIX ${vt.vix}` : '—'),
+          sub: vt.vix3m != null ? `VIX ${vt.vix} / VIX3M ${vt.vix3m}｜60D Z: ${vt.zscore_60d > 0 ? '+' : ''}${vt.zscore_60d ?? '—'}σ` : (vt.status_label || ''),
+          badge: vt.status_label || '期限監控',
+          tone: vt.tone || 'amber',
+          body: vt.detail || '—'
+        },
+        {
+          tag: 'EVENT IMPLIED MOVE',
+          title: '事件隱含振幅 (ATM Straddle)',
+          main: im.spy_straddle_pct != null ? `SPY ±${im.spy_straddle_pct}% / QQQ ±${im.qqq_straddle_pct}%` : '未取得期權鏈',
+          sub: im.spy_detail || '',
+          badge: '實盤近月跨式定價',
+          tone: 'sky',
+          body: `${im.qqq_detail ? im.qqq_detail + '。' : ''}${im.verdict || ''}`
+        },
+        {
+          tag: 'INTRADAY CREDIT PULSE',
+          title: '即時信用脈衝 (HYG / LQD)',
+          main: cp.hyg_lqd_ratio != null ? `${cp.hyg_lqd_ratio.toFixed(4)} (${cp.zscore_60d}σ)` : `HY OAS ${cp.hy_oas_bps ?? '—'} bps`,
+          sub: cp.ma20 != null ? `20MA ${cp.ma20} (${cp.vs_ma20_pct}%)｜HY ${cp.hy_oas_bps} / IG ${cp.ig_oas_bps} bps` : '',
+          badge: cp.hyg_lqd_ratio != null && cp.vs_ma20_pct < 0 ? '跌破 20MA 信用趨緊' : '信用平穩',
+          tone: cp.tone || 'rose',
+          body: cp.verdict || '—'
+        },
+        {
+          tag: 'REAL EYG & CORRELATION',
+          title: '動態實質利差 & 股債相關性',
+          main: rc.real_eyg_bps != null ? `實質利差 +${rc.real_eyg_bps} bps` : `10Y ${rc.nominal_10y_pct ?? '—'}%`,
+          sub: rc.spy_10y_corr_20d != null ? `Fwd E/P ${rc.forward_ep_pct}% − TIPS ${rc.tips_10y_pct}%｜名目利差 +${rc.nominal_eyg_bps} bps` : '',
+          badge: rc.regime_label || '估值定錨',
+          tone: rc.tone || 'amber',
+          body: rc.verdict || '—'
+        },
+        {
+          tag: 'STOCK-BOND REGIME',
+          title: 'SPY vs 10Y 殖利率 20D 滾動相關',
+          main: rc.spy_10y_corr_20d != null ? `${rc.spy_10y_corr_20d > 0 ? '+' : ''}${rc.spy_10y_corr_20d.toFixed(2)} (20D)` : '—',
+          sub: rc.spy_10y_corr_60d != null ? `60D 滾動相關係數：${rc.spy_10y_corr_60d > 0 ? '+' : ''}${rc.spy_10y_corr_60d.toFixed(2)}` : '',
+          badge: rc.spy_10y_corr_20d > 0.25 ? '正相關：避險／資本疑慮主導' : (rc.spy_10y_corr_20d < -0.25 ? '負相關：利率殺估值主導' : '中性脫鉤'),
+          tone: 'amber',
+          body: '相關係數 > 0 代表美股下跌時美債殖利率同步下行（資金買債避險，擔憂企業資本回報或增長放緩），而非單純抗議聯準會升息。'
+        },
+        {
+          tag: 'INTERNAL BREADTH',
+          title: '市場內部廣度 (RSP/SPY & SOX/SPY)',
+          main: mb.rsp_spy_20d_pct != null ? `RSP/SPY ${mb.rsp_spy_20d_pct > 0 ? '+' : ''}${mb.rsp_spy_20d_pct}% (20D)` : '—',
+          sub: mb.sox_spy_20d_pct != null ? `SOX/SPY 20D ${mb.sox_spy_20d_pct}% (${mb.sox_spy_z60}σ)｜RSP Z: +${mb.rsp_spy_z60}σ` : '',
+          badge: '等權防禦優於半導體權值',
+          tone: 'sky',
+          body: mb.verdict || '—'
+        }
+      ];
+
+      const toneMap = {
+        rose: 'border-rose-500/35 text-rose-300 bg-rose-500/15',
+        emerald: 'border-emerald-500/35 text-emerald-300 bg-emerald-500/15',
+        amber: 'border-amber-500/35 text-amber-300 bg-amber-500/15',
+        sky: 'border-[#38bdf8]/35 text-[#38bdf8] bg-[#38bdf8]/15'
+      };
+
+      document.getElementById('b2GaugesGrid').innerHTML = cards.map(c => `
+        <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/90 p-4 flex flex-col justify-between space-y-2.5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-num text-[10px] font-bold text-slate-500">${escapeHtml(c.tag)}</span>
+              <span class="rounded border px-2 py-0.5 text-[10px] font-bold ${toneMap[c.tone] || toneMap.sky}">${escapeHtml(c.badge)}</span>
+            </div>
+            <h3 class="text-xs font-extrabold text-slate-200">${escapeHtml(c.title)}</h3>
+            <div class="font-mono-num text-lg font-extrabold text-white">${escapeHtml(String(c.main))}</div>
+            <div class="text-[11px] font-mono-num text-slate-400">${escapeHtml(c.sub)}</div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2">${escapeHtml(c.body)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderBlock3(b3) {
+      document.getElementById('b3EventBanner').textContent = b3.event_banner || '';
+      const toneBorder = {
+        emerald: 'border-emerald-500/40 bg-emerald-950/15',
+        sky: 'border-[#38bdf8]/40 bg-sky-950/15',
+        rose: 'border-rose-500/40 bg-rose-950/15'
+      };
+      const toneBadge = {
+        emerald: 'bg-emerald-500/20 text-emerald-300',
+        sky: 'bg-[#38bdf8]/20 text-[#38bdf8]',
+        rose: 'bg-rose-500/20 text-rose-300'
+      };
+
+      document.getElementById('b3PayoffGrid').innerHTML = (b3.payoff_matrix || []).map(p => `
+        <div class="rounded-xl border p-4 flex flex-col justify-between space-y-3 ${toneBorder[p.tone] || toneBorder.sky}">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-extrabold text-white leading-snug">${escapeHtml(p.scenario)}</h3>
+              <span class="shrink-0 rounded px-2 py-0.5 font-mono-num text-xs font-extrabold ${toneBadge[p.tone] || toneBadge.sky}">${p.prob_pct}%</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-slate-100">預期盤面反應：</strong>${escapeHtml(p.market_reaction)}</p>
+          </div>
+          <div class="rounded-lg border border-slate-700/80 bg-[#090e1a]/90 p-3 text-xs text-slate-100 leading-relaxed">
+            <strong class="text-amber-300">事前寫死指令：</strong>${escapeHtml(p.execution_order)}
+          </div>
+        </div>
+      `).join('');
+
+      const ht = b3.hard_triggers || {};
+      document.getElementById('b3AddGatesList').innerHTML = (ht.add_risk_gates || []).map(g => `
+        <div class="rounded-lg border border-[#1e293b] bg-[#111827]/90 p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white">${escapeHtml(g.indicator)}</span>
+            <span class="rounded px-2 py-0.5 font-mono-num text-[10px] font-bold ${g.met ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${g.met ? '✓ 已觸發' : '未觸發'}</span>
+          </div>
+          <div class="text-xs text-emerald-300 font-semibold">條件：${escapeHtml(g.rule)}</div>
+          <div class="flex flex-wrap justify-between text-[11px] font-mono-num text-slate-400 pt-0.5">
+            <span>當前：${escapeHtml(g.current)}</span>
+            <span class="text-amber-300">${escapeHtml(g.distance)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('b3StopGatesList').innerHTML = (ht.stop_hedge_gates || []).map(g => `
+        <div class="rounded-lg border border-[#1e293b] bg-[#111827]/90 p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white">${escapeHtml(g.indicator)}</span>
+            <span class="rounded px-2 py-0.5 font-mono-num text-[10px] font-bold ${g.triggered ? 'bg-rose-500/25 text-rose-300' : 'bg-amber-500/15 text-amber-300'}">${g.triggered ? '⚠ 已觸發避險' : '監控中'}</span>
+          </div>
+          <div class="text-xs text-rose-300 font-semibold">紅線：${escapeHtml(g.rule)}</div>
+          <div class="flex flex-wrap justify-between text-[11px] font-mono-num text-slate-400 pt-0.5">
+            <span>當前：${escapeHtml(g.current)}</span>
+            <span class="text-rose-300">${escapeHtml(g.distance)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBlock4(pairs) {
+      document.getElementById('b4PairsCards').innerHTML = pairs.map(p => `
+        <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/90 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#38bdf8]">${escapeHtml(p.id)}</span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p.title)}</h3>
+            </div>
+            <span class="font-mono-num text-xs font-extrabold ${p.chg_20d_pct >= 0 ? 'text-emerald-400' : 'text-amber-300'}">
+              Ratio ${Number(p.current_ratio).toFixed(3)}x｜20D ${p.chg_20d_pct >= 0 ? '+' : ''}${p.chg_20d_pct}% (${p.zscore_60d > 0 ? '+' : ''}${p.zscore_60d}&sigma;)
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 px-3 py-2">
+              <span class="text-[10px] font-bold text-emerald-400">LONG 多方腿</span>
+              <div class="font-bold text-white mt-0.5">${escapeHtml(p.long_leg)}</div>
+            </div>
+            <div class="rounded-lg border border-rose-500/25 bg-rose-950/20 px-3 py-2">
+              <span class="text-[10px] font-bold text-rose-400">SHORT / AVOID 對沖腿</span>
+              <div class="font-bold text-white mt-0.5">${escapeHtml(p.short_leg)}</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-slate-100">基本面穿透優勢：</strong>${escapeHtml(p.fundamental_edge)}</p>
+          <p class="text-xs text-sky-200/90 leading-relaxed"><strong class="text-[#38bdf8]">進場與倉位結構：</strong>${escapeHtml(p.trade_execution)}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[11px] font-mono-num">
+            <span class="text-emerald-300">目標損益比：${escapeHtml(p.reward_risk)}</span>
+            <span class="text-rose-300">失效停損線：${escapeHtml(p.hard_invalidation)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Render 20D base-100 chart
+      if (pairsChart) { pairsChart.destroy(); pairsChart = null; }
+      const canvas = document.getElementById('pairsSparkChart');
+      if (!canvas || !pairs.length) return;
+      const maxLen = Math.max(...pairs.map(p => (p.sparkline_20d || []).length));
+      const labels = Array.from({ length: maxLen }, (_, i) => `T-${maxLen - 1 - i === 0 ? 'Now' : maxLen - 1 - i}`);
+      const palette = ['#38bdf8', '#10b981', '#f59e0b'];
+
+      pairsChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: pairs.map((p, idx) => {
+            const raw = p.sparkline_20d || [];
+            const base = raw[0] || 1;
+            return {
+              label: p.id,
+              data: raw.map(v => Number(((v / base) * 100).toFixed(2))),
+              borderColor: palette[idx % palette.length],
+              backgroundColor: 'transparent',
+              borderWidth: 2.2,
+              pointRadius: 2,
+              tension: 0.25
+            };
+          })
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } }
+          }
+        }
+      });
+    }
+
+    function renderAppendices(data) {
+      // Appendix A: Taiwan Raw Spot/Futures & Catalysts
+      const sf = (data.taiwan_market_and_bottom_checklist || {}).spot_and_futures || {};
+      const twItems = [
+        { k: '上市成交額', v: fmtTwdBnToYi(sf.twse_turnover_twd_bn, 1) },
+        { k: '上櫃成交額', v: fmtTwdBnToYi(sf.tpex_turnover_twd_bn, 1) },
+        { k: '上市外資買賣超', v: fmtTwdBnToYi(sf.twse_foreign_net_twd_bn, 2, true) },
+        { k: '上市三大法人', v: fmtTwdBnToYi(sf.twse_inst_net_twd_bn, 2, true) },
+        { k: '上市自營避險', v: fmtTwdBnToYi(sf.twse_dealer_hedge_twd_bn, 2, true) },
+        { k: '上櫃外資買賣超', v: fmtTwdBnToYi(sf.tpex_foreign_net_twd_bn, 2, true) },
+        { k: '上市融資變動', v: fmtTwdBnToYi(sf.margin_balance_chg_twd_bn, 2, true) },
+        { k: '台指日盤價差', v: sf.txf_day_spread != null ? `${sf.txf_day_spread > 0 ? '+' : ''}${sf.txf_day_spread} 點` : NULL_BADGE },
+        { k: '外資期貨淨未平倉', v: sf.foreign_txf_net_oi != null ? `${sf.foreign_txf_net_oi.toLocaleString()} 口` : NULL_BADGE },
+        { k: '全市場 TX 總未平倉', v: sf.total_txf_oi != null ? `${sf.total_txf_oi.toLocaleString()} 口` : NULL_BADGE },
+        { k: '選擇權 P/C (OI)', v: sf.options_pc_ratio_oi_pct != null ? `${sf.options_pc_ratio_oi_pct}%` : NULL_BADGE },
+        { k: 'USD/TWD 收盤', v: sf.usd_twd_close != null ? `${Number(sf.usd_twd_close).toFixed(3)}` : NULL_BADGE }
+      ];
+      document.getElementById('appTwKpiGrid').innerHTML = twItems.map(i => `
+        <div class="rounded-lg border border-[#1e293b] bg-[#090e1a] p-2.5">
+          <div class="text-[10px] text-slate-400">${escapeHtml(i.k)}</div>
+          <div class="font-mono-num text-xs font-extrabold text-white mt-0.5">${i.v}</div>
+        </div>
+      `).join('');
+      document.getElementById('appTwNote').textContent = sf.note || '—';
+
+      const cats = (data.commodities_sentiment_and_scenarios || {}).catalysts_calendar || [];
+      document.getElementById('appCatalystsGrid').innerHTML = cats.map(c => `
+        <div class="rounded-lg border border-[#1e293b] bg-[#090e1a] p-2.5 text-xs space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-num text-[11px] font-bold text-[#38bdf8]">${escapeHtml(c.date)}</span>
+            <span class="font-bold text-white">${escapeHtml(c.event)}</span>
+          </div>
+          <p class="text-[11px] text-slate-400">${escapeHtml(c.threshold)}</p>
+        </div>
+      `).join('');
+
+      // Appendix B: Fed & 25 Assets
+      const fed = (data.cross_assets_and_macro || {}).fed_policy || {};
+      document.getElementById('appFedSummary').innerHTML = `
+        <strong>Fed 利率區間：</strong><span class="font-mono-num text-[#38bdf8]">${escapeHtml(fed.current_rate_range || '—')}</span>（EFFR ${escapeHtml(String(fed.effective_ffr ?? '—'))}%）｜
+        <strong>下次會議：</strong>${escapeHtml(fed.next_meeting_date || '—')}
+      `;
+      renderAssetRows();
+    }
+
+    function renderAssetRows() {
+      const q = (document.getElementById('assetSearchInput').value || '').trim().toLowerCase();
+      const assets = ((currentData.cross_assets_and_macro || {}).assets || []).filter(a => {
+        if (!q) return true;
+        return `${a.category} ${a.name} ${a.range_note}`.toLowerCase().includes(q);
+      });
+      document.getElementById('assetTableBody').innerHTML = assets.map(a => {
+        const chg = String(a.daily_chg || '');
+        const chgCls = chg.startsWith('+') ? 'text-emerald-400' : (chg.startsWith('-') ? 'text-rose-400' : 'text-slate-300');
+        return `
+          <tr class="hover:bg-[#1e293b]/40">
+            <td class="px-3 py-2 text-slate-400 whitespace-nowrap">${escapeHtml(a.category)}</td>
+            <td class="px-3 py-2 font-bold text-white whitespace-nowrap">${escapeHtml(a.name)}</td>
+            <td class="px-3 py-2 text-right font-mono-num font-bold text-slate-100 whitespace-nowrap">${fmtAssetClose(a)}</td>
+            <td class="px-3 py-2 text-right font-mono-num whitespace-nowrap ${chgCls}">${escapeHtml(chg)}</td>
+            <td class="px-3 py-2 text-slate-300">${escapeHtml(a.range_note || '')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. DATA SYNC & HISTORICAL SWITCHER
+    // =========================================================================
+    function updateDateSelectorUI(selectedDate) {
+      const sel = document.getElementById('dateSelect');
+      sel.innerHTML = availableDates.map((d, idx) =>
+        `<option value="${escapeHtml(d)}" class="bg-[#111827]" ${d === selectedDate ? 'selected' : ''}>${escapeHtml(d)}${idx === 0 ? ' (最新)' : ''}</option>`
+      ).join('');
+      const idx = availableDates.indexOf(selectedDate);
+      document.getElementById('btnPrevDate').disabled = idx < 0 || idx >= availableDates.length - 1;
+      document.getElementById('btnNextDate').disabled = idx <= 0;
+    }
+
+    async function loadDateJson(dateStr, isInitial = false) {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin');
+      const dataPrefix = IS_ARCHIVE_PAGE ? '../data' : './data';
+      try {
+        const resp = await fetch(`${dataPrefix}/${dateStr}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const loadedDate = (json.meta && json.meta.date) || dateStr;
+        if (!availableDates.includes(loadedDate)) {
+          availableDates = [loadedDate, ...availableDates].sort((a, b) => b.localeCompare(a));
+        }
+        renderAll(json);
+        updateDateSelectorUI(loadedDate);
+        setSyncBadge('online', loadedDate);
+        if (!isInitial) showToast(`已載入 ${loadedDate} 晨報資料`, 'emerald');
+      } catch (err) {
+        renderAll(structuredClone(DEFAULT_DATA));
+        updateDateSelectorUI(DEFAULT_DATA.meta.date);
+        setSyncBadge('fallback', DEFAULT_DATA.meta.date);
+        if (!isInitial) showToast(`使用內建 ${DEFAULT_DATA.meta.date} 基準資料`, 'amber');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function initDataSync() {
+      renderAll(structuredClone(DEFAULT_DATA));
+      updateDateSelectorUI(DEFAULT_DATA.meta.date);
+      if (IS_ARCHIVE_PAGE) return; // Frozen archive snapshot stays deterministic on its built-in date unless user switches
+      try {
+        const mResp = await fetch(`./data/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (mResp.ok) {
+          const manifest = await mResp.json();
+          if (Array.isArray(manifest.dates) && manifest.dates.length) {
+            availableDates = manifest.dates;
+          }
+          const target = new URLSearchParams(window.location.search).get('date') || manifest.latest || DEFAULT_DATA.meta.date;
+          await loadDateJson(target, true);
+        }
+      } catch (_) {
+        // Offline / file:// seamless fallback to built-in DEFAULT_DATA
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll('.z-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        zFilter = btn.dataset.zfilter;
+        document.querySelectorAll('.z-filter-btn').forEach(b => {
+          const active = b.dataset.zfilter === zFilter;
+          b.className = active
+            ? 'z-filter-btn rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1 font-bold text-[#38bdf8]'
+            : 'z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white';
+        });
+        const tv2 = currentData.tactical_v2 || synthesizeV2FromLegacyV1(currentData);
+        renderBlock1(tv2.block1_anomalies_and_zscores || {});
+      });
+    });
+
+    document.getElementById('assetSearchInput').addEventListener('input', renderAssetRows);
+    document.getElementById('dateSelect').addEventListener('change', e => loadDateJson(e.target.value));
+    document.getElementById('btnPrevDate').addEventListener('click', () => {
+      const idx = availableDates.indexOf(currentData.meta.date);
+      if (idx >= 0 && idx < availableDates.length - 1) loadDateJson(availableDates[idx + 1]);
+    });
+    document.getElementById('btnNextDate').addEventListener('click', () => {
+      const idx = availableDates.indexOf(currentData.meta.date);
+      if (idx > 0) loadDateJson(availableDates[idx - 1]);
+    });
+    document.getElementById('btnRefreshData').addEventListener('click', () => loadDateJson(currentData.meta.date || DEFAULT_DATA.meta.date));
+
+    // JSON Modal
+    document.getElementById('btnOpenJsonModal').addEventListener('click', () => document.getElementById('jsonModal').classList.remove('hidden'));
+    document.getElementById('btnCloseJsonModal').addEventListener('click', () => document.getElementById('jsonModal').classList.add('hidden'));
+    document.getElementById('btnResetDefault').addEventListener('click', () => {
+      renderAll(structuredClone(DEFAULT_DATA));
+      setSyncBadge('fallback', DEFAULT_DATA.meta.date);
+      document.getElementById('jsonModal').classList.add('hidden');
+      showToast(`已還原內建 ${DEFAULT_DATA.meta.date} 資料`, 'sky');
+    });
+    document.getElementById('btnApplyJson').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonInputArea').value);
+        renderAll(parsed);
+        setSyncBadge('manual', (parsed.meta && parsed.meta.date) || 'Custom');
+        document.getElementById('jsonModal').classList.add('hidden');
+        showToast('已套用自訂 JSON', 'emerald');
+      } catch (e) {
+        showToast('JSON 語法錯誤：' + e.message, 'rose');
+      }
+    });
+
+    initDataSync();
+  </script>
+</body>
+</html>
+"""
+
+
+def build_html_for_date(date_str: str = "2026-12-15"):
+    data_path = ROOT / "data" / f"{date_str}.json"
+    data = json.loads(data_path.read_text(encoding="utf-8"))
+    meta = data["meta"]
+    json_str = json.dumps(data, ensure_ascii=False, indent=2)
+    indented_json = "\n".join("    " + line if i > 0 else line for i, line in enumerate(json_str.splitlines()))
+    slash_date = date_str.replace("-", "/")
+    ymd = date_str.replace("-", "")
+
+    def fill(is_archive: bool) -> str:
+        out = TEMPLATE
+        out = out.replace("__DATE__", date_str)
+        out = out.replace("__CUTOFF__", meta["cutoff_taipei"])
+        out = out.replace("__US_DATE__", meta["us_trade_date"])
+        out = out.replace("__TW_DATE__", meta["tw_trade_date"])
+        out = out.replace("__NIGHT_DATE__", meta["night_futures_official_date"])
+        out = out.replace("__DEFAULT_DATA_JSON__", indented_json)
+        out = out.replace("__IS_ARCHIVE_BOOL__", "true" if is_archive else "false")
+        if is_archive:
+            out = out.replace("__BADGE_BG__", "#78350f")
+            out = out.replace("__BADGE_FG__", "#fde68a")
+            out = out.replace("__NAV_BADGE__", "歷史存檔")
+            out = out.replace("__NAV_STATUS__", f"檢視日期：{slash_date}（v2.0 買方戰術版）")
+            out = out.replace("__WEEKLY_HREF__", "./weekly/20261212.html")
+            out = out.replace(
+                "__NAV_ACTIONS__",
+                '<a href="./weekly/20261212.html" class="ares-nav-btn ares-nav-weekly">深度策略週報</a>'
+                '<a href="./" class="ares-nav-btn ares-nav-secondary">歷史存檔目錄</a>'
+                '<a href="../" class="ares-nav-btn ares-nav-primary">返回最新一期 →</a>'
+            )
+        else:
+            out = out.replace("__BADGE_BG__", "#064e3b")
+            out = out.replace("__BADGE_FG__", "#6ee7b7")
+            out = out.replace("__NAV_BADGE__", "最新一期")
+            out = out.replace("__NAV_STATUS__", f"{slash_date} 晨報（更新於 08:30・買方戰術 v2.0）")
+            out = out.replace("__WEEKLY_HREF__", "archive/weekly/20261212.html")
+            out = out.replace(
+                "__NAV_ACTIONS__",
+                '<a href="archive/weekly/20261212.html" class="ares-nav-btn ares-nav-weekly">深度策略週報</a>'
+                '<a href="archive/" class="ares-nav-btn ares-nav-primary">歷史存檔目錄 →</a>'
+            )
+        return out
+
+    (ROOT / "index.html").write_text(fill(is_archive=False), encoding="utf-8")
+    (ROOT / "archive" / f"{ymd}.html").write_text(fill(is_archive=True), encoding="utf-8")
+    print(f"BUILT index.html and archive/{ymd}.html (Buy-Side Tactical v2.0)")
+
+
+if __name__ == "__main__":
+    build_html_for_date("2026-12-15")

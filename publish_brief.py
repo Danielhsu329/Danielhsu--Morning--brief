@@ -209,7 +209,11 @@ def publish_dashboard(
 </html>"""
     (archive_dir / "index.html").write_text(archive_index_html, encoding="utf-8")
 
-    # 4. Git 自動提交與推送
+    # 4. 自動化防呆閘門驗證 (QA Gate) 與 Git 自動提交推送
+    validator = repo / "scripts" / "validate_brief.py"
+    if validator.exists():
+        subprocess.run([sys.executable, str(validator)], cwd=repo, check=True)
+
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
     status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True)
 

@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "fetched_at": "2026-12-15 09:02:30",
+    "sources_ok": [
+      "yahoo:^VIX(129)",
+      "yahoo:^VIX3M(127)",
+      "yahoo:SPY(127)",
+      "yahoo:QQQ(127)",
+      "yahoo:RSP(127)",
+      "yahoo:HYG(127)",
+      "yahoo:LQD(127)",
+      "yahoo:^SOX(127)",
+      "yahoo:^GSPC(127)",
+      "yahoo:^TNX(127)",
+      "yahoo:TSM(127)",
+      "yahoo:2330.TW(125)",
+      "yahoo:^TWII(124)",
+      "yahoo:TWD=X(132)",
+      "yahoo:AVGO(127)",
+      "yahoo:NVDA(127)",
+      "yahoo:ORCL(127)",
+      "yahoo:MSFT(127)",
+      "yahoo:GOOGL(127)",
+      "yahoo:META(127)",
+      "yahoo:3017.TW(125)",
+      "yahoo:2345.TW(125)",
+      "yahoo:6669.TW(125)",
+      "taifex:TOTAL_TX_OI(129559)"
+    ],
+    "errors": {
+      "fred:BAMLH0A0HYM2": "The read operation timed out",
+      "fred:BAMLC0A0CM": "The read operation timed out",
+      "fred:DFII10": "The read operation timed out",
+      "fred:DGS10": "The read operation timed out",
+      "fred:DGS2": "The read operation timed out"
+    }
+  },
+  "indicators": {
+    "vix_term_structure": {
+      "date": "2026-12-14",
+      "vix": 24.61,
+      "vix3m": 25.06,
+      "ratio": 0.982,
+      "zscore_60d": 0.66,
+      "regime": "FLAT_CAUTION",
+      "vix_1d_implied_move_pct": 1.55
+    },
+    "spy_atm_straddle": {
+      "symbol": "SPY",
+      "spot": 697.43,
+      "expiry": "2026-12-15",
+      "strike": 697.0,
+      "call_mid": 5.2,
+      "put_mid": 2.94,
+      "straddle_usd": 8.13,
+      "implied_move_pct": 1.17
+    },
+    "qqq_atm_straddle": {
+      "symbol": "QQQ",
+      "spot": 631.8,
+      "expiry": "2026-12-15",
+      "strike": 632.0,
+      "call_mid": 5.92,
+      "put_mid": 3.99,
+      "straddle_usd": 9.91,
+      "implied_move_pct": 1.57
+    },
+    "credit_pulse_hyg_lqd": {
+      "date": "2026-12-14",
+      "ratio": 0.7317,
+      "ma20": 0.7384,
+      "above_ma20": false,
+      "vs_ma20_pct": -0.9,
+      "chg_5d_pct": -0.84,
+      "chg_20d_pct": -2.22,
+      "zscore_60d": -1.86
+    },
+    "spy_10y_corr": {
+      "date": "2026-12-14",
+      "corr_20d": 0.52,
+      "corr_60d": 0.3,
+      "regime": "GROWTH_SCARE"
+    },
+    "breadth_rsp_spy": {
+      "date": "2026-12-14",
+      "ratio": 0.3014,
+      "chg_5d_pct": -0.19,
+      "chg_20d_pct": 2.82,
+      "zscore_60d": 1.35
+    },
+    "semi_sox_spy": {
+      "date": "2026-12-14",
+      "ratio": 12.7412,
+      "chg_5d_pct": 2.18,
+      "chg_20d_pct": -5.27,
+      "zscore_60d": -1.04
+    },
+    "tsm_adr_premium": {
+      "date": "2026-12-14",
+      "tsm_adr_usd": 323.2,
+      "tw2330_twd": 2050.0,
+      "usdtwd": 33.056,
+      "premium_pct": 4.19,
+      "mean_60d_pct": 12.07,
+      "zscore_60d": -1.58
+    },
+    "twii_technicals": {
+      "date": "2026-12-14",
+      "close": 37028.17,
+      "ma20": 39223.7,
+      "ma60_quarter_line": 43867.62,
+      "vs_ma60_pct": -15.59
+    },
+    "pair_us_avgo_orcl": {
+      "date": "2026-12-14",
+      "long_leg": "AVGO",
+      "short_leg": "ORCL",
+      "ratio": 3.5306,
+      "chg_5d_pct": 7.89,
+      "chg_20d_pct": 27.54,
+      "zscore_60d": 2.63,
+      "sparkline_20d": [
+        2.7996,
+        2.9704,
+        3.1087,
+        3.1351,
+        3.0083,
+        2.7582,
+        2.7496,
+        2.8962,
+        2.9155,
+        2.9364,
+        3.1297,
+        3.1753,
+        3.1951,
+        3.2525,
+        3.2724,
+        3.2109,
+        3.1844,
+        3.3346,
+        3.6098,
+        3.5306
+      ]
+    },
+    "pair_tw_3017_6669": {
+      "date": "2026-12-14",
+      "long_leg": "3017.TW",
+      "short_leg": "6669.TW",
+      "ratio": 1.6738,
+      "chg_5d_pct": -6.21,
+      "chg_20d_pct": -7.45,
+      "zscore_60d": -0.02,
+      "sparkline_20d": [
+        1.7034,
+        1.8407,
+        1.734,
+        1.6642,
+        1.72,
+        1.7219,
+        1.7797,
+        1.7803,
+        1.6796,
+        1.7406,
+        1.747,
+        1.8199,
+        1.8567,
+        1.8419,
+        1.7847,
+        1.7375,
+        1.7138,
+        1.7128,
+        1.6321,
+        1.6738
+      ]
+    },
+    "tw_flow_normalized": {
+      "date": "2026-12-14",
+      "sample_days": 13,
+      "oi_sample_days": 13,
+      "foreign_net_yi": 249.07,
+      "twse_turnover_yi": 6153.7,
+      "foreign_turnover_share_pct": 4.05,
+      "foreign_share_zscore": 1.39,
+      "foreign_txf_net_oi": -91932,
+      "foreign_oi_zscore": 1.73,
+      "foreign_oi_mean": -102524.0,
+      "total_tx_oi_latest": 129559,
+      "total_tx_oi_date": "2026-12-14"
+    }
+  }
+}
