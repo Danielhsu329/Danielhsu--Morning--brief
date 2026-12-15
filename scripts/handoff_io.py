@@ -1,5 +1,5 @@
 """State shared by the daily producer and Sunday finalizer. All writes are serialized."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -8,7 +8,7 @@ import json
 import os
 import re
 
-from daily_audit import ROOT, TPE, read, write
+from daily_audit import ROOT, TPE, digest, read, write
 
 SCHEMAS = ROOT/"schemas"
 
@@ -142,28 +142,32 @@ def validate_queue(q,a):
 
 
 @contextmanager
-def transaction(root):
-    folder = root/"state"
-    folder.mkdir(parents=True,exist_ok=True)
-    with (folder/".handoff.lock").open("a+b") as f:
+def file_lock(path, *, wait=True):
+    """Use a kernel lock so a crashed process cannot strand a busy flag."""
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open("a+b") as f:
         if os.name=="nt":
             import msvcrt
             if not f.tell():
                 f.write(b"0")
                 f.flush()
             f.seek(0)
-            msvcrt.locking(f.fileno(),msvcrt.LK_LOCK,1)
+            msvcrt.locking(f.fileno(),msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK,1)
         else:
             import fcntl
-            fcntl.flock(f,fcntl.LOCK_EX)
+            fcntl.flock(f,fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         try:
-            yield folder
+            yield path.parent
         finally:
             if os.name=="nt":
                 f.seek(0)
                 msvcrt.locking(f.fileno(),msvcrt.LK_UNLCK,1)
             else:
                 fcntl.flock(f,fcntl.LOCK_UN)
+
+
+def transaction(root):
+    return file_lock(root/"state/.handoff.lock")
 
 
 def current(folder,now):
@@ -236,59 +240,157 @@ def upsert_daily_exception(item,root=ROOT,now=None):
         return upsert(folder,a,q,[item],now)
 
 
+def archive_files(root,job):
+    q,a = job["consumed"],job["old"]
+    if not q:
+        return {}
+    dest = root/"archive/handoff"/q["week_id"]
+    if not a:
+        dest = dest/"uninitialized"
+    elif job.get("versioned"):
+        dest = dest/(a["anchor_id"]+"--"+job["next"]["anchor_id"])
+    docs = {"weekly_anchor":a,"daily_exceptions":q,"rollover_manifest":job.get("manifest")}
+    return {dest/(name+".json"):doc for name,doc in docs.items() if doc is not None}
+
+
+def publication_files(root,job):
+    if not job.get("publication"):
+        return {}
+    pub = job["publication"]
+    sunday = date.fromisoformat(job["next"]["valid_from"])-timedelta(days=1)
+    dest = root/"archive/weekly"
+    if digest(pub["html"])!=job["manifest"]["html_sha256"]:
+        raise ValueError("weekly publication digest mismatch")
+    return {dest/sunday.strftime("%Y%m%d.html"):pub["html"], dest/"latest.html":pub["html"]}
+
+
+def plan_week(root,folder,new,weekly_id,now,expected,force,publication,*,strict):
+    a,q = current(folder,now)
+    if a==new and not strict:
+        return None
+    if (now.weekday()!=6 or new["valid_from"]!=(now.date()+timedelta(days=1)).isoformat()
+            or a and a["valid_until"]>=new["valid_from"]):
+        raise ValueError("weekly write restricted to Sunday for a new week")
+    if expected is not None:
+        frozen = expected["queue"]
+        if a is None and not (folder/"daily_exceptions.json").exists():
+            # The empty bootstrap queue is virtual. Its timestamp is the time of the read.
+            frozen = dict(frozen,last_updated=q["last_updated"])
+        if a!=expected["anchor"] or q!=frozen:
+            raise ValueError("handoff changed since weekly review, refresh the agenda")
+    if publication and not a:
+        raise ValueError("weekly report requires an existing anchor")
+    keys = []
+    for item in q["exceptions"]:
+        if item["status"]=="OPEN":
+            keys.append(item["idempotency_key"])
+            item.update(status="CONSUMED",consumed_in_weekly_id=weekly_id)
+    q["last_updated"] = timestamp(now)
+    job = dict(old=a,consumed=validate_queue(q,a) if a or q["exceptions"] else None,
+               next=new,empty=validate_queue(empty_queue(new,now),new),weekly_id=weekly_id)
+    if job["consumed"]:
+        total = len(q["exceptions"])
+        manifest = dict(rolled_over_at=timestamp(now),weekly_report_id=weekly_id,
+                        archived_week_id=q["week_id"],archived_anchor_id=q["anchor_id"],
+                        promoted_week_id=new["week_id"],promoted_anchor_id=new["anchor_id"],
+                        total_exceptions=total,newly_consumed_count=len(keys),
+                        previously_settled_count=total-len(keys),consumed_idempotency_keys=keys,
+                        anchor_sha256=digest(a),exceptions_sha256=digest(q),next_sha256=digest(new))
+        job["manifest"] = manifest
+        if publication:
+            job["publication"] = publication
+            manifest.update(html_sha256=digest(publication["html"]),scores_sha256=publication["scores_sha256"])
+            dated = next(iter(publication_files(root,job)))
+            if dated.exists():
+                raise FileExistsError(f"weekly edition already exists: {dated}")
+        dest = next(iter(archive_files(root,job))).parent
+        if dest.exists() and any(dest.iterdir()):
+            if not force or not a:
+                raise FileExistsError(f"existing handoff archive: {dest}")
+            job["versioned"] = True
+            version = next(iter(archive_files(root,job))).parent
+            if version.exists():
+                raise FileExistsError(f"existing handoff version: {version}")
+    return job
+
+
 def finish(root,folder,job):
-    """Resume at any file boundary. A pending journal fences out all daily readers and writers."""
+    """Replay the exact journal after interruption. Never write consumed rows into live state."""
     a,q = job["old"],job["consumed"]
+    if a:
+        validate_anchor(a)
     new = validate_anchor(job["next"])
     validate_queue(job["empty"],new)
     if q:
         validate_queue(q,a)
-        write(folder/"daily_exceptions.json",q)
-        dest = root/"archive/handoff"/q["week_id"]
-        if not a:
-            dest = dest/"uninitialized"
-        for name,doc in (("weekly_anchor",a),("daily_exceptions",q)):
-            if doc is None:
-                continue
-            path = dest/(name+".json")
-            if path.exists() and read(path)!=doc:
-                raise ValueError("conflicting handoff archive")
+    manifest = job.get("manifest")
+    if manifest and (manifest["anchor_sha256"]!=digest(a) or manifest["exceptions_sha256"]!=digest(q)
+                     or manifest["next_sha256"]!=digest(new)):
+        raise ValueError("rollover journal digest mismatch")
+    archive = archive_files(root,job)
+    pages = publication_files(root,job)
+    for path,doc in archive.items():
+        if path.exists() and read(path)!=doc:
+            raise ValueError("conflicting handoff archive")
+    if pages:
+        dated = next(iter(pages))
+        if dated.exists() and dated.read_bytes()!=pages[dated].encode("utf-8"):
+            raise ValueError("conflicting weekly publication")
+    marker = folder/".rollover.json"
+    for path,doc in archive.items():
+        if not path.exists():
             write(path,doc)
+    for path,html in pages.items():
+        write(path,html)
     write(folder/"weekly_anchor.json",new)
     write(folder/"daily_exceptions.json",job["empty"])
-    (folder/".rollover.json").unlink()
+    marker.unlink()
 
 
-def save_weekly_anchor(anchor,weekly_id=None,*,root=ROOT,now=None,expected=None):
-    """Weekly writer. Only a Sunday can replace the policy for the following Monday."""
+def commit_week(root,folder,job,*,rollback):
+    # Ordinary publication failures restore the original bytes. Process death leaves a
+    # durable journal instead, so readers stop until the same publication is resumed.
+    marker = folder/".rollover.json"
+    backups = {}
+    if rollback:
+        paths = [*archive_files(root,job), *publication_files(root,job),
+                 folder/"weekly_anchor.json", folder/"daily_exceptions.json"]
+        backups = {path:path.read_bytes() if path.exists() else None for path in paths}
+    write(marker,job)
+    try:
+        finish(root,folder,job)
+    except Exception:
+        if backups:
+            for path,original in reversed(backups.items()):
+                if original is None:
+                    path.unlink(missing_ok=True)
+                elif not path.exists() or path.read_bytes()!=original:
+                    write(path,original.decode("utf-8"))
+            marker.unlink()
+        raise
+
+
+def save_weekly_anchor(anchor,weekly_id=None,*,root=ROOT,now=None,expected=None,
+                       dry_run=False,force=False,publication=None,strict=False):
+    """Single writer for standalone rollover, Sunday finalization and the weekly pipeline."""
     now = (now or datetime.now(TPE)).astimezone(TPE)
     new = validate_anchor(deepcopy(anchor))
-    weekly_id = weekly_id or new["anchor_id"]
+    if weekly_id is None:
+        weekly_id = new["anchor_id"]
     if not isinstance(weekly_id,str) or not weekly_id.strip():
         raise ValueError("weekly ID required")
-    with transaction(root) as folder:
+    # Read-only preview creates no state or lock file. Commit always repeats all checks under lock.
+    with (nullcontext(root/"state") if dry_run else transaction(root)) as folder:
         marker = folder/".rollover.json"
         if marker.exists():
             job = read(marker)
-            if job["next"]!=new or job["weekly_id"]!=weekly_id:
+            if dry_run or job["next"]!=new or job["weekly_id"]!=weekly_id or job.get("publication")!=publication:
                 raise ValueError("resume the same weekly rollover before starting another")
             finish(root,folder,job)
             return new
-        a,q = current(folder,now)
-        if a==new:
-            return new
-        if (now.weekday()!=6 or new["valid_from"]!=(now.date()+timedelta(days=1)).isoformat()
-                or a and a["valid_from"]>=new["valid_from"]):
-            raise ValueError("weekly write restricted to Sunday for a new week")
-        if expected is not None and (a!=expected["anchor"] or q["exceptions"]!=expected["queue"]["exceptions"]
-                                     or q["anchor_id"]!=expected["queue"]["anchor_id"]):
-            raise ValueError("handoff changed since weekly review, refresh the agenda")
-        for item in q["exceptions"]:
-            if item["status"]=="OPEN":
-                item.update(status="CONSUMED",consumed_in_weekly_id=weekly_id)
-        q["last_updated"] = timestamp(now)
-        job = dict(old=a,consumed=validate_queue(q,a) if a or q["exceptions"] else None,
-                   next=new,empty=validate_queue(empty_queue(new,now),new),weekly_id=weekly_id)
-        write(marker,job)
-        finish(root,folder,job)
+        job = plan_week(root,folder,new,weekly_id,now,expected,force,publication,strict=strict)
+        if dry_run:
+            return job
+        if job:
+            commit_week(root,folder,job,rollback=strict or bool(publication))
     return new

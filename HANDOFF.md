@@ -65,7 +65,36 @@ python scripts/daily_handoff.py
 
 週六執行 post_mortem_engine.py。OPEN 項目會列入強制議程，重大項目及需重評事件在最上方亮紅框，相關假說先列入證偽台帳。重播只使用 inputs.json 的當時版本。若週末有新增異常，須以新的 --out 重取並審閱，舊版分數無法消費新增項目。
 
-週日以週報已核定的下一週完整基準、週六 scores.json 及選用的候選池定稿。以下指令的檔名與週次為使用示例。
+### 週日六階段管線
+
+先執行 `python -m pip install -r requirements-handoff.txt`。以下以 2026 年 12 月 20 日交接 W51 至 W52 為例。三種定稿入口擇一使用，不要先用單獨換週指令清空當週佇列。
+
+1. 確認正式目錄的週基準與異常佇列配對，並核對 data/audit/ 的晨報封存與原始資料。至少要有一份當週封存。不能把 W51 測試檔用於正式換週。
+2. 取得同一工作目錄的 post_mortem_runs/2026-12-18/inputs.json 與 scores.json。週日離線重算並逐項比對，不讀取新的市場行情。若週六結果存於其他目錄，可用 --frozen-dir 指向該次完整封存。缺少封存、來源錯誤、DATA_GAP、異常佇列或晨報已改動都會中止。未到驗收日的 PENDING 不計績效。
+3. 在 inputs/weekly_strategy_draft_2026-W52.json 放入未套用本輪回饋的完整策略基準，也支援 inputs/weekly_strategy_draft.json。備選配對使用 inputs/pair_candidates_2026-W52.json。缺少草稿時預設停止。若核准沿用上週，可明確指定 --carry-forward，此時清除過期事件、舊曝險調整及舊備註，再按當週結果計算。四週命中率門檻只觸發一次相對降幅，例如 65% 乘以 0.9 為 58.5%。兩次連續停損且均符合洗盤條件才切換 ATR。全體已驗收 Z 值訊號的誤報筆數除以總驗收筆數超過 60% 時，門檻至少調至 2σ。缺值不算已驗收。
+4. 使用 templates/weekly_report.html.j2 將覆盤、財報證偽、假說、配置及配對渲染成 HTML。檢查必要區塊、空白文字、未展開的模板與無效數值。
+5. 預演結算與歸檔，確認將消費的鍵與下週基準。下列預演只寫獨立的 staging/WPIPE-*/ 和 logs/weekly_pipeline_history.jsonl，不寫正式 state/ 或 archive/。
+
+```powershell
+python scripts/run_weekly_pipeline.py --week-date 2026-12-20 --dry-run
+```
+
+6. 正式執行同一命令但移除 --dry-run。限台北當週日，參數日期不能改變系統時鐘。程序會重做前五關，鎖內再核對基準與佇列，歸檔舊週資料後才寫入 archive/weekly/20261220.html、latest.html 及下一週狀態。僅寫本機，程式不安裝排程、不推 Git、不連接部署服務。
+
+每次執行有唯一 run_id，記錄階段耗時、失敗原因與成功時的摘要雜湊。週報管線另有排他鎖。歸檔的 rollover_manifest.json 列出新舊版本、週報 ID、時間、消費筆數與各鍵。已撤銷或已結算項目保留原狀。一般寫入錯誤會回復原檔。每份檔案分別原子替換，不能保證多檔同時可見。程序中斷若留下 state/.rollover.json，晨報會停止讀取。重跑相同日期的正式命令可按日誌完成原交接。請勿刪除日誌或手動改檔。若完成後再執行同週管線，舊週檢查會擋下重複換週。
+
+### 單獨換週
+
+已持有核定的最終基準、無需重新計分或產製週報時，才使用此入口。首次初始化也可使用。下列預演不寫入任何工作資料。正式命令移除 --dry-run，仍限新週開始前的週日。--force 僅在同一歸檔目錄已有資料時改存獨立版本，管線對應選項為 --force-rollover。兩者都不會覆蓋原歸檔、允許日期重疊或跳過佇列驗證。
+
+```powershell
+python scripts/rollover_week.py --new-anchor staging/weekly_anchor_2026W52.json --weekly-id WEEKLY-20261220 --dry-run
+python tests/test_weekly_pipeline.py
+```
+
+### 既有週報定稿入口
+
+沿用只依週六分數與核定基準交接的流程時，可使用以下命令。此入口不產製週報 HTML。
 
 ```powershell
 python scripts/weekly_handoff.py --approved ..\approved-W52.json --scores post_mortem_runs\2026-12-18\scores.json --weekly-id WEEKLY-2026-W51 --candidates ..\candidates.json

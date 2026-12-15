@@ -31,11 +31,14 @@ def digest(obj):
 def write(path, obj, *, once=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     text = obj if isinstance(obj, str) else encode(obj)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w",
-                                     encoding="utf-8", newline="\n") as f:
-        tmp = Path(f.name)
-        f.write(text)
+    f = tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w",
+                                    encoding="utf-8", newline="\n")
+    tmp = Path(f.name)
     try:
+        with f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
         if once:
             try:
                 os.link(tmp, path)

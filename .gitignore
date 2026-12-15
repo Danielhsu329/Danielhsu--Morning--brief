@@ -5,3 +5,6 @@ __pycache__/
 /data/.tw_chip_cache/
 /state/
 /archive/handoff/
+/staging/
+/logs/
+/inputs/

@@ -85,6 +85,11 @@ def compose(approved,scores,candidates):
     if w["complete"] and w["hit_rate"] is not None and w["hit_rate"]<.4:
         adj["exposure_cap_adj_pct"] = round((100+adj["exposure_cap_adj_pct"])*.9-100,6)
     adj["notes"].extend(scores["actions"])
+    elevated = {hv for item in review["items"] if item["idempotency_key"] in review["urgent"]
+                for hv in item.get("linked_house_view_ids",[])}
+    for hv in new["house_view_watch"]:
+        if hv["house_view_id"] in elevated and hv["current_status"]=="INTACT":
+            hv["current_status"] = "WATCH"
     if review["closed"]:
         replenish(new,state["anchor"],review["closed"],candidates)
     if scores["anchor"].get("pair_stop_atr_multiple"):

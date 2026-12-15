@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球宏觀與產業策略週報 · {{ run_date }}</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#080e17; color:#e4ecf5; font:16px/1.7 "Segoe UI","Microsoft JhengHei",sans-serif }
+main { max-width:1420px; padding:clamp(14px,3vw,40px); margin:auto }
+header { border-top:3px solid #52d8cc; padding:20px 0 8px }
+header div,.tag { font:600 12px/1.7 ui-monospace,monospace; letter-spacing:.07em; color:#6cded4 }
+h1 { font-size:clamp(24px,4vw,38px); margin:10px 0 }
+.ledger { padding:clamp(16px,2.4vw,32px); margin-top:22px; border:1px solid #26354b; border-radius:10px; background:#101928; overflow-wrap:anywhere }
+.ledger h2 { font-size:22px; margin:.2em 0 1em }
+.ledger h3 { font-size:17px; margin-top:1.4em }
+.ledger article { border-top:1px solid #2a3a50; padding:12px 0 }
+.ledger p { margin:6px 0 }
+.secondary { color:#a8b9cd; font-size:14px }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:10px }
+.grid div { background:#162438; padding:14px; color:#adc1d7; border-radius:6px }
+.grid strong { display:block; color:#f7fafc; font:600 24px/1.5 ui-monospace,monospace }
+.ledger ul { padding-left:1.3em }
+footer { margin:24px 0; overflow-wrap:anywhere }
+@media print { .ledger article,.grid div { break-inside:avoid } }
+</style>
+</head>
+<body><main>
+<header><div>DANIEL　/　GLOBAL MACRO WEEKLY　 ·　{{ run_date }}</div>
+<h1>全球宏觀與產業策略週報</h1>
+<span class="secondary">{{ old_anchor.week_id }} 週結算　／　{{ next_anchor.week_id }} 策略基準　 ·　{{ weekly_report_id }}</span>
+</header>
+{{ post_mortem_html | safe }}
+<section class="ledger" id="sec-fundamentals">
+<div class="tag">02　/　FUNDAMENTALS</div><h2>基本面與投資假說</h2>
+{% for item in open_exceptions if item.category == "EARNINGS_FALSIFICATION" %}
+<article><span class="tag">{{ item.date }}　·　財報證偽</span><p>{{ item.summary }}</p></article>
+{% else %}<p class="secondary">本週沒有待處理的財報證偽紀錄。</p>{% endfor %}
+{% for hv in next_anchor.house_view_watch %}
+<article><span class="tag">{{ hv.current_status }}　·　{{ hv.house_view_id }}</span>
+<p>{{ hv.theme }}</p><p class="secondary">證偽條件　{{ hv.falsification_rule }}</p></article>
+{% else %}<p class="secondary">下週未指定追蹤假說。</p>{% endfor %}
+</section>
+{% set policy = next_anchor.regime_policy %}
+{% set rules = next_anchor.post_mortem_overrides %}
+<section class="ledger" id="sec-next-anchor">
+<div class="tag">03　/　{{ next_anchor.anchor_id }}　·　{{ next_anchor.valid_from }} — {{ next_anchor.valid_until }}</div>
+<h2>下週配置與風控</h2>
+<p><b>{{ policy.regime_code }}</b>　{{ policy.stance_note }}</p>
+<p class="secondary">調整後股票曝險上限 {{ effective_cap }}%　·　異常門檻 {{ rules.zscore_alert_threshold }}σ　·　ATR 停損倍數 {{ rules.pair_stop_atr_mult }}</p>
+<div class="grid">
+{% for key,label in [('defensive_equity','防禦型股票'),('quality_ai_hardware','優質 AI 硬體'),('cash_short_bond','現金及短債'),('commodities_intl','商品與國際配置')] %}
+<div>{{ label }}<strong>{{ policy.target_weights_pct[key] }}%</strong></div>
+{% endfor %}
+</div>
+<h3>相對價值配對</h3>
+{% for p in next_anchor.active_pairs %}
+<article><b>{{ p.long_ticker }} / {{ p.short_ticker }}</b>　·　{{ p.pair_id }}　·　{{ "%.2f"|format(p.planned_rr) }}R　·　上限 {{ p.max_position_pct }}%
+<p class="secondary">進場 {{ p.entry_ratio }}　／　目標 {{ p.target_ratio }}　／　停損 {{ p.stop_ratio }}　·　{{ p.stop_mode }}</p></article>
+{% else %}<p>本期不列新配對。</p>{% endfor %}
+<h3>風控條件</h3>
+{% for rule in next_anchor.hard_triggers %}
+<article><b>{{ rule.metric }} {{ rule.operator }} {{ rule.threshold }}</b>
+{% if rule.get("secondary_condition") %} 且 {{ rule.secondary_condition.metric }} {{ rule.secondary_condition.operator }} {{ rule.secondary_condition.threshold }}{% endif %}
+　·　{{ rule.severity }}<p>{{ rule.action_directive }}</p></article>
+{% endfor %}
+<h3>啟用事件矩陣</h3>
+{% for e in next_anchor.event_switches if e.enable_payoff_matrix %}
+<p>{{ e.event_date }}　{{ e.event_name }}　·　{{ e.metric_scope }}</p>
+{% else %}<p class="secondary">未指定下週事件矩陣。</p>{% endfor %}
+{% if rules.notes %}<h3>調整依據</h3><ul>{% for note in rules.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
+</section>
+<footer class="secondary">覆盤憑證 SHA-256　{{ post_mortem.sha256 }}</footer>
+</main></body></html>
