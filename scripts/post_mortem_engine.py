@@ -8,6 +8,8 @@ from pm_sources import collect
 from pm_render import embed, render
 from pm_week import settle
 from qa_audit import read_attempts
+from handoff_io import snapshot
+from weekly_handoff import add_agenda
 
 
 def checksum(doc):
@@ -32,6 +34,7 @@ def receipts(root, friday):
 
 
 def packet(root, out, friday, baseline, observations):
+    state = snapshot(root)
     locks, qa = receipts(root, friday)
     snap = collect(locks, friday)
     if observations:
@@ -55,7 +58,7 @@ def packet(root, out, friday, baseline, observations):
             if report["through"] != d:
                 raise ValueError("misdated prior report")
             previous.append({k:report[k] for k in ("through","variants","last_trades","cumulative_return_pct")})
-    obj = dict(locks=locks, qa=qa, snap=snap, previous=previous, baseline=baseline)
+    obj = dict(locks=locks, qa=qa, snap=snap, previous=previous, baseline=baseline,handoff=state)
     obj["sha256"] = checksum(obj)
     return obj
 
@@ -67,13 +70,15 @@ def run(data, dest, base_html=None, lines=None):
         if checksum(lock) != lock["sha256"]:
             raise ValueError("invalid forecast receipt")
     report = settle(**{k:data[k] for k in ("locks","qa","snap","previous","baseline")})
+    if "handoff" in data:
+        add_agenda(report,data["handoff"])
     report["inputs_sha256"] = data["sha256"]
     report["sha256"] = checksum(report)
     html = embed(render(report,lines),base_html)
     write(dest/"inputs.json",data,once=True)
     write(dest/"scores.json",report,once=True)
     write(dest/"mistakes.json",report["mistakes"],once=True)
-    write(dest/"weekly_anchor.json",report["anchor"],once=True)
+    write(dest/"weekly_feedback.json",report["anchor"],once=True)
     write(dest/"weekly.html",html)
     return report
 

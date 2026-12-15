@@ -20,6 +20,9 @@ import prepare_brief
 import publish_brief
 import validate_brief as validator
 import backfill_tw_chips as chips
+import handoff_io
+import daily_handoff
+from handoff_fixtures import baseline
 from brief_qa import run_v2_qa_gate
 from precompute_qa import precompute
 from qa_inputs import BLOCK1, BLOCK2, BLOCK3, BLOCK4, inputs_for, prepare_chips
@@ -89,6 +92,7 @@ def fixture():
     prices, n = e["spot_prices"],e["sample_days"]
     us, tw = meta["us_trade_date"],meta["tw_trade_date"]
     ind = {k:dict(sample_days=v,date=tw if k.startswith("pair_tw") else us) for k,v in n.items()}
+    ind["vix_term_structure"]["vix"] = 20
     sessions = chip_history(date.fromisoformat(tw))
     snapshot = chips.summarize(sessions,datetime.fromisoformat("2026-12-16T08:00:00+08:00"))
     prepare_chips(data,snapshot)
@@ -223,7 +227,11 @@ class Publication(unittest.TestCase):
         self.enterContext(redirect_stdout(io.StringIO()))
         draft, q, plan = fixture()
         q["indicators"]["tsm_adr_premium"]["sample_days"] = 59
-        self.data = da.bind_forward(precompute(draft,q),plan)
+        handoff_io.save_weekly_anchor(baseline(draft,plan),root=self.root,
+                                      now=datetime.fromisoformat("2026-12-13T12:00:00+08:00"))
+        anchor,view = daily_handoff.policy(self.root,self.now,q)
+        projected = daily_handoff.project(precompute(draft,q),plan,anchor,view)
+        self.data = da.bind_forward(projected,plan,anchor)
         da.write(self.root/"data/manifest.json",dict(latest=self.day,dates=[self.day]))
         da.write(self.root/"data/quant_latest.json",q)
         rows = chip_history(date.fromisoformat(draft["meta"]["tw_trade_date"]))
@@ -324,6 +332,36 @@ class Publication(unittest.TestCase):
         chips.save_history(path,rows)
         self.assertIn("official Taiwan chip history",str(validator.audit_attempt()))
         self.assertFalse(self.lock.exists())
+
+    def test_no_anchor_publishes_only_a_restricted_brief(self):
+        (self.root/"state").rename(self.root/"unused-test-state")
+        draft,_,plan = fixture()
+        draft["tactical_v2"]["decision_header"]["action_code"] = "ADD_RISK"
+        da.write(self.path,draft)
+        da.write(self.root/"plan.json",plan)
+        with patch.object(sys,"argv",["prepare_brief.py",str(self.root/"plan.json")]):
+            prepare_brief.main()
+        build_v2_html.build_html_for_date(self.day)
+        data = da.read(self.path)
+        self.assertTrue(data["handoff"]["reduce_only"])
+        self.assertEqual(data["audit_hooks"]["pairs"],[])
+        self.assertEqual(data["tactical_v2"]["decision_header"]["action_code"],"HEDGE_REDUCE")
+        self.assertIn("STALE ANCHOR", (self.root/"index.html").read_text(encoding="utf-8"))
+        self.assertFalse((self.root/"state/weekly_anchor.json").exists())
+        self.assertEqual(len(da.read(self.root/"state/daily_exceptions.json")["exceptions"]),1)
+
+    def test_after_hours_decoupling_uses_sealed_forecast(self):
+        self.assertEqual(validator.audit_attempt(),[])
+        original = self.lock.read_bytes()
+        observations = dict(date=self.day,prints=[dict(brief_date=self.day,actual_print=0,us10y_bps=8)])
+        da.write(self.root/f"state/observations/{self.day}.json",observations)
+        q = da.read(self.root/"data/quant_latest.json")
+        self.assertRaises(ValueError,daily_handoff.policy,self.root,self.now,q,emit=True)
+        daily_handoff.policy(self.root,self.now+timedelta(hours=14),q,emit=True)
+        item = da.read(self.root/"state/daily_exceptions.json")["exceptions"][0]
+        self.assertEqual(item["category"],"REGIME_DECOUPLING")
+        self.assertEqual(item["linked_house_view_ids"],["HV-B"])
+        self.assertEqual(self.lock.read_bytes(),original)
 
     def test_receipt_conflict_and_log_only(self):
         row = record_attempt(self.root,self.now,["failed"])

@@ -5,6 +5,7 @@ preserving ARES_NAV navigation, weekly House View dual-track link, and seamless 
 for historical v1 JSON editions.
 """
 import json
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -126,6 +127,7 @@ TEMPLATE = r"""<!DOCTYPE html>
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">買方跨資產戰術晨報</h1>
               <span id="headerDateBadge" class="rounded border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[11px] font-bold text-[#38bdf8]">__DATE__</span>
               <span id="qaConfidence" role="status" class="rounded border px-2 py-0.5 font-mono-num text-[10px] font-bold" style="color:__QA_COLOR__">__QA_TEXT__</span>
+              <span id="anchorBadge" role="status" class="text-[11px] font-bold text-amber-300">__ANCHOR_STATUS__</span>
             </div>
             <p class="text-[11px] font-mono-num text-slate-400">
               截止：<span id="headerCutoff" class="text-slate-200">__CUTOFF__</span>
@@ -584,6 +586,10 @@ TEMPLATE = r"""<!DOCTYPE html>
       qa.style.color = low ? '#fcd34d' : '#34d399';
       qa.textContent = low ? '低信心 LOW_CONFIDENCE · ' + data.qa_summary.warnings.length + ' 項警告' : 'QA GATE PASSED ✓';
       qa.title = low ? data.qa_summary.warnings.join(' · ') : '';
+      const policy = data.handoff;
+      const badge = document.getElementById('anchorBadge');
+      badge.textContent = policy ? policy.status + ' · ' + policy.anchor_id + ' · 股票上限 ' + policy.max_equity_exposure_pct + '%' : '';
+      badge.style.color = policy?.reduce_only ? '#fda4af' : '#7dd3fc';
       document.getElementById('headerCutoff').textContent = meta.cutoff_taipei || '—';
       document.getElementById('metaUsDate').textContent = meta.us_trade_date || '—';
       document.getElementById('metaTwDate').textContent = meta.tw_trade_date || '—';
@@ -656,16 +662,18 @@ TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderBlock1(b1) {
+      const limit = currentData.handoff?.z_threshold ?? 1.5;
+      document.querySelector('[data-zfilter="extreme"]').textContent = '|Z| ≥ ' + limit + 'σ 極端亮燈';
       document.getElementById('b1Summary').textContent = b1.summary || '';
       const alerts = (b1.alerts || []).filter(a => {
-        if (zFilter === 'extreme') return a.zscore != null && Math.abs(a.zscore) >= 1.5;
+        if (zFilter === 'extreme') return a.zscore != null && Math.abs(a.zscore) >= limit;
         if (zFilter === 'tw') return (a.category || '').includes('台');
         return true;
       });
 
       document.getElementById('b1AlertsGrid').innerHTML = alerts.map(a => {
         const z = a.zscore;
-        const isExtreme = z != null && Math.abs(z) >= 1.5;
+        const isExtreme = z != null && Math.abs(z) >= limit;
         const cardCls = a.severity === 'extreme_neg'
           ? 'border-rose-500/45 bg-rose-950/15'
           : (a.severity === 'extreme_pos' ? 'border-emerald-500/45 bg-emerald-950/15' : 'border-[#1e293b] bg-[#090e1a]/90');
@@ -687,7 +695,7 @@ TEMPLATE = r"""<!DOCTYPE html>
                 <div class="absolute top-0 bottom-0 ${barColor} rounded-full" style="left:${leftPct}%;width:${widthPct}%"></div>
               </div>
               <div class="flex justify-between text-[9px] font-mono-num text-slate-500">
-                <span>-3&sigma;</span><span>-1.5&sigma;</span><span>均值 0</span><span>+1.5&sigma;</span><span>+3&sigma;</span>
+                <span>-3&sigma;</span><span>-${Number(limit)}&sigma;</span><span>均值 0</span><span>+${Number(limit)}&sigma;</span><span>+3&sigma;</span>
               </div>
             </div>
           `;
@@ -901,6 +909,10 @@ TEMPLATE = r"""<!DOCTYPE html>
       `).join('');
 
       // Render 20D base-100 chart
+      if (!pairs.length) {
+        document.getElementById('b4PairsCards').textContent = currentData.handoff?.reduce_only
+          ? '只減不加，禁止新開多單。' : '本日無可執行配對。';
+      }
       if (pairsChart) { pairsChart.destroy(); pairsChart = null; }
       const canvas = document.getElementById('pairsSparkChart');
       if (!canvas || !pairs.length) return;
@@ -1129,13 +1141,14 @@ def build_html_for_date(date_str: str = "2026-12-15"):
     data_path = ROOT / "data" / f"{date_str}.json"
     data = json.loads(data_path.read_text(encoding="utf-8"))
     meta = data["meta"]
-    json_str = json.dumps(data, ensure_ascii=False, indent=2)
+    json_str = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
     indented_json = "\n".join("    " + line if i > 0 else line for i, line in enumerate(json_str.splitlines()))
     slash_date = date_str.replace("-", "/")
     ymd = date_str.replace("-", "")
 
     def fill(is_archive: bool) -> str:
         out = TEMPLATE
+        out = out.replace("__ANCHOR_STATUS__",escape(data.get("handoff",{}).get("status","")))
         warnings = data.get("qa_summary",{}).get("warnings",[])
         out = out.replace("__QA_COLOR__", "#fcd34d" if warnings else "#34d399")
         out = out.replace("__QA_TEXT__", f"低信心 LOW_CONFIDENCE · {len(warnings)} 項警告" if warnings else "QA GATE PASSED ✓")

@@ -98,6 +98,17 @@ def render(r, lines=None):
     table = ('<div class="pm-scroll"><table class="pm-table"><thead><tr><th>發布日與代理</th><th>方向報酬</th><th>ATR</th><th>驗收</th></tr></thead><tbody>'
              + "".join(rows) + "</tbody></table></div>") if rows else muted
     warnings = "".join(f'<div class="pm-alert-banner">{esc(x)}</div>' for x in r["alerts"])
+    review = r.get("agenda",{})
+    agenda = ""
+    if review.get("items"):
+        items = "".join(f'<li>{esc(i["date"])} · {esc(i["severity"])} · {esc(i["summary"])}</li>'
+                        for i in review["items"])
+        views = "".join(f'<li>{esc(v["house_view_id"])} · {esc(v["theme"])} · {esc(v["current_status"])}'
+                        f' · {esc(v["falsification_rule"])}</li>' for v in review["house_views"])
+        agenda = f'<div class="pm-panel"><h3>本週強制議程</h3><ol>{items}</ol>'
+        if views:
+            agenda += f'<h3>投資假說證偽台帳</h3><ol>{views}</ol>'
+        agenda += '</div>'
     actions = "".join(f'<span class="pm-badge amber">{esc(x)}</span>' for x in r["actions"]) or "維持原參數"
     if lines is not None and (len(lines) != 2 or not r["mistakes"] or any(not s.strip() or len(s)>180 for s in lines)):
         raise ValueError("editorial summary requires mistakes and exactly two short lines")
@@ -116,14 +127,14 @@ def render(r, lines=None):
     return f"""<!-- PM_START --><style>{css}</style><section id="sec-post-mortem" class="pm-section">
     <div class="pm-header"><div><div class="pm-eyebrow">WEEKLY POST-MORTEM　/　01</div>
     <h2 class="pm-title">晨報覆盤與交易紀律</h2></div><div class="pm-meta">{esc(r['start'])} — {esc(r['through'])}
-    <span class="pm-badge cyan">PYTHON · 可重播</span></div></div>{warnings}
+    <span class="pm-badge cyan">PYTHON · 可重播</span></div></div>{warnings}{agenda}
     <div class="pm-kpi-grid">{''.join(cards)}</div>
     <div class="pm-workspace"><div class="pm-panel"><h3 class="pm-panel-title">觀點驗收與事件傳導</h3>
     {table}{''.join(map(event_html,r["events"]))}</div>
     <div class="pm-panel"><h3 class="pm-panel-title">Pair 持倉區間與結算 <span class="pm-mark">−1.5R ～ +3R</span></h3>
     {''.join(map(pair_html,r["pairs"])) or muted}
     <div class="pm-kpi-sub">同步五分鐘取樣與日開收盤 · 模擬成交 · 未扣交易成本</div></div></div>
-    <div class="pm-footer-grid"><div class="pm-feedback-box"><div class="pm-feedback-title">下週參數 · WEEKLY_ANCHOR.JSON</div>
+    <div class="pm-footer-grid"><div class="pm-feedback-box"><div class="pm-feedback-title">下週參數建議 · WEEKLY_FEEDBACK.JSON</div>
     <div class="pm-override-list">{actions}</div></div><div class="pm-feedback-box"><div class="pm-feedback-title">錯題檢討</div>{notes}</div></div>
     <div class="pm-ledger">{'<br>'.join(extra)}</div>{pilot}</section><!-- PM_END -->"""
 

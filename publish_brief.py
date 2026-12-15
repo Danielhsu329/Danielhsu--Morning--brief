@@ -179,6 +179,7 @@ def publish_dashboard(
     print(f"[讀取檔案] {src.name}（對應日期：{date_str[:4]}/{date_str[4:6]}/{date_str[6:8]}）")
 
     raw_html = src.read_text(encoding="utf-8")
+    controlled = False
     if date_str >= "20261215":
         import json
         manifest = json.loads((repo / "data/manifest.json").read_text(encoding="utf-8"))
@@ -187,15 +188,19 @@ def publish_dashboard(
         subprocess.run([sys.executable, str(repo / "scripts/validate_brief.py"), "--seal"],
                        cwd=repo, check=True)
         verified = json.loads((repo / "data/latest.json").read_text(encoding="utf-8"))
-        raw_html = mark_confidence(raw_html,verified.get("qa_summary",{}))
+        controlled = bool(verified.get("handoff"))
+        if controlled:
+            # A separately supplied HTML document could reintroduce closed positions.
+            subprocess.run([sys.executable, str(repo / "scripts/build_v2_html.py"), manifest["latest"]],
+                           cwd=repo,check=True)
+        else:
+            raw_html = mark_confidence(raw_html,verified.get("qa_summary",{}))
 
-    # 1. 生成含「歷史存檔目錄 →」按鈕的首頁 index.html
-    latest_html = inject_nav_bar(raw_html, date_str, is_archive=False)
-    (repo / "index.html").write_text(latest_html, encoding="utf-8")
-
-    # 2. 生成含「返回最新一期 →」按鈕的歷史快照 archive/YYYYMMDD.html
-    archived_html = inject_nav_bar(raw_html, date_str, is_archive=True)
-    (archive_dir / f"{date_str}.html").write_text(archived_html, encoding="utf-8")
+    if not controlled:
+        latest_html = inject_nav_bar(raw_html, date_str, is_archive=False)
+        (repo / "index.html").write_text(latest_html, encoding="utf-8")
+        archived_html = inject_nav_bar(raw_html, date_str, is_archive=True)
+        (archive_dir / f"{date_str}.html").write_text(archived_html, encoding="utf-8")
 
     # 3. 重新生成 archive/index.html 歷史列表（深色極簡風格與導覽列一致）
     files = sorted(archive_dir.glob("20*.html"), reverse=True)

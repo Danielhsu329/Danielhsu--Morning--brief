@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ares.local/schemas/weekly_anchor.schema.json",
+  "title": "WeeklyAnchorConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "anchor_id",
+    "week_id",
+    "generated_at",
+    "valid_from",
+    "valid_until",
+    "regime_policy",
+    "hard_triggers",
+    "active_pairs",
+    "event_switches",
+    "house_view_watch",
+    "post_mortem_overrides"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "2.0.0" },
+    "anchor_id": { "type": "string", "pattern": "^ANC-[0-9]{4}-W[0-5][0-9]-v[0-9]+$" },
+    "week_id": { "type": "string", "pattern": "^[0-9]{4}-W[0-5][0-9]$" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "valid_from": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "valid_until": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+
+    "regime_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regime_code", "max_equity_exposure_pct", "target_weights_pct", "stance_note"],
+      "properties": {
+        "regime_code": {
+          "type": "string",
+          "enum": ["RISK_ON", "NEUTRAL_SELECTIVE", "DEFENSIVE_CAUTIOUS", "CRISIS_HEDGE"]
+        },
+        "max_equity_exposure_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "target_weights_pct": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["defensive_equity", "quality_ai_hardware", "cash_short_bond", "commodities_intl"],
+          "properties": {
+            "defensive_equity": { "type": "number", "minimum": 0, "maximum": 100 },
+            "quality_ai_hardware": { "type": "number", "minimum": 0, "maximum": 100 },
+            "cash_short_bond": { "type": "number", "minimum": 0, "maximum": 100 },
+            "commodities_intl": { "type": "number", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "stance_note": { "type": "string", "maxLength": 160 }
+      }
+    },
+
+    "hard_triggers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trigger_id", "metric", "operator", "threshold", "action_directive", "severity"],
+        "properties": {
+          "trigger_id": { "type": "string", "pattern": "^TRG-[A-Z0-9_-]+$" },
+          "metric": { "type": "string" },
+          "operator": { "type": "string", "enum": ["GT", "GTE", "LT", "LTE"] },
+          "threshold": { "type": "number" },
+          "secondary_condition": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["metric", "operator", "threshold"],
+            "properties": {
+              "metric": { "type": "string" },
+              "operator": { "type": "string", "enum": ["GT", "GTE", "LT", "LTE"] },
+              "threshold": { "type": "number" }
+            }
+          },
+          "action_directive": { "type": "string", "maxLength": 120 },
+          "severity": { "type": "string", "enum": ["WARNING", "HARD_STOP"] }
+        }
+      }
+    },
+
+    "active_pairs": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id", "long_ticker", "short_ticker",
+          "entry_ratio", "target_ratio", "stop_ratio",
+          "planned_rr", "entry_basis", "stop_mode", "max_position_pct"
+        ],
+        "properties": {
+          "pair_id": { "type": "string", "pattern": "^PAIR-(US|TW)-[0-9]{2}$" },
+          "long_ticker": { "type": "string" },
+          "short_ticker": { "type": "string" },
+          "entry_ratio": { "type": "number", "exclusiveMinimum": 0 },
+          "target_ratio": { "type": "number", "exclusiveMinimum": 0 },
+          "stop_ratio": { "type": "number", "exclusiveMinimum": 0 },
+          "planned_rr": { "type": "number", "minimum": 1.0 },
+          "entry_basis": { "type": "string", "enum": ["SPOT_NOW", "PULLBACK_10MA", "BREAKOUT_20D"] },
+          "stop_mode": { "type": "string", "enum": ["FIXED_LEVEL", "ATR_1_5X"] },
+          "max_position_pct": { "type": "number", "minimum": 1, "maximum": 25 }
+        }
+      }
+    },
+
+    "event_switches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_date", "event_name", "enable_payoff_matrix", "linked_house_view_ids"],
+        "properties": {
+          "event_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "event_name": { "type": "string" },
+          "metric_scope": {
+            "type": ["string", "null"],
+            "enum": ["HEADLINE_MOM", "CORE_MOM", "NARROW_CORE_MOM", "HEADLINE_YOY", "CORE_YOY", "POLICY_RATE", "EARNINGS", null]
+          },
+          "enable_payoff_matrix": { "type": "boolean" },
+          "linked_house_view_ids": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^HV-[A-Z0-9_-]+$" }
+          }
+        }
+      }
+    },
+
+    "house_view_watch": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["house_view_id", "theme", "falsification_rule", "current_status"],
+        "properties": {
+          "house_view_id": { "type": "string", "pattern": "^HV-[A-Z0-9_-]+$" },
+          "theme": { "type": "string" },
+          "falsification_rule": { "type": "string" },
+          "current_status": { "type": "string", "enum": ["INTACT", "WATCH", "FALSIFIED"] }
+        }
+      }
+    },
+
+    "post_mortem_overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exposure_cap_adj_pct", "zscore_alert_threshold", "pair_stop_atr_mult", "notes"],
+      "properties": {
+        "exposure_cap_adj_pct": { "type": "number", "minimum": -30, "maximum": 10 },
+        "zscore_alert_threshold": { "type": "number", "minimum": 1.5, "maximum": 2.5 },
+        "pair_stop_atr_mult": { "type": "number", "minimum": 1.0, "maximum": 2.5 },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

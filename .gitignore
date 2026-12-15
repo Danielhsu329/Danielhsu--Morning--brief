@@ -3,3 +3,5 @@ __pycache__/
 /post_mortem_runs/
 /upload/
 /data/.tw_chip_cache/
+/state/
+/archive/handoff/

@@ -76,6 +76,13 @@ def pair(snap, day, p):
         if points[idx][1] <= p["stop"]:
             return {"status":"GAP_THROUGH_STOP"}
         entry = points[idx][1]
+    elif p["trigger"] == "BREAKOUT":
+        idx = next((i for i, (_, x) in enumerate(points) if x >= entry), None)
+        if idx is None:
+            return {"status":"NOT_TRIGGERED"}
+        entry = points[idx][1]
+        if entry >= p["target"]:
+            return {"status":"GAP_THROUGH_TARGET"}
     elif p["trigger"] == "OPEN":
         idx, entry = 0, points[0][1]
         if not p["stop"] < entry < p["target"]:

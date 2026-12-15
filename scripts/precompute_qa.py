@@ -1,19 +1,26 @@
 """Prepare numbers for a v2 draft before writing commentary. Never modifies its inputs."""
 import argparse
+from datetime import datetime
 from copy import deepcopy
 from pathlib import Path
 
-from daily_audit import ROOT, read, write
+from daily_audit import ROOT, TPE, read, write
+from daily_handoff import policy, project
 from qa_inputs import BLOCK2, BLOCK4, capture, prepare_chips
 from brief_qa import Gate, option_row
 
 
-def precompute(draft, quant):
+def precompute(draft, quant, *, root=None, now=None):
     if "audit_hooks" in draft or "qa_summary" in draft:
         raise ValueError("expected unsigned draft")
     data = deepcopy(draft)
+    if root is not None:
+        anchor,view = policy(root,now or datetime.now(TPE),quant)
+        if data["meta"]["date"]!=view["day"]:
+            raise ValueError("expected today's draft")
+        project(data,None,anchor,view)
     evidence = capture(data, quant)
-    prepare_chips(data,evidence["tw_chips"])
+    prepare_chips(data,evidence["tw_chips"],data.get("handoff",{}).get("z_threshold",1.5))
     tv = data["tactical_v2"]
     prices = evidence["spot_prices"]
     gate = Gate(auto_fix=True)
@@ -46,4 +53,4 @@ if __name__ == "__main__":
     parser.add_argument("output",type=Path)
     parser.add_argument("--quant",type=Path,default=ROOT/"data/quant_latest.json")
     args = parser.parse_args()
-    write(args.output,precompute(read(args.draft), read(args.quant)),once=True)
+    write(args.output,precompute(read(args.draft), read(args.quant),root=ROOT),once=True)

@@ -52,9 +52,9 @@ def brief_path(root, day):
     return root / "data/audit" / ("brief_" + date.fromisoformat(day).strftime("%Y%m%d") + ".json")
 
 
-def alerts(tv):
+def alerts(tv,threshold=1.5):
     return {r["metric"]: number(r["zscore"]) for r in tv["block1_anomalies_and_zscores"]["alerts"]
-            if r.get("zscore") is not None and abs(number(r["zscore"])) >= 1.5}
+            if r.get("zscore") is not None and abs(number(r["zscore"])) >= threshold}
 
 
 def bind_forward(data, plan, anchor=None):
@@ -64,7 +64,8 @@ def bind_forward(data, plan, anchor=None):
         raise ValueError("need a new, same-day forecast plan")
     current = date.fromisoformat(day)
     week = (current - timedelta(days=current.weekday())).isoformat()
-    if anchor and anchor["effective_week"] != week:
+    typed = anchor and anchor.get("schema_version")=="2.0.0"
+    if anchor and not typed and anchor["effective_week"] != week:
         raise ValueError("stale weekly anchor")
     v = dict(plan["variant"], proxy_type="ratio", entry_basis="PUBLICATION_CLOSE")
     e = plan["event_matrix"]
@@ -79,14 +80,20 @@ def bind_forward(data, plan, anchor=None):
         p = dict(pair_id=pair_id, trigger=rule["trigger"], long=row["long_leg"].split()[0],
                  short=row["short_leg"].split()[0], entry=row["entry_ratio"],
                  target=row["target_ratio"], stop=row["stop_ratio"])
-        if anchor and anchor.get("pair_stop_atr_multiple"):
-            minimum = positive(anchor["pair_stop_atr_multiple"]) * positive(rule["ratio_atr14"])
+        multiple = (anchor or {}).get("pair_stop_atr_multiple")
+        if typed:
+            locked = next(x for x in anchor["active_pairs"] if x["pair_id"]==pair_id)
+            if locked["stop_mode"]=="ATR_1_5X":
+                multiple = max(1.5,anchor["post_mortem_overrides"]["pair_stop_atr_mult"])
+        if multiple:
+            minimum = positive(multiple) * positive(rule["ratio_atr14"])
             if p["entry"] - p["stop"] + 1e-10 < minimum:
                 raise ValueError(f"{pair_id}: regenerate Block 4 with stop <= {p['entry'] - minimum:.6f} and updated R/R")
             p["ratio_atr14"] = rule["ratio_atr14"]
         pairs.append(p)
     data["audit_hooks"] = dict(mode="FORWARD", date=day, variant=v, event_matrix=e, pairs=pairs,
-                               z_signals=alerts(tv), redlines=redlines(tv), weekly_anchor=anchor or {})
+                               z_signals=alerts(tv,data.get("handoff",{}).get("z_threshold",1.5)),
+                               redlines=redlines(tv), weekly_anchor=anchor or {})
     verify_hooks(data)
     return data
 
@@ -181,17 +188,24 @@ def verify_hooks(data):
         raise ValueError("pair IDs not unique")
     for p, prose in zip(h["pairs"], pairs, strict=True):
         tickers(p["long"], p["short"])
-        if p["trigger"] not in (("LIMIT", "REFERENCE") if day == START else ("LIMIT", "OPEN")):
+        if p["trigger"] not in (("LIMIT", "REFERENCE") if day == START else ("LIMIT", "OPEN", "BREAKOUT")):
             raise ValueError("unsupported entry rule")
         if not positive(p["stop"]) < positive(p["entry"]) < positive(p["target"]):
             raise ValueError("invalid risk unit")
         if (p["pair_id"] != prose["id"] or any(p[k] != prose[k + "_ratio"] for k in ("entry", "target", "stop"))
                 or any(p[k] != prose[k+"_leg"].split()[0] for k in ("long", "short"))):
             raise ValueError("pair diverged from Block 4")
-    if h["z_signals"] != alerts(tv) or h["redlines"] != redlines(tv):
+    threshold = h.get("weekly_anchor",{}).get("post_mortem_overrides",{}).get("zscore_alert_threshold",1.5)
+    if h["z_signals"] != alerts(tv,threshold) or h["redlines"] != redlines(tv):
         raise ValueError("discipline hooks diverged from brief")
     if any(type(r["triggered"]) is not bool for r in h["redlines"]):
         raise ValueError("trigger must be boolean")
+
+
+def effective_metrics(data,chips):
+    limit = data.get("handoff",{}).get("z_threshold",chips["alert_threshold"])
+    return [dict(m,alert_active=m["sample_days"]>=20 and abs(m["z_score"])>=limit)
+            for m in chips["zscore_metrics"]]
 
 
 def seal(root, data):
@@ -201,7 +215,7 @@ def seal(root, data):
     payload = {"date": h["date"], "audit_hooks": h, "brief_sha256": digest(data)}
     chips = data.get("qa_inputs",{}).get("tw_chips")
     if chips:
-        payload.update(zscore_metrics=chips["zscore_metrics"],latest_raw=chips["latest_raw"])
+        payload.update(zscore_metrics=effective_metrics(data,chips),latest_raw=chips["latest_raw"])
     if path.exists():
         old = checked_lock(path)
         if any(old[key] != value for key, value in payload.items()):
@@ -229,7 +243,7 @@ def checked_lock(path):
     data = read(source)
     verify_hooks(data)
     chips = data.get("qa_inputs",{}).get("tw_chips")
-    if chips and any(obj.get(k) != chips[k] for k in ("zscore_metrics","latest_raw")):
+    if chips and (obj.get("zscore_metrics")!=effective_metrics(data,chips) or obj.get("latest_raw")!=chips["latest_raw"]):
         raise ValueError("changed Taiwan chip receipt")
     if obj["brief_sha256"] != digest(data) or obj["audit_hooks"] != data["audit_hooks"]:
         raise ValueError(f"changed brief {source.name}")

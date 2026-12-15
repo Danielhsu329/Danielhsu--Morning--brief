@@ -44,8 +44,9 @@ def discipline(locks, qa, snap, monday, friday):
         end = start + timedelta(hours=48)
         if not until - timedelta(days=7) < end <= until:
             continue
+        limit = h.get("weekly_anchor",{}).get("post_mortem_overrides",{}).get("zscore_alert_threshold",1.5)
         for name, initial in h["z_signals"].items():
-            if abs(initial) < 1.5:
+            if abs(initial) < limit:
                 continue
             stats = z.setdefault(name, dict(false=0, n=0, missing=0))
             points = sorted((ts, number(vals[name])) for ts, vals in history
@@ -56,7 +57,7 @@ def discipline(locks, qa, snap, monday, friday):
                 continue
             stats["n"] += 1
             reverted = next((i for i, (_, v) in enumerate(points) if abs(v) < 1), None)
-            if reverted is not None and all(abs(v) < 1.5 for _,v in points[reverted:]):
+            if reverted is not None and all(abs(v) < limit for _,v in points[reverted:]):
                 stats["false"] += 1
     for s in z.values():
         s["rate"] = fraction(s["false"], s["n"])

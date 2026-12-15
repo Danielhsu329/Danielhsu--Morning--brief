@@ -279,9 +279,10 @@ class Gate:
             if z is not None:
                 self.at(f"{BLOCK2}.{section}.{field}",key)
                 self.zscore(samples.get(key),z,False)
+        threshold = data.get("handoff",{}).get("z_threshold",1.5)
         if not historical(data):
             self.at(BLOCK1,"tw_chips")
-            for source, expected in chip_rows(evidence["tw_chips"]).items():
+            for source, expected in chip_rows(evidence["tw_chips"],threshold).items():
                 matches = [r for r in tv[BLOCK1]["alerts"] if metric_key(r)==source]
                 if len(matches)!=1 or any(matches[0].get(k)!=v for k,v in expected.items() if k!="signal"):
                     self.at(BLOCK1+"."+source,source)
@@ -299,7 +300,7 @@ class Gate:
             supplied = row.get("sample_days",n if historical(data) else None)
             if supplied != n or type(supplied) is not type(n):
                 self.issue("ZSCORE_N_MISMATCH","樣本數與行情快照不符")
-            self.zscore(n, z, active or (num(z) is not None and abs(z) >= 1.5))
+            self.zscore(n, z, active or (num(z) is not None and abs(z) >= threshold))
 
 
 def pair_key(row):

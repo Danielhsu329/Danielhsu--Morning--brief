@@ -24,6 +24,9 @@ def record_attempt(root, now, errors, issues=()):
     write(folder/"qa"/(attempt+".json"),row,once=True)
     with (folder/"qa_audit_log.jsonl").open("a",encoding="utf-8",newline="\n") as f:
         f.write(json.dumps(row,ensure_ascii=False,allow_nan=False)+"\n")
+    if errors:
+        from daily_handoff import qa_failure
+        qa_failure(root,now,len(errors))
     return row
 
 

@@ -4,6 +4,8 @@
 
 ## 每日交接
 
+首次使用時，在執行晨報和週報的同一個 Python 環境執行 `python -m pip install -r requirements-handoff.txt`。兩份交接檔採 JSON Schema Draft 2020-12，另檢查時區、真實曆日、ISO 週次、權重加總、重複 ID、價格與損益比、引用關係及異常狀態。完整規格見 [週報與晨報交接](HANDOFF.md)。
+
 沿用 v2 的 data/YYYY-MM-DD.json 與 manifest.json。當天的觀點作者提供同日計畫，放在工作區外。以下數字只示範介面。情境 ID、順序及 Pair ID 要與正文一致，機率與進出價由正文抽取。
 
 ### 撰稿前先算數值
@@ -64,7 +66,7 @@ python scripts/validate_brief.py
 python scripts/build_v2_html.py
 ```
 
-第一步在台北當天 09:00 前及事件發布前，檢查日檔並記錄 QA，通過才封存 data/audit/brief_YYYYMMDD.json 及更新 latest。無參數建置器只適用 12/15。其他 v2 建置器先以 qa_inputs.capture 寫入當日取數證據、以 daily_audit.bind_forward 綁定計畫，同步日檔和 latest，再執行 validate_brief.py --seal。測試與日常複查使用不帶 --seal 的驗證命令。
+第一步在台北當天 09:00 前及事件發布前，檢查日檔並記錄 QA，通過才封存 data/audit/brief_YYYYMMDD.json 及更新 latest。無參數建置器只適用 12/15。其他 v2 建置器也要經過 daily_handoff.policy 與 project，封存前再比對交接狀態。缺少基準或基準過期會進入只減不加模式。測試與日常複查使用不帶 --seal 的驗證命令。
 
 | 檢查 | 發布條件 |
 | --- | --- |
@@ -90,7 +92,7 @@ python scripts/post_mortem_engine.py
 python scripts/post_mortem_engine.py --replay post_mortem_runs/2026-12-18/inputs.json
 ```
 
-輸出在 post_mortem_runs/週五日期/。inputs.json 保存預測、獨立觀測、來源與前三週必要紀錄，scores.json 保存可重播結果，mistakes.json 僅含錯題，weekly_anchor.json 給次週同目錄的建置器讀取。weekly.html 會複製同週六 archive/weekly/YYYYMMDD.html 並在 main 首段嵌入覆盤，沒有原稿則產生獨立版。來源有缺口時仍會產出並回傳 2，切勿當作完整驗收。重跑使用原快照，補正須另存新目錄並保留舊版。只可將 mistakes.json 交給文字模型產生兩行檢討，透過 --summary 傳入純文字檔。模型不讀寫評分與參數，無模型時直接列出前兩項錯題。
+輸出在 post_mortem_runs/週五日期/。inputs.json 保存預測、獨立觀測、週基準、異常佇列與前三週必要紀錄。scores.json 保存可重播結果，mistakes.json 僅含錯題。原試算檔改名 weekly_feedback.json，正式週基準由週日定稿流程寫入 state/weekly_anchor.json。weekly.html 會複製同週六 archive/weekly/YYYYMMDD.html 並在 main 首段嵌入覆盤，沒有原稿則產生獨立版。來源有缺口時仍會產出並回傳 2，切勿當作完整驗收。重跑使用原快照，補正須另存新目錄並保留舊版。只可將 mistakes.json 交給文字模型產生兩行檢討，透過 --summary 傳入純文字檔。模型不讀寫評分與參數，無模型時直接列出前兩項錯題。
 
 ### 資料口徑
 

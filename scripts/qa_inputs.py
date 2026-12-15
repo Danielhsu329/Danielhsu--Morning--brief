@@ -44,6 +44,8 @@ def capture(data, quant):
     evidence = dict(date=meta["date"], source=quant["meta"]["fetched_at"], price_session="REGULAR",
                     spot_prices={}, sample_days={})
     tickers = {r[k+"_leg"].split()[0] for r in data["tactical_v2"][BLOCK4] for k in ("long","short")}
+    # Retain collector evidence when the daily overlay has removed a closed position.
+    tickers.update(data.get("qa_inputs",{}).get("spot_prices",{}))
     for symbol in sorted(tickers | {"SPY","QQQ"}):
         quote = quant["regular_closes"].get(symbol,{})
         field = "tw_trade_date" if symbol.endswith((".TW", ".TWO")) else "us_trade_date"
@@ -82,7 +84,7 @@ def verify_inputs(data, quant):
         raise ValueError("QA evidence differs from collector snapshot")
 
 
-def chip_rows(snapshot):
+def chip_rows(snapshot,limit=THRESHOLD):
     """Stable metric names keep the 48-hour follow-up independent of the current sample count."""
     raw = snapshot["latest_raw"]
     rows = {}
@@ -102,8 +104,8 @@ def chip_rows(snapshot):
             name = "外資台指期淨未平倉單日變化"
             display = f'{raw["foreign_txf_oi_chg"]:+,} 口'
             detail = f'相鄰交易日淨部位變化 · {n} 日平均 {m["rolling_mean"]:+,.0f} 口'
-        active = m["alert_active"]
-        signal = f'達到 |Z| ≥ {THRESHOLD}σ 警戒值' if active else f'未觸發 {THRESHOLD}σ 警報'
+        active = n>=20 and abs(z)>=limit
+        signal = f'達到 |Z| ≥ {limit}σ 警戒值' if active else f'未觸發 {limit}σ 警報'
         rows[key] = dict(metric=name,category="台股期現貨籌碼",source_key=key,
                          current_display=display,context_baseline=f'{m["as_of_date"]} · {detail}',
                          zscore=z,z_window=f"{n}D",sample_days=n,confidence_badge=m["confidence_badge"],
@@ -112,9 +114,9 @@ def chip_rows(snapshot):
     return rows
 
 
-def prepare_chips(data, snapshot):
+def prepare_chips(data, snapshot,limit=THRESHOLD):
     block = data["tactical_v2"][BLOCK1]
     others = [r for r in block["alerts"] if metric_key(r) not in KEYS.values()]
-    block["alerts"] = others + list(chip_rows(snapshot).values())
-    total = sum(r.get("zscore") is not None and abs(r["zscore"]) >= THRESHOLD for r in block["alerts"])
-    block["summary"] = f"共 {total} 項指標達到 |Z| ≥ {THRESHOLD}σ。外資台指期水位與單日變化分列。"
+    block["alerts"] = others + list(chip_rows(snapshot,limit).values())
+    total = sum(r.get("zscore") is not None and abs(r["zscore"]) >= limit for r in block["alerts"])
+    block["summary"] = f"共 {total} 項指標達到 |Z| ≥ {limit}σ。外資台指期水位與單日變化分列。"

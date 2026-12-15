@@ -24,6 +24,8 @@ from brief_qa import QAIssue, run_v2_qa_gate
 from qa_audit import record_attempt
 from qa_inputs import verify_inputs
 from backfill_tw_chips import verify_history
+from daily_handoff import verify_projection
+from handoff_io import transaction
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -67,8 +69,10 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
         lock = brief_path(ROOT, latest_date)
         if latest_date > START and not lock.exists():
             try:
-                verify_inputs(data,read(ROOT/"data/quant_latest.json"))
+                quant = read(ROOT/"data/quant_latest.json")
+                verify_inputs(data,quant)
                 verify_history(ROOT/"data/tw_chip_history.csv",data["qa_inputs"]["tw_chips"])
+                verify_projection(ROOT,data,quant,datetime.now(TPE))
             except (ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as exc:
                 findings.append(QAIssue("QA_EVIDENCE","ERROR","qa_inputs",str(exc),"quant_latest"))
         if issues is not None:
@@ -184,6 +188,7 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
         if not tv2:
             fail("schema_version is 2.x but tactical_v2 object is missing", errors)
         else:
+            controlled = latest_date > START and bool(data.get("handoff"))
             for req_key in [
                 "decision_header",
                 "block1_anomalies_and_zscores",
@@ -191,6 +196,8 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
                 "block3_event_payoff_and_hard_triggers",
                 "block4_relative_value_pairs",
             ]:
+                if controlled and req_key=="block4_relative_value_pairs" and tv2.get(req_key)==[]:
+                    continue
                 if not tv2.get(req_key):
                     fail(f"tactical_v2 missing required section: {req_key}", errors)
 
@@ -234,18 +241,18 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
             # 4d. PPI / CPI Headline vs Core Split Gate
             b3 = tv2.get("block3_event_payoff_and_hard_triggers", {})
             pm = b3.get("payoff_matrix", [])
-            if len(pm) < 3:
+            if len(pm) < 3 and not (controlled and not pm and data["audit_hooks"]["event_matrix"] is None):
                 fail("payoff_matrix must have at least 3 scenarios (A/B/C)", errors)
             prob_pm = [float(x["prob_pct"]) for x in pm if x.get("prob_pct") is not None]
             if prob_pm and abs(sum(prob_pm) - 100.0) > 0.1:
                 fail(f"Event payoff matrix probabilities sum to {sum(prob_pm)}%, must be 100%", errors)
             ht = b3.get("hard_triggers", {})
-            if not ht.get("add_risk_gates") or not ht.get("stop_hedge_gates"):
+            if not ht.get("stop_hedge_gates") or (not ht.get("add_risk_gates") and not (controlled and data["handoff"]["reduce_only"])):
                 fail("hard_triggers must contain both add_risk_gates and stop_hedge_gates", errors)
 
             # 4e. Pair Trade Ratio & Reward/Risk Deterministic Formula Lock
             b4 = tv2.get("block4_relative_value_pairs", [])
-            if len(b4) < 1:
+            if len(b4) < 1 and not controlled:
                 fail("block4_relative_value_pairs must contain at least 1 Relative Value pair", errors)
             # 4f. Typo Guard
             if "高度緊戒" in raw_text:
@@ -278,10 +285,14 @@ def audit_attempt(target=None, *, freeze=True, candidate=None):
                 if day != read(ROOT/"data/manifest.json")["latest"] or (candidate is None and data != read(ROOT/"data/latest.json")):
                     raise ValueError("seal requires the current edition")
                 data["qa_summary"] = confidence(issues)
-            seal(ROOT, data)
             if day > START and not already_sealed:
-                write(path,data)
-                write(ROOT/"data/latest.json",data)
+                with transaction(ROOT) as folder:
+                    verify_projection(ROOT,data,read(ROOT/"data/quant_latest.json"),now,locked_folder=folder)
+                    seal(ROOT, data)
+                    write(path,data)
+                    write(ROOT/"data/latest.json",data)
+            else:
+                seal(ROOT,data)
     except (ValueError, KeyError, TypeError, OSError, IndexError, AttributeError, ArithmeticError) as exc:
         errs = [str(i) for i in issues if i.severity == "ERROR"] + [f"VALIDATION ERROR: {exc}"]
     for i in issues:
