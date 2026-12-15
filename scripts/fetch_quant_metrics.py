@@ -127,8 +127,12 @@ def fetch_yahoo_forward_atm_straddle(symbol: str) -> dict | None:
         return {"error": str(e)}
 
 
+def z_window(values, window=60):
+    return [v for v in values if v is not None and math.isfinite(v)][-window:]
+
+
 def zscore(series_vals: list[float], window: int = 60, min_n: int = 12) -> float | None:
-    sub = [v for v in series_vals if v is not None][-window:]
+    sub = z_window(series_vals, window)
     if len(sub) < min_n:
         return None
     mu = statistics.mean(sub)
@@ -375,7 +379,10 @@ def main():
         encoding="utf-8"
     )
 
-    metrics = {"meta": report, "indicators": {}}
+    metrics = {"meta": report, "indicators": {}, "regular_closes": {
+        symbol: {"date": quotes[-1][0], "close": round(quotes[-1][1], 4)}
+        for symbol, quotes in series.items() if quotes
+    }}
 
     # 1. Volatility Term Structure (VIX / VIX3M)
     if "^VIX" in series and "^VIX3M" in series:
@@ -390,6 +397,7 @@ def main():
             "vix3m": round(vix3m_last, 2),
             "ratio": round(ratio_last, 3),
             "zscore_60d": zscore(vals, 60),
+            "sample_days": len(z_window(vals)),
             "regime": "BACKWARDATION_PANIC" if ratio_last >= 1.0 else ("FLAT_CAUTION" if ratio_last >= 0.92 else "CONTANGO_NORMAL"),
         }
 
@@ -410,6 +418,7 @@ def main():
             "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
             "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
             "zscore_60d": zscore(vals, 60),
+            "sample_days": len(z_window(vals)),
         }
 
     # 3. Stock-Yield AND Stock-Bond Price 20D/60D Rolling Correlations
@@ -449,6 +458,7 @@ def main():
                 "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
                 "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
                 "zscore_60d": zscore(vals, 60),
+                "sample_days": len(z_window(vals)),
             }
 
     # 5. TSM ADR Premium & TWII Technicals
@@ -470,6 +480,7 @@ def main():
                 "premium_pct": round(pvals[-1], 2),
                 "mean_60d_pct": round(statistics.mean(pvals[-60:]), 2),
                 "zscore_60d": zscore(pvals, 60),
+                "sample_days": len(z_window(pvals)),
             }
 
     if "^TWII" in series:
@@ -505,6 +516,7 @@ def main():
                 "chg_5d_pct": round(((vals[-1] / vals[-6]) - 1) * 100.0, 2),
                 "chg_20d_pct": round(((vals[-1] / vals[-21]) - 1) * 100.0, 2),
                 "zscore_60d": zscore(vals, 60),
+                "sample_days": len(z_window(vals)),
                 "sparkline_20d": [round(x, 4) for x in vals[-20:]],
             }
 
@@ -518,14 +530,13 @@ def main():
                 oi_map[r["date"]] = int(r["foreign_txf_net_oi"])
         oi_sorted = sorted((d, v) for d, v in oi_map.items() if d <= tw_cutoff)
         ois = [float(v) for _, v in oi_sorted]
-        oi_n = min(60, len(ois))
         oi_source = "taifex_official+local" if taifex_60d.get("foreign_net_oi_series") else "local_fallback"
 
         metrics["indicators"]["tw_flow_normalized"] = {
             "date": last_tw["date"],
-            "spot_sample_days": min(60, len(f_ratios)),
+            "spot_sample_days": len(z_window(f_ratios)),
             "spot_total_history": len(f_ratios),
-            "oi_sample_days": oi_n,
+            "oi_sample_days": len(z_window(ois)),
             "oi_total_history": len(ois),
             "oi_latest_date": oi_sorted[-1][0] if oi_sorted else None,
             "oi_source": oi_source,

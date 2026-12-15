@@ -4,7 +4,20 @@
 
 ## 每日交接
 
-沿用 v2 的 data/YYYY-MM-DD.json 與 manifest.json。當天的觀點作者提供同日計畫，放在工作區外。以下數字為介面範例，不是歷史實績。情境 ID、順序及 Pair ID 要與正文一致，機率與進出價由正文抽取。
+沿用 v2 的 data/YYYY-MM-DD.json 與 manifest.json。當天的觀點作者提供同日計畫，放在工作區外。以下數字只示範介面。情境 ID、順序及 Pair ID 要與正文一致，機率與進出價由正文抽取。
+
+### 撰稿前先算數值
+
+在台北當天盤前執行下列步驟。第一步會連線並更新行情快取，第二步只讀行情及未封存的 v2 草稿，另寫數值稿。草稿提供 meta 日期、Block 1 指標、Block 2、Block 4 兩腿代號與 entry / target / stop。輸出檔不得覆寫已存在且內容不同的檔案。
+
+```powershell
+python scripts/fetch_quant_metrics.py
+python scripts/precompute_qa.py ..\draft.json ..\numbers.json
+```
+
+以 numbers.json 補寫文字，保留 qa_inputs、現貨比值、損益比、跨式合計與隱含幅度，再存成當天日檔並更新 manifest。配對、跨式使用正股收盤價。資料日期分別比對 us_trade_date 及 tw_trade_date。發布前另與 quant_latest.json 核對；資料缺漏、盤後價或快照遭修改都會阻斷。舊版資料收集器沒有 regular_closes 和完整樣本數，第一次須以新版本取數。
+
+### 送驗及封存
 
 ```json
 {
@@ -30,7 +43,19 @@ python scripts/validate_brief.py
 python scripts/build_v2_html.py
 ```
 
-第一步在台北當天 09:00 前及事件發布前，核對日檔、更新 latest、記錄 QA 並建立 data/audit/brief_YYYYMMDD.json。舊的無參數建置器只適用 12/15。其他 v2 建置器可直接呼叫 daily_audit.bind_forward，再執行 validate_brief.py --seal。無 --seal 的檢查不計首過率。QA 收據按日及嘗試時間寫入 data/audit/qa。正式發布前應將日檔、封存與收據一起提交至可信任版本庫，留存當時的 commit SHA。雜湊可發現變動，不能代替可信時間戳或防止有寫入權者同時重製所有收據。
+第一步在台北當天 09:00 前及事件發布前，檢查日檔並記錄 QA，通過才封存 data/audit/brief_YYYYMMDD.json 及更新 latest。無參數建置器只適用 12/15。其他 v2 建置器先以 qa_inputs.capture 寫入當日取數證據、以 daily_audit.bind_forward 綁定計畫，同步日檔和 latest，再執行 validate_brief.py --seal。測試與日常複查使用不帶 --seal 的驗證命令。
+
+| 檢查 | 發布條件 |
+| --- | --- |
+| 財報 | accounting_audit 以 USD bn 填寫。單季營收 200B 為本系統內控門檻。檢查共識、分部、FCF + CapEx 與 CFO 利潤率。有提供前季營收及市值時加驗 prev_quarter_rev_usd_bn、market_cap_usd_bn。 |
+| Pair | 收盤比值相對誤差 ≤ 0.5%，止損 < 進場 < 目標。v2 損益比保留 0.03 絕對誤差上限並核對文字。 |
+| 事件 | PPI、CPI、PCE 的標題及每個情境須明列口徑。接受 HEADLINE_MOM、CORE_MOM、NARROW_CORE_MOM、HEADLINE_YOY、CORE_YOY。機率合計 1，區間依序排列且不重疊。 |
+| 跨式 | 以十進位檢查權利金加總，差逾半美分或幅度差逾 0.05 個百分點即退回。履約價偏離逾 0.5% 或兩腿不對稱逾 20% 時警告。 |
+| Z 值 | 以有效觀測筆數計算。新指標用 source_key 對應收集器欄位。無統計樣本的純描述請留空 zscore。不足 20 日禁止亮燈，20 至 59 日或不足 20 日未亮燈均標低信心。 |
+
+ERROR 以狀態碼 1 阻斷。WARNING 允許通過，將 LOW_CONFIDENCE 及規則清單寫進 qa_summary，並在首頁與存檔頁顯示警告。發布驗證不自動修正數字。附件的扁平格式可用 brief_qa.run_v2_qa_gate 單獨驗證。
+
+每次正式送驗在 data/audit/qa 及 data/audit/qa_audit_log.jsonl 留下相同的 attempt_id、時間、規則、級別、來源欄位和筆數。週報以識別碼去重，副本衝突時停止。依台北日期第一筆計首過率，警告不算失敗，僅錯誤列入來源與規則排行。來源指觸發檢查的資料欄位，不能單憑次數判定供應商責任。試跑與成功封存後的重複驗證不增加成功次數。正式發布前應將日檔、封存與收據一起提交至可信任版本庫，留存當時的 commit SHA。雜湊可發現變動，不能代替可信時間戳或防止有寫入權者同時重製所有收據。
 
 2026-12-15 已先發布，後補的欄位固定為 BACKFILL，不進入正式分母與調參。沿用原三格聯合條件及 25/50/25，未涵蓋的組合列缺口。10Y 由正文基準 4.86% 換算，SPY 沿用原跨式門檻，未預寫的 SPX、台指夜盤不補猜。台股參考價只供示範，無券商成交證據。
 

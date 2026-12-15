@@ -7,6 +7,7 @@ from daily_audit import ROOT, TPE, checked_lock, digest, read, write
 from pm_sources import collect
 from pm_render import embed, render
 from pm_week import settle
+from qa_audit import read_attempts
 
 
 def checksum(doc):
@@ -26,7 +27,7 @@ def receipts(root, friday):
              if p.stem[6:] <= friday.strftime("%Y%m%d")]
     if not locks:
         raise ValueError("no sealed briefs available")
-    qa = [read(p) for p in sorted((folder / "qa").glob("*.json")) if p.name[:10] <= friday.isoformat()]
+    qa = read_attempts(folder, friday.isoformat())
     return locks, qa
 
 

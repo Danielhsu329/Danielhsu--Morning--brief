@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "source": "8c08e57edb4ec6a161d99f45b77284a67b3aa35c",
+  "price_session": "REGULAR",
+  "spot_prices": {
+    "AVGO": 348.12,
+    "ORCL": 98.6,
+    "3017.TW": 2335,
+    "6669.TW": 1395,
+    "SPY": 697.43,
+    "QQQ": 631.8
+  },
+  "sample_days": {
+    "pair_us_avgo_orcl": 60,
+    "pair_tw_3017_6669": 60,
+    "credit_pulse_hyg_lqd": 60,
+    "tsm_adr_premium": 60,
+    "tw_spot": 60,
+    "tw_oi": 60,
+    "vix_term_structure": 60,
+    "breadth_rsp_spy": 60,
+    "semi_sox_spy": 60
+  }
+}

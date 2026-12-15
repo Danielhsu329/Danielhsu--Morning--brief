@@ -9,9 +9,8 @@ Hard-fails (exit code 1) on ANY of:
      verifies segment/total revenue bounds, implied CFO margin bounds, and actual/est ratio.
   5. Relative Value Pair arithmetic drift: enforces current_ratio == long_price/short_price
      and reward_risk_ratio == (target - entry) / (entry - stop) to 0.03 precision.
-  6. Forward-ATM Straddle rounding/ITM bias violations: call_mid + put_mid == straddle_usd
-     and |call_mid - put_mid| <= $1.00.
-  7. Macro event ambiguity (PPI/CPI payoff matrix must split Headline vs Core),
+  6. Forward-ATM cent and implied move errors. Off-ATM and asymmetric quotes reduce confidence.
+  7. Macro headline/core ambiguity, unsupported Z-score alerts,
      equity-bond correlation Wall Street terminology consistency, and typo guards.
 """
 import json
@@ -21,6 +20,9 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 from daily_audit import START, TPE, read, seal, verify_hooks, write, brief_path, checked_lock
+from brief_qa import QAIssue, run_v2_qa_gate
+from qa_audit import record_attempt
+from qa_inputs import verify_inputs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -29,7 +31,7 @@ def fail(msg: str, errors: list[str]):
     errors.append(msg)
 
 
-def validate_brief(target_date: str | None = None) -> list[str]:
+def validate_brief(target_date: str | None = None, issues=None, *, candidate=None) -> list[str]:
     errors: list[str] = []
 
     manifest_path = ROOT / "data" / "manifest.json"
@@ -51,20 +53,39 @@ def validate_brief(target_date: str | None = None) -> list[str]:
     if not dated_path.exists():
         return [f"Missing data/{latest_date}.json"]
 
-    raw_text = dated_path.read_text(encoding="utf-8")
-    data = json.loads(raw_text)
+    if candidate is None:
+        raw_text = dated_path.read_text(encoding="utf-8")
+        data = json.loads(raw_text)
+    else:
+        data = candidate
+        raw_text = json.dumps(data,ensure_ascii=False)
     if latest_date >= START:
+        if not str(data.get("schema_version", "")).startswith("2."):
+            fail("expected a v2 edition",errors)
+        _, findings = run_v2_qa_gate(data)
+        lock = brief_path(ROOT, latest_date)
+        if latest_date > START and not lock.exists():
+            try:
+                verify_inputs(data,read(ROOT/"data/quant_latest.json"))
+            except (ValueError, TypeError, KeyError, OSError, AttributeError, IndexError) as exc:
+                findings.append(QAIssue("QA_EVIDENCE","ERROR","qa_inputs",str(exc),"quant_latest"))
+        if issues is not None:
+            issues.extend(findings)
+        errors.extend(str(i) for i in findings if i.severity == "ERROR")
         try:
             if data["meta"]["date"] != latest_date:
                 raise ValueError("date mismatch")
             verify_hooks(data)
-            lock = brief_path(ROOT, latest_date)
             if lock.exists():
                 checked_lock(lock)
+                if candidate is not None and candidate != read(dated_path):
+                    fail("sealed brief cannot be replaced",errors)
+                if latest_date > START and data.get("qa_summary") != confidence(findings):
+                    fail("sealed QA badge differs from computed confidence",errors)
         except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
             fail(f"AUDIT HOOK ERROR: {exc}", errors)
     latest_data = json.loads(latest_path.read_text(encoding="utf-8"))
-    if target_date is None and data != latest_data:
+    if candidate is None and target_date is None and data != latest_data:
         fail(f"data/{latest_date}.json does not match data/latest.json", errors)
 
     # 1. Taiwan Institutional Flow & Physical Turnover Gate (25% Hard Rule)
@@ -183,20 +204,9 @@ def validate_brief(target_date: str | None = None) -> list[str]:
                 if not aud:
                     fail("event_fundamental_delta.triggered=True requires structured accounting_audit block!", errors)
                 else:
-                    rev = float(aud["total_rev_usd_bn"])
-                    est = float(aud["est_rev_usd_bn"])
-                    seg = float(aud["segment_rev_usd_bn"])
-                    capex = float(aud["capex_usd_bn"])
-                    fcf = float(aud["fcf_usd_bn"])
-                    cfo = fcf + capex
-                    if not (0.5 <= rev / est <= 2.0):
-                        fail(f"EVENT ACCOUNTING ERROR: rev ${rev}B vs est ${est}B ratio out of sane bounds (10x shift?)", errors)
-                    if not (0.05 <= seg / rev <= 1.0):
-                        fail(f"EVENT ACCOUNTING ERROR: flagship segment ${seg}B is {seg/rev*100:.1f}% of rev ${rev}B (must be 5%-100%)", errors)
-                    cfo_margin = cfo / rev
-                    if not (0.05 <= cfo_margin <= 0.85):
-                        fail(f"EVENT ACCOUNTING ERROR: implied CFO (${cfo:.2f}B) / rev (${rev:.2f}B) = {cfo_margin*100:.1f}% out of sane 5%-85% band!", errors)
-                    # Check no 10x inflated rev string appears anywhere in raw JSON text!
+                    rev = float(aud.get("total_rev_usd_bn") or 0)
+                    est = float(aud.get("est_rev_usd_bn") or 0)
+                    # Preserve the historical prose guard in addition to the typed accounting gate.
                     inflated_rev = f"${rev*10:.1f}B"
                     inflated_est = f"${est*10:.1f}B"
                     if inflated_rev in raw_text or inflated_est in raw_text:
@@ -211,17 +221,6 @@ def validate_brief(target_date: str | None = None) -> list[str]:
                 calc_r = float(vt["vix"]) / float(vt["vix3m"])
                 if abs(calc_r - float(vt["ratio"])) > 0.008:
                     fail(f"VIX/VIX3M ratio mismatch: {vt['ratio']} vs {calc_r:.3f}", errors)
-
-            im = b2.get("implied_move", {})
-            for sym in ("spy", "qqq"):
-                c_m = im.get(f"{sym}_call_mid")
-                p_m = im.get(f"{sym}_put_mid")
-                st = im.get(f"{sym}_straddle_usd")
-                if c_m is not None and p_m is not None and st is not None:
-                    if abs((float(c_m) + float(p_m)) - float(st)) > 0.011:
-                        fail(f"{sym.upper()} Straddle sum mismatch: {c_m} + {p_m} != {st}", errors)
-                    if abs(float(c_m) - float(p_m)) > 1.00:
-                        fail(f"{sym.upper()} Straddle ITM bias too large: |Call {c_m} - Put {p_m}| > $1.00 (use Forward-ATM strike!)", errors)
 
             # 4c. Wall Street Stock-Bond Terminology Gate
             rc = b2.get("real_eyg_and_corr", {})
@@ -238,11 +237,6 @@ def validate_brief(target_date: str | None = None) -> list[str]:
             prob_pm = [float(x["prob_pct"]) for x in pm if x.get("prob_pct") is not None]
             if prob_pm and abs(sum(prob_pm) - 100.0) > 0.1:
                 fail(f"Event payoff matrix probabilities sum to {sum(prob_pm)}%, must be 100%", errors)
-            if "PPI" in str(b3.get("event_banner", "")) or "CPI" in str(b3.get("event_banner", "")):
-                pm_text = " ".join(str(x.get("scenario", "")) for x in pm)
-                if not (("整體" in pm_text or "Headline" in pm_text) and ("核心" in pm_text or "Core" in pm_text)):
-                    fail("MACRO EVENT AMBIGUITY: PPI/CPI payoff_matrix scenarios MUST explicitly distinguish Headline (整體) vs Core (核心)!", errors)
-
             ht = b3.get("hard_triggers", {})
             if not ht.get("add_risk_gates") or not ht.get("stop_hedge_gates"):
                 fail("hard_triggers must contain both add_risk_gates and stop_hedge_gates", errors)
@@ -251,37 +245,6 @@ def validate_brief(target_date: str | None = None) -> list[str]:
             b4 = tv2.get("block4_relative_value_pairs", [])
             if len(b4) < 1:
                 fail("block4_relative_value_pairs must contain at least 1 Relative Value pair", errors)
-            for pair in b4:
-                pid = pair.get("id", "UNKNOWN")
-                for req_num in ("long_price", "short_price", "current_ratio", "entry_ratio", "target_ratio", "stop_ratio", "reward_risk_ratio"):
-                    if pair.get(req_num) is None:
-                        fail(f"Pair {pid} missing deterministic numeric field: {req_num}", errors)
-                if all(pair.get(k) is not None for k in ("long_price", "short_price", "current_ratio")):
-                    calc_ratio = float(pair["long_price"]) / float(pair["short_price"])
-                    if abs(calc_ratio - float(pair["current_ratio"])) > 0.005:
-                        fail(
-                            f"PAIR RATIO MISMATCH on {pid}: long({pair['long_price']})/short({pair['short_price']})="
-                            f"{calc_ratio:.4f} != current_ratio({pair['current_ratio']})",
-                            errors
-                        )
-                if all(pair.get(k) is not None for k in ("entry_ratio", "target_ratio", "stop_ratio", "reward_risk_ratio")):
-                    ent = float(pair["entry_ratio"])
-                    tgt = float(pair["target_ratio"])
-                    stp = float(pair["stop_ratio"])
-                    rr = float(pair["reward_risk_ratio"])
-                    if not (stp < ent < tgt):
-                        fail(f"PAIR ORDER ERROR on {pid}: require stop({stp}) < entry({ent}) < target({tgt})", errors)
-                    else:
-                        calc_rr = (tgt - ent) / (ent - stp)
-                        if abs(calc_rr - rr) > 0.03:
-                            fail(
-                                f"PAIR R/R MISMATCH on {pid}: ({tgt}-{ent})/({ent}-{stp})={calc_rr:.2f}x != reported {rr:.2f}x!",
-                                errors
-                            )
-                        rr_str = str(pair.get("reward_risk", ""))
-                        if f"{rr:.2f}x" not in rr_str:
-                            fail(f"PAIR R/R TEXT DRIFT on {pid}: reward_risk string '{rr_str}' does not contain exact '{rr:.2f}x'", errors)
-
             # 4f. Typo Guard
             if "高度緊戒" in raw_text:
                 fail("TYPO DETECTED: '高度緊戒' should be '高度警戒'!", errors)
@@ -298,19 +261,38 @@ def validate_brief(target_date: str | None = None) -> list[str]:
     return errors
 
 
-def audit_attempt(target=None, *, freeze=True):
+def audit_attempt(target=None, *, freeze=True, candidate=None):
     now = datetime.now(TPE)
     day = target or read(ROOT / "data/manifest.json")["latest"]
+    issues = []
+    errs = []
+    already_sealed = brief_path(ROOT,day).exists()
     try:
-        errs = validate_brief(target)
+        errs = validate_brief(target, issues, candidate=candidate)
         if not errs and freeze and day >= START:
-            seal(ROOT, read(ROOT / "data" / f"{day}.json"))
+            path = ROOT / "data" / f"{day}.json"
+            data = read(path) if candidate is None else candidate
+            if day > START and not already_sealed:
+                if day != read(ROOT/"data/manifest.json")["latest"] or (candidate is None and data != read(ROOT/"data/latest.json")):
+                    raise ValueError("seal requires the current edition")
+                data["qa_summary"] = confidence(issues)
+            seal(ROOT, data)
+            if day > START and not already_sealed:
+                write(path,data)
+                write(ROOT/"data/latest.json",data)
     except (ValueError, KeyError, TypeError, OSError, IndexError, AttributeError, ArithmeticError) as exc:
-        errs = [f"VALIDATION ERROR: {exc}"]
-    if freeze and day > START and day == now.date().isoformat():
-        write(ROOT / "data/audit/qa" / f"{day}_{now:%H%M%S%f}.json",
-              dict(day=day, at=now.isoformat(), passed=not errs, errors=errs), once=True)
+        errs = [str(i) for i in issues if i.severity == "ERROR"] + [f"VALIDATION ERROR: {exc}"]
+    for i in issues:
+        if i.severity == "WARNING":
+            print(f"[WARNING · LOW_CONFIDENCE] {i}")
+    if freeze and day > START and day == now.date().isoformat() and (errs or not already_sealed):
+        record_attempt(ROOT,now,errs,issues)
     return errs
+
+
+def confidence(issues):
+    warnings = [i.rule_id for i in issues if i.severity == "WARNING"]
+    return dict(confidence_badge="LOW_CONFIDENCE" if warnings else "PASSED", warnings=warnings)
 
 
 def main():

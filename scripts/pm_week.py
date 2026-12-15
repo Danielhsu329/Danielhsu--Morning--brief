@@ -1,6 +1,7 @@
 """Weekly cohorts use maturity week, event week and Friday settlement respectively."""
 from datetime import date, datetime, timedelta
 from statistics import mean
+from collections import Counter
 
 from daily_audit import TPE
 from pm_metrics import fraction, number, variant_summary
@@ -17,6 +18,10 @@ def discipline(locks, qa, snap, monday, friday):
     passed = sum(r[0]["passed"] for r in attempts.values())
     fixed = sum(not r[0]["passed"] and any(x["passed"] for x in r[1:]) for r in attempts.values())
     failures = [a for rows in attempts.values() for a in rows if not a["passed"]]
+    findings = [issue for rows in attempts.values() for row in rows for issue in row.get("issues",[])]
+    errors = [i for i in findings if i["severity"] == "ERROR"]
+    rules = Counter(i["rule_id"] for i in errors)
+    sources = Counter(i["source"] for i in errors)
     z, red = {}, []
     until = datetime.combine(friday + timedelta(days=1), datetime.min.time(), TPE).replace(hour=6)
     history = []
@@ -57,6 +62,10 @@ def discipline(locks, qa, snap, monday, friday):
         s["rate"] = fraction(s["false"], s["n"])
     return dict(qa_days=len(attempts), first_pass=passed, first_pass_rate=fraction(passed,len(attempts)),
                 repaired_days=fixed, failed_attempts=len(failures),
+                warning_count=sum(i["severity"] == "WARNING" for i in findings),
+                error_rules=dict(rules.most_common()), error_sources=dict(sources.most_common()),
+                top_error_rule=rules.most_common(1)[0][0] if rules else None,
+                top_error_source=sources.most_common(1)[0][0] if sources else None,
                 violations=sum(len(r["errors"]) for r in failures), z=z, redlines=red,
                 missing_receipts=sum(g["executed"] is None for g in red),
                 execution_rate=fraction(sum(g["executed"] is True for g in red),

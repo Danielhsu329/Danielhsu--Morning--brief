@@ -125,7 +125,7 @@ TEMPLATE = r"""<!DOCTYPE html>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">買方跨資產戰術晨報</h1>
               <span id="headerDateBadge" class="rounded border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[11px] font-bold text-[#38bdf8]">__DATE__</span>
-              <span class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono-num text-[10px] font-bold text-emerald-400">QA GATE PASSED ✓</span>
+              <span id="qaConfidence" role="status" class="rounded border px-2 py-0.5 font-mono-num text-[10px] font-bold" style="color:__QA_COLOR__">__QA_TEXT__</span>
             </div>
             <p class="text-[11px] font-mono-num text-slate-400">
               截止：<span id="headerCutoff" class="text-slate-200">__CUTOFF__</span>
@@ -579,6 +579,11 @@ TEMPLATE = r"""<!DOCTYPE html>
 
       // Header metadata
       document.getElementById('headerDateBadge').textContent = meta.date || '—';
+      const qa = document.getElementById('qaConfidence');
+      const low = data.qa_summary?.confidence_badge === 'LOW_CONFIDENCE';
+      qa.style.color = low ? '#fcd34d' : '#34d399';
+      qa.textContent = low ? '低信心 LOW_CONFIDENCE · ' + data.qa_summary.warnings.length + ' 項警告' : 'QA GATE PASSED ✓';
+      qa.title = low ? data.qa_summary.warnings.join(' · ') : '';
       document.getElementById('headerCutoff').textContent = meta.cutoff_taipei || '—';
       document.getElementById('metaUsDate').textContent = meta.us_trade_date || '—';
       document.getElementById('metaTwDate').textContent = meta.tw_trade_date || '—';
@@ -694,6 +699,8 @@ TEMPLATE = r"""<!DOCTYPE html>
               <div>
                 <span class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-slate-400">${escapeHtml(a.category)}</span>
                 <h3 class="text-xs sm:text-sm font-extrabold text-white mt-0.5">${escapeHtml(a.metric)}</h3>
+                ${z != null && Number.isInteger(a.sample_days) && a.sample_days < 60 ?
+                  `<span class="text-[11px] font-bold text-amber-300">LOW_CONFIDENCE · n=${a.sample_days}</span>` : ''}
               </div>
               <span class="shrink-0 rounded border px-2 py-0.5 font-mono-num text-xs font-extrabold ${zBadgeCls}">
                 ${z != null ? `${z > 0 ? '+' : ''}${Number(z).toFixed(2)}&sigma; (${escapeHtml(a.z_window)})` : 'SNAPSHOT'}
@@ -1129,6 +1136,9 @@ def build_html_for_date(date_str: str = "2026-12-15"):
 
     def fill(is_archive: bool) -> str:
         out = TEMPLATE
+        warnings = data.get("qa_summary",{}).get("warnings",[])
+        out = out.replace("__QA_COLOR__", "#fcd34d" if warnings else "#34d399")
+        out = out.replace("__QA_TEXT__", f"低信心 LOW_CONFIDENCE · {len(warnings)} 項警告" if warnings else "QA GATE PASSED ✓")
         out = out.replace("__DATE__", date_str)
         out = out.replace("__CUTOFF__", meta["cutoff_taipei"])
         out = out.replace("__US_DATE__", meta["us_trade_date"])

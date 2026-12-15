@@ -151,6 +151,17 @@ def inject_nav_bar(raw_html: str, date_str: str, is_archive: bool = False) -> st
     return f"{nav_block}\n{cleaned_html}"
 
 
+def mark_confidence(raw_html, summary):
+    if summary.get("confidence_badge") != "LOW_CONFIDENCE":
+        return raw_html
+    label = f'低信心 LOW_CONFIDENCE · {len(summary["warnings"])} 項警告'
+    banner = f'<div role="alert" style="background:#78350f;color:#fff;padding:12px;text-align:center">{label}</div>'
+    html, found = re.subn(r"(<body\b[^>]*>)", lambda m:m.group(1)+banner, raw_html, count=1, flags=re.I)
+    if not found:
+        raise ValueError("Missing HTML body for mandatory QA warning")
+    return html.replace("QA GATE PASSED ✓",label)
+
+
 def publish_dashboard(
     source_html_path: str | Path,
     repo_dir: str = r"C:\morning_brief_web",
@@ -175,6 +186,8 @@ def publish_dashboard(
             raise ValueError("Publication date differs from audited brief")
         subprocess.run([sys.executable, str(repo / "scripts/validate_brief.py"), "--seal"],
                        cwd=repo, check=True)
+        verified = json.loads((repo / "data/latest.json").read_text(encoding="utf-8"))
+        raw_html = mark_confidence(raw_html,verified.get("qa_summary",{}))
 
     # 1. 生成含「歷史存檔目錄 →」按鈕的首頁 index.html
     latest_html = inject_nav_bar(raw_html, date_str, is_archive=False)

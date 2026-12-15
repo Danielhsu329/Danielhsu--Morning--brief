@@ -86,7 +86,9 @@ def render(r, lines=None):
         kpi("03　Pair 週結算合計",mult(p["total_r"]),f'{p["n"]} 組 · 平均 {mult(p["mean_r"])}',
             f'等權比值週報酬 {fmt(p["equal_weight_return_pct"],"+.2f","%")}'),
         kpi("04　QA 首過率",pct(q["first_pass_rate"]),f'{q["first_pass"]} / {q["qa_days"]} 日 · 重試修復 {q["repaired_days"]} 日',
-            f'攔截 {q["violations"]} 項 · 紅線執行 {pct(q["execution_rate"])}')]
+            f'攔截 {q["violations"]} 項 · 警告 {q.get("warning_count",0)} 項 · 紅線執行 {pct(q["execution_rate"])}'
+            + (f'<br>最多錯誤來源 {esc(q["top_error_source"])}<br>最常違規 {esc(q["top_error_rule"])}'
+               if q.get("top_error_source") else ""))]
     rows = []
     for row in r["variants"]:
         css = {"HIT":"green","MISS":"red","NOISE":"muted"}[row["status"]]
