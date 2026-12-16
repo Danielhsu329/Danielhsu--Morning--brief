@@ -22,6 +22,7 @@ from pathlib import Path
 from daily_audit import START, TPE, read, seal, verify_hooks, write, brief_path, checked_lock
 from brief_qa import QAIssue, run_v2_qa_gate
 from qa_audit import record_attempt
+from qa_v21 import run_v21_extended_qa
 from qa_inputs import verify_inputs
 from backfill_tw_chips import verify_history
 from daily_handoff import verify_projection
@@ -34,7 +35,7 @@ def fail(msg: str, errors: list[str]):
     errors.append(msg)
 
 
-def validate_brief(target_date: str | None = None, issues=None, *, candidate=None, root=None, now=None) -> list[str]:
+def validate_brief(target_date: str | None = None, issues=None, *, candidate=None, root=None, now=None, reports_summary=None) -> list[str]:
     root = root or ROOT
     errors: list[str] = []
 
@@ -67,6 +68,14 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
         if not str(data.get("schema_version", "")).startswith("2."):
             fail("expected a v2 edition",errors)
         _, findings = run_v2_qa_gate(data)
+        if latest_date > START:
+            findings.extend(run_v21_extended_qa(data,reports_summary))
+            revision = data.get("meta",{}).get("revision") or {}
+            if revision.get("mode") == "RETROSPECTIVE_CORRECTION" or revision.get("eligible_for_scoring") is False:
+                findings.append(QAIssue("QA-REVIEW-ONLY","ERROR","meta.revision",
+                                        "回溯修訂不可補作事前封存或計入績效","revision"))
+        elif reports_summary is not None:
+            fail("Historical backfill has no v2.1 cross-page contract",errors)
         lock = brief_path(root, latest_date)
         if latest_date > START and not lock.exists():
             try:
@@ -117,7 +126,7 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
                 ("margin_balance_chg_twd_bn", "上市融資變動", 0.10),
             ]:
                 val_bn = sf.get(field_bn)
-                if val_bn is not None:
+                if val_bn is not None and twse_turn_yi > 0:
                     val_yi = float(val_bn) * 10.0
                     share = abs(val_yi) / twse_turn_yi
                     if share > max_share:
@@ -131,7 +140,7 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
             if not (250.0 <= tpex_turn_yi <= 4500.0):
                 fail(f"TPEx turnover out of physical bounds: {tpex_turn_yi:.1f} 億元", errors)
             tpex_f_bn = sf.get("tpex_foreign_net_twd_bn")
-            if tpex_f_bn is not None:
+            if tpex_f_bn is not None and tpex_turn_yi > 0:
                 tpex_f_yi = float(tpex_f_bn) * 10.0
                 share = abs(tpex_f_yi) / tpex_turn_yi
                 if share > 0.25:
@@ -271,14 +280,14 @@ def validate_brief(target_date: str | None = None, issues=None, *, candidate=Non
     return errors
 
 
-def audit_attempt(target=None, *, freeze=True, candidate=None):
+def audit_attempt(target=None, *, freeze=True, candidate=None, reports_summary=None):
     now = datetime.now(TPE)
     day = target or read(ROOT / "data/manifest.json")["latest"]
     issues = []
     errs = []
     already_sealed = brief_path(ROOT,day).exists()
     try:
-        errs = validate_brief(target, issues, candidate=candidate)
+        errs = validate_brief(target, issues, candidate=candidate, reports_summary=reports_summary)
         if not errs and freeze and day >= START:
             path = ROOT / "data" / f"{day}.json"
             data = read(path) if candidate is None else candidate
@@ -312,9 +321,38 @@ def confidence(issues):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("target", nargs="?")
-    parser.add_argument("--seal", action="store_true", help="record a real publication attempt")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--seal", action="store_true", help="record a real publication attempt")
+    mode.add_argument("--check-v21-only", "--review-only", dest="review_only", action="store_true",
+                      help="v2.1 content checks only, never seal or publish")
+    parser.add_argument("--reports-summary", type=Path, help="independently rendered ARES summary or API response")
     args = parser.parse_args()
-    errs = audit_attempt(args.target, freeze=args.seal)
+    try:
+        summary = read(args.reports_summary) if args.reports_summary is not None else None
+        if args.reports_summary is not None and not isinstance(summary,dict):
+            raise ValueError("expected an ARES summary object")
+        if args.review_only:
+            day = args.target or read(ROOT/"data/manifest.json")["latest"]
+            edition = read(ROOT/"data"/f"{day}.json")
+            if edition["meta"]["date"] != day or "tactical_v2" not in edition:
+                raise ValueError("expected the selected tactical_v2 edition")
+            print("[V2.1 CONTENT ONLY] 未執行完整發布檢核，不封存、不授權發布、不計績效。")
+            if day <= START:
+                print("歷史補登早於新版欄位契約，請用原版檢核；本次未執行 v2.1 或跨頁核對。")
+                return
+            issues = run_v21_extended_qa(edition,summary)
+            print("已提供 ARES 摘要，納入比對。" if summary is not None else "未提供 ARES 摘要，未核對跨頁數據。")
+            for finding in issues:
+                print(f"[{finding.severity}] {finding}")
+            if any(f.severity=="ERROR" for f in issues):
+                sys.exit(1)
+            print("v2.1 內容核對未發現阻斷項。")
+            return
+        if summary is None:
+            print("未提供 ARES 摘要，未核對跨頁數據。")
+        errs = audit_attempt(args.target, freeze=args.seal, reports_summary=summary)
+    except (OSError, TypeError, ValueError, KeyError) as exc:
+        sys.exit(f"QA input error: {exc}")
     if errs:
         print("==========================================")
         print(f"[QA GATE FAILED] {len(errs)} violation(s) detected:")

@@ -101,6 +101,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   #ares-brief-nav .ares-nav-secondary:hover { background: #334155; color: #ffffff; }
   #ares-brief-nav .ares-nav-weekly { background: #115e59; color: #99f6e4; border: 1px solid #0d9488; }
   #ares-brief-nav .ares-nav-weekly:hover { background: #0f766e; color: #ffffff; }
+  #ares-brief-nav + header { top: var(--brief-nav-height, 45px); }
+  [id^="sec-"] { scroll-margin-top: calc(var(--brief-sticky-height, 160px) + 12px); }
+  @media screen and (max-width: 1023px) {
+    #ares-brief-nav + header { position: static; }
+  }
   @media print { #ares-brief-nav { display: none !important; } }
 </style>
 <div id="ares-brief-nav">
@@ -170,6 +175,27 @@ TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </header>
 
+  <script>
+    // Wrapped labels and the archive links change the height of the sticky bars.
+    (() => {
+      const nav = document.getElementById('ares-brief-nav');
+      const header = nav.nextElementSibling;
+      const updateOffsets = () => {
+        const style = document.documentElement.style;
+        const navHeight = nav.offsetHeight;
+        const headerHeight = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+        style.setProperty('--brief-nav-height', navHeight + 'px');
+        style.setProperty('--brief-sticky-height', (navHeight + headerHeight) + 'px');
+      };
+      updateOffsets();
+      if ('ResizeObserver' in window) {
+        const bars = new ResizeObserver(updateOffsets);
+        bars.observe(nav);
+        bars.observe(header);
+      }
+      window.addEventListener('resize', updateOffsets);
+    })();
+  </script>
   <!-- Toast -->
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-[#334155] bg-[#111827]/95 px-4 py-3 text-xs font-medium text-slate-100 shadow-2xl backdrop-blur-md">
     <div class="flex items-center gap-2.5">
@@ -221,9 +247,9 @@ TEMPLATE = r"""<!DOCTYPE html>
         <!-- Consensus vs Variant Perception (Edge) -->
         <div id="variantGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="rounded-xl border border-[#334155] bg-[#090e1a]/90 p-4 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span class="text-[11px] font-mono-num font-extrabold uppercase tracking-wider text-slate-400">MARKET CONSENSUS // 市場已定價共識</span>
-              <span id="vpTopicLabel" class="text-[10px] text-slate-500 truncate max-w-[220px]"></span>
+              <span id="vpTopicLabel" class="text-[11px] leading-relaxed text-slate-400 min-w-0 break-words"></span>
             </div>
             <p id="vpConsensusText" class="text-xs text-slate-300 leading-relaxed"></p>
           </div>
@@ -412,7 +438,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer class="border-t border-[#1e293b] py-6 text-center text-[11px] text-slate-500">
-    全球宏觀與產業策略晨報 v2.1（Buy-Side 3-Minute Decision-Forcing Edition）｜產出前經 <code class="text-slate-400">scripts/validate_brief.py</code> 自動化會計比例、配對 R/R 公式與物理極限防呆驗證
+    全球宏觀與產業策略晨報 v2.1（Buy-Side 3-Minute Decision-Forcing Edition）｜檢核工具 <code class="text-slate-400">scripts/validate_brief.py</code>，封存狀態以頁首標示為準
   </footer>
 
   <script>
@@ -462,9 +488,11 @@ TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    function fmtTwdBnToYi(val, decimals = 1, signed = false) {
-      if (val === null || val === undefined || Number.isNaN(Number(val))) return NULL_BADGE;
-      const yi = Number(val) * 10;
+    function fmtTwdYi(sf, field, signed = false) {
+      const decimals = 2;
+      const bn = sf[field + '_twd_bn'];
+      const yi = sf[field + '_twd_yi'] ?? (Number.isFinite(bn) ? bn * 10 : null);
+      if (!Number.isFinite(yi)) return NULL_BADGE;
       const sign = signed && yi > 0 ? '+' : '';
       return `${sign}${yi.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} 億`;
     }
@@ -584,9 +612,13 @@ TEMPLATE = r"""<!DOCTYPE html>
       // Header metadata
       document.getElementById('headerDateBadge').textContent = meta.date || '—';
       const qa = document.getElementById('qaConfidence');
-      const low = data.qa_summary?.confidence_badge === 'LOW_CONFIDENCE';
-      qa.style.color = low ? '#fcd34d' : '#34d399';
-      qa.textContent = low ? '低信心 LOW_CONFIDENCE · ' + data.qa_summary.warnings.length + ' 項警告' : 'QA GATE PASSED ✓';
+      const correction = meta.revision?.mode === 'RETROSPECTIVE_CORRECTION';
+      const verified = !correction && data.audit_hooks?.mode === 'FORWARD' && data.audit_hooks.date === meta.date;
+      const low = verified && data.qa_summary?.confidence_badge === 'LOW_CONFIDENCE';
+      const passed = verified && data.qa_summary?.confidence_badge === 'PASSED';
+      qa.style.color = passed ? '#34d399' : '#fcd34d';
+      qa.textContent = low ? '低信心 LOW_CONFIDENCE · ' + data.qa_summary.warnings.length + ' 項警告'
+        : passed ? 'QA 檢核通過 ✓' : correction ? '回溯修訂 · 未封存，不計入績效' : '未封存，暫不計績效';
       qa.title = low ? data.qa_summary.warnings.join(' · ') : '';
       const policy = data.handoff;
       const badge = document.getElementById('anchorBadge');
@@ -756,7 +788,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         {
           tag: 'INTRADAY CREDIT PULSE',
           title: '即時信用脈衝 (HYG / LQD)',
-          main: cp.hyg_lqd_ratio != null ? `${cp.hyg_lqd_ratio.toFixed(4)} (${cp.zscore_60d}σ)` : `HY OAS ${cp.hy_oas_bps ?? '—'} bps`,
+          main: cp.hyg_lqd_ratio != null ? `${cp.hyg_lqd_ratio.toFixed(4)} (60D Z ${cp.zscore_60d == null ? '—' : cp.zscore_60d + 'σ'})` : `HY OAS ${cp.hy_oas_bps ?? '—'} bps`,
           sub: cp.ma20 != null ? `20MA ${cp.ma20} (${cp.vs_ma20_pct}%)｜HY ${cp.hy_oas_bps} / IG ${cp.ig_oas_bps} bps` : '',
           badge: cp.hyg_lqd_ratio != null && cp.vs_ma20_pct < 0 ? '跌破 20MA 信用趨緊' : '信用平穩',
           tone: cp.tone || 'rose',
@@ -775,10 +807,10 @@ TEMPLATE = r"""<!DOCTYPE html>
           tag: 'STOCK-BOND REGIME',
           title: '股債價格相關 (SPY vs TLT) & 殖利率對照',
           main: rc.spy_vs_tlt_price_20d != null ? `SPY/TLT ${rc.spy_vs_tlt_price_20d > 0 ? '+' : ''}${rc.spy_vs_tlt_price_20d.toFixed(2)} (20D)` : '—',
-          sub: rc.spy_10y_yield_corr_20d != null ? `對應 SPY vs 10Y 殖利率 ${rc.spy_10y_yield_corr_20d > 0 ? '+' : ''}${rc.spy_10y_yield_corr_20d.toFixed(2)}｜60D TLT ${rc.spy_vs_tlt_price_60d}` : '',
-          badge: rc.spy_vs_tlt_price_20d < -0.20 ? '股債負相關：債券避險回歸' : (rc.spy_vs_tlt_price_20d > 0.20 ? '股債正相關：通膨雙殺格局' : '中性脫鉤'),
+          sub: rc.spy_10y_yield_corr_20d != null ? `對應 SPY vs 10Y 殖利率 ${rc.spy_10y_yield_corr_20d > 0 ? '+' : ''}${rc.spy_10y_yield_corr_20d.toFixed(2)}｜60D TLT ${rc.spy_vs_tlt_price_60d ?? '—'}` : '',
+          badge: rc.spy_vs_tlt_price_20d == null ? '資料待確認' : rc.spy_vs_tlt_price_20d < -0.20 ? '股債負相關：債券避險回歸' : (rc.spy_vs_tlt_price_20d > 0.20 ? '股債正相關：通膨雙殺格局' : '中性脫鉤'),
           tone: 'amber',
-          body: '按華爾街慣例以股價對債價 (SPY vs TLT) 定義：相關係數為負 (-0.41)＝「股債負相關」（等同股價與殖利率正相關 +0.52），代表股市回檔時長債發揮避險功能。'
+          body: '20 日報酬相關係數分開看。SPY／TLT 衡量股債價格走勢，SPY／10Y 比較股價與殖利率變動。兩者不必互為相反數。'
         },
         {
           tag: 'INTERNAL BREADTH',
@@ -847,7 +879,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <div class="rounded-lg border border-[#1e293b] bg-[#111827]/90 p-3 space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-white">${escapeHtml(g.indicator)}</span>
-            <span class="rounded px-2 py-0.5 font-mono-num text-[10px] font-bold ${g.met ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${g.met ? '✓ 已觸發' : '未觸發'}</span>
+            <span class="rounded px-2 py-0.5 font-mono-num text-[10px] font-bold ${g.met ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${g.met == null ? '待確認' : (g.met ? '✓ 已觸發' : '未觸發')}</span>
           </div>
           <div class="text-xs text-emerald-300 font-semibold">條件：${escapeHtml(g.rule)}</div>
           <div class="flex flex-wrap justify-between text-[11px] font-mono-num text-slate-400 pt-0.5">
@@ -878,18 +910,19 @@ TEMPLATE = r"""<!DOCTYPE html>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="rounded bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#38bdf8]">${escapeHtml(p.id)}</span>
+              ${p.execution_mode ? `<span class="rounded border border-amber-500/40 px-2 py-1 text-xs font-bold text-amber-300">${p.execution_mode === 'CONDITIONAL_LIMIT' ? '條件限價' : p.execution_mode === 'WATCHLIST_ONLY' ? '僅觀察' : escapeHtml(p.execution_mode)}</span>` : ''}
               <h3 class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p.title)}</h3>
             </div>
             <span class="font-mono-num text-xs font-extrabold ${p.chg_20d_pct >= 0 ? 'text-emerald-400' : 'text-amber-300'}">
-              Ratio ${Number(p.current_ratio).toFixed(3)}x｜20D ${p.chg_20d_pct >= 0 ? '+' : ''}${p.chg_20d_pct}% (${p.zscore_60d > 0 ? '+' : ''}${p.zscore_60d}&sigma;)
+              收盤比值 ${Number.isFinite(p.current_ratio) ? p.current_ratio.toFixed(4) + 'x' : '—'}｜20D 變動 ${Number.isFinite(p.chg_20d_pct) ? (p.chg_20d_pct >= 0 ? '+' : '') + p.chg_20d_pct + '%' : '—'}｜60D Z ${Number.isFinite(p.zscore_60d) ? (p.zscore_60d > 0 ? '+' : '') + p.zscore_60d + 'σ' : '—'}
             </span>
           </div>
           ${p.entry_ratio != null ? `
           <div class="grid grid-cols-4 gap-1.5 rounded-lg border border-slate-800 bg-[#111827] px-2.5 py-1.5 font-mono-num text-[11px]">
-            <div><span class="text-slate-500">進場</span> <strong class="text-sky-300">${Number(p.entry_ratio).toFixed(3)}x</strong></div>
+            <div><span class="text-slate-500">計畫進場</span> <strong class="text-sky-300">${Number(p.entry_ratio).toFixed(4)}x</strong></div>
             <div><span class="text-slate-500">目標</span> <strong class="text-emerald-400">${Number(p.target_ratio).toFixed(3)}x</strong></div>
             <div><span class="text-slate-500">停損</span> <strong class="text-rose-400">${Number(p.stop_ratio).toFixed(3)}x</strong></div>
-            <div><span class="text-slate-500">公式 R/R</span> <strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
+            <div><span class="text-slate-500">計畫 R/R</span> <strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
           </div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 px-3 py-2">
@@ -917,7 +950,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       }
       if (pairsChart) { pairsChart.destroy(); pairsChart = null; }
       const canvas = document.getElementById('pairsSparkChart');
-      if (!canvas || !pairs.length) return;
+      if (!canvas || !pairs.length || typeof Chart === 'undefined') return;
       const maxLen = Math.max(...pairs.map(p => (p.sparkline_20d || []).length));
       const labels = Array.from({ length: maxLen }, (_, i) => `T-${maxLen - 1 - i === 0 ? 'Now' : maxLen - 1 - i}`);
       const palette = ['#38bdf8', '#10b981', '#f59e0b'];
@@ -957,19 +990,27 @@ TEMPLATE = r"""<!DOCTYPE html>
       // Appendix A: Taiwan Raw Spot/Futures & Catalysts
       const sf = (data.taiwan_market_and_bottom_checklist || {}).spot_and_futures || {};
       const twItems = [
-        { k: '上市成交額', v: fmtTwdBnToYi(sf.twse_turnover_twd_bn, 1) },
-        { k: '上櫃成交額', v: fmtTwdBnToYi(sf.tpex_turnover_twd_bn, 1) },
-        { k: '上市外資買賣超', v: fmtTwdBnToYi(sf.twse_foreign_net_twd_bn, 2, true) },
-        { k: '上市三大法人', v: fmtTwdBnToYi(sf.twse_inst_net_twd_bn, 2, true) },
-        { k: '上市自營避險', v: fmtTwdBnToYi(sf.twse_dealer_hedge_twd_bn, 2, true) },
-        { k: '上櫃外資買賣超', v: fmtTwdBnToYi(sf.tpex_foreign_net_twd_bn, 2, true) },
-        { k: '上市融資變動', v: fmtTwdBnToYi(sf.margin_balance_chg_twd_bn, 2, true) },
+        { k: '上市成交額', v: fmtTwdYi(sf, 'twse_turnover') },
+        { k: '上櫃成交額', v: fmtTwdYi(sf, 'tpex_turnover') },
+        { k: '上市外資買賣超', v: fmtTwdYi(sf, 'twse_foreign_net', true) },
+        { k: sf.institution_revision ? '上市三大法人（初報）' : '上市三大法人', v: fmtTwdYi(sf, 'twse_inst_net', true) },
+        { k: '上市自營避險', v: fmtTwdYi(sf, 'twse_dealer_hedge', true) },
+        { k: '上櫃外資買賣超', v: fmtTwdYi(sf, 'tpex_foreign_net', true) },
+        { k: '上市融資變動', v: fmtTwdYi(sf, 'margin_balance_chg', true) },
         { k: '台指日盤價差', v: sf.txf_day_spread != null ? `${sf.txf_day_spread > 0 ? '+' : ''}${sf.txf_day_spread} 點` : NULL_BADGE },
         { k: '外資期貨淨未平倉', v: sf.foreign_txf_net_oi != null ? `${sf.foreign_txf_net_oi.toLocaleString()} 口` : NULL_BADGE },
         { k: '全市場 TX 總未平倉', v: sf.total_txf_oi != null ? `${sf.total_txf_oi.toLocaleString()} 口` : NULL_BADGE },
         { k: '選擇權 P/C (OI)', v: sf.options_pc_ratio_oi_pct != null ? `${sf.options_pc_ratio_oi_pct}%` : NULL_BADGE },
         { k: 'USD/TWD 收盤', v: sf.usd_twd_close != null ? `${Number(sf.usd_twd_close).toFixed(3)}` : NULL_BADGE }
       ];
+      const rollover = sf.foreign_txf_rollover;
+      if (rollover) {
+        for (const field of ['expiring','next']) {
+          const net = rollover[field + '_net_oi'];
+          twItems.push({k: (rollover[field + '_contract'] || '分月') + ' 外資淨部位',
+            v: Number.isInteger(net) ? net.toLocaleString('en-US') + ' 口' : '缺分月資料，待確認'});
+        }
+      }
       document.getElementById('appTwKpiGrid').innerHTML = twItems.map(i => `
         <div class="rounded-lg border border-[#1e293b] bg-[#090e1a] p-2.5">
           <div class="text-[10px] text-slate-400">${escapeHtml(i.k)}</div>
@@ -1160,8 +1201,14 @@ def render_pages(data, *, weekly="20261212.html"):
         out = TEMPLATE
         out = out.replace("__ANCHOR_STATUS__",escape(data.get("handoff",{}).get("status","")))
         warnings = data.get("qa_summary",{}).get("warnings",[])
-        out = out.replace("__QA_COLOR__", "#fcd34d" if warnings else "#34d399")
-        out = out.replace("__QA_TEXT__", f"低信心 LOW_CONFIDENCE · {len(warnings)} 項警告" if warnings else "QA GATE PASSED ✓")
+        hooks = data.get("audit_hooks") or {}
+        correction = meta.get("revision",{}).get("mode") == "RETROSPECTIVE_CORRECTION"
+        verified = not correction and hooks.get("mode")=="FORWARD" and hooks.get("date")==date_str
+        badge = data.get("qa_summary",{}).get("confidence_badge") if verified else None
+        qa_text = {"PASSED":"QA 檢核通過 ✓", "LOW_CONFIDENCE":f"低信心 LOW_CONFIDENCE · {len(warnings)} 項警告"}
+        out = out.replace("__QA_COLOR__", "#34d399" if badge=="PASSED" else "#fcd34d")
+        unsealed = "回溯修訂 · 未封存，不計入績效" if correction else "未封存，暫不計績效"
+        out = out.replace("__QA_TEXT__", qa_text.get(badge,unsealed))
         out = out.replace("__DATE__", date_str)
         out = out.replace("__CUTOFF__", meta["cutoff_taipei"])
         out = out.replace("__US_DATE__", meta["us_trade_date"])

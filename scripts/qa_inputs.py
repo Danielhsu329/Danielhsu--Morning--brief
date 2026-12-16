@@ -44,6 +44,8 @@ def capture(data, quant):
     evidence = dict(date=meta["date"], source=quant["meta"]["fetched_at"], price_session="REGULAR",
                     spot_prices={}, sample_days={})
     tickers = {r[k+"_leg"].split()[0] for r in data["tactical_v2"][BLOCK4] for k in ("long","short")}
+    if any(metric_key(r)=="tsm_adr_premium" for r in data["tactical_v2"][BLOCK1]["alerts"]):
+        tickers.update({"TSM","2330.TW"})
     # Retain collector evidence when the daily overlay has removed a closed position.
     tickers.update(data.get("qa_inputs",{}).get("spot_prices",{}))
     for symbol in sorted(tickers | {"SPY","QQQ"}):
@@ -63,6 +65,10 @@ def capture(data, quant):
             field = "tw_trade_date" if key.startswith("pair_tw_") else "us_trade_date"
             if row.get("date") == meta[field]:
                 evidence["sample_days"][key] = row["sample_days"]
+    adr = indicators.get("tsm_adr_premium") or {}
+    if adr.get("date") == meta["us_trade_date"] == meta["tw_trade_date"] and adr.get("fx_source"):
+        evidence["tsm_adr_premium"] = {key:adr.get(key) for key in
+            ("date", "fx_source", "usdtwd", "mean_60d_pct", "zscore_60d")}
     credit = indicators.get("credit_pulse_hyg_lqd",{})
     if credit.get("date")==meta["us_trade_date"]:
         for n in (20,60):
@@ -119,9 +125,24 @@ def chip_rows(snapshot,limit=THRESHOLD):
     return rows
 
 
+def z_counts(signals, threshold):
+    counts = {}
+    for row in signals:
+        z = row.get("zscore",row.get("z_score"))
+        if z is None or abs(z) < threshold:
+            continue
+        group = row.get("series_type") or row.get("z_window") or "未分類"
+        if group == "STRUCTURAL":
+            group = "結構警戒"
+        counts[group] = counts.get(group,0) + 1
+    return counts
+
+
 def prepare_chips(data, snapshot,limit=THRESHOLD):
     block = data["tactical_v2"][BLOCK1]
     others = [r for r in block["alerts"] if metric_key(r) not in KEYS.values()]
     block["alerts"] = others + list(chip_rows(snapshot,limit).values())
-    total = sum(r.get("zscore") is not None and abs(r["zscore"]) >= limit for r in block["alerts"])
-    block["summary"] = f"共 {total} 項指標達到 |Z| ≥ {limit}σ。外資台指期水位與單日變化分列。"
+    counts = z_counts(block["alerts"],limit)
+    detail = "、".join(f"{label} {count} 項" for label,count in counts.items())
+    split = f"（{detail}）" if detail else ""
+    block["summary"] = f"共 {sum(counts.values())} 項指標達到 |Z| ≥ {limit}σ{split}。外資台指期水位與單日變化分列。"

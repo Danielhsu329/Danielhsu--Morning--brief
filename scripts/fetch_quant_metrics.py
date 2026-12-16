@@ -158,6 +158,22 @@ def zscore(series_vals: list[float], window: int = 60, min_n: int = 12) -> float
     return round((sub[-1] - mu) / sd, 2)
 
 
+def adr_history(series):
+    """Like-for-like Yahoo observations only. Never carry a later FX fix backwards."""
+    adr, tw, fx = (dict(series.get(k, [])) for k in ("TSM", "2330.TW", "TWD=X"))
+    days = sorted(day for day in adr.keys() & tw.keys() & fx.keys()
+                  if all(type(x) in (float, int) and math.isfinite(x) and x > 0
+                         for x in (adr[day], tw[day], fx[day])))
+    if not days:
+        return None
+    day = days[-1]
+    window = [(adr[d] * fx[d] / (5 * tw[d]) - 1) * 100 for d in days[-60:]]
+    return dict(date=day, tsm_adr_usd=round(adr[day], 2), tw2330_twd=round(tw[day], 2),
+                usdtwd=round(fx[day], 3), fx_source="TWD=X", premium_pct=round(window[-1], 2),
+                mean_60d_pct=round(statistics.mean(window), 2) if len(window) == 60 else None,
+                zscore_60d=zscore(window, 60, min_n=60), sample_days=len(window))
+
+
 def credit_metrics(record,threshold):
     """Both windows end at the same aligned close. Never promote a partial 60D sample."""
     rows = []
@@ -363,26 +379,9 @@ def collect(directory, *, now=None, min_dte=0, extra_symbols=(), cache_path=None
             }
 
     # 5. TSM ADR Premium & TWII Technicals
-    if "TSM" in series and "2330.TW" in series and "TWD=X" in series:
-        m_2330 = dict(series["2330.TW"])
-        m_fx = dict(series["TWD=X"])
-        last_fx = series["TWD=X"][-1][1]
-        prems = [
-            (d, (((adr * m_fx.get(d, last_fx)) / 5.0) / m_2330[d] - 1.0) * 100.0)
-            for d, adr in series["TSM"] if d in m_2330
-        ]
-        if prems:
-            pvals = [v for _, v in prems]
-            metrics["indicators"]["tsm_adr_premium"] = {
-                "date": prems[-1][0],
-                "tsm_adr_usd": round(series["TSM"][-1][1], 2),
-                "tw2330_twd": round(series["2330.TW"][-1][1], 2),
-                "usdtwd": round(last_fx, 3),
-                "premium_pct": round(pvals[-1], 2),
-                "mean_60d_pct": round(statistics.mean(pvals[-60:]), 2),
-                "zscore_60d": zscore(pvals, 60),
-                "sample_days": len(z_window(pvals)),
-            }
+    adr = adr_history(series)
+    if adr is not None:
+        metrics["indicators"]["tsm_adr_premium"] = adr
 
     if "^TWII" in series:
         twii_vals = [v for _, v in series["^TWII"]]

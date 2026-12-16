@@ -90,8 +90,25 @@ def fixture():
     meta["date"] = "2026-12-16"
     tv[BLOCK1]["alerts"] = [r for r in tv[BLOCK1]["alerts"] if r["z_window"] != "結構警戒"]
     prices, n = e["spot_prices"],e["sample_days"]
+    # Build an unsigned forward candidate. The source backfill predates the v2.1 fields.
+    prices.update({"TSM":323.20, "2330.TW":2050.0})
+    adr = next(r for r in tv[BLOCK1]["alerts"] if "TSM ADR" in r["metric"])
+    adr.update(adr_usd=323.20, tw2330_close=2050.0, implied_twd=2135.71, premium_pct=4.18,
+               current_display="+4.18% (折合 NT$2,135.71)", signal="溢價 +4.18%")
+    for p in tv[BLOCK4]:
+        p.update(execution_mode="CONDITIONAL_LIMIT", trade_execution="門檻觸發後才評估限價，確認借券。")
+    gate = tv[BLOCK3]["hard_triggers"]["add_risk_gates"][-1]
+    data["taiwan_market_and_bottom_checklist"]["spot_and_futures"]["foreign_txf_rollover"] = {
+        "next_contract":"2027-01", "next_net_oi":-80000}
+    gate.update(foreign_oi_threshold=-75000, rule="新倉淨部位 > -75,000 口", met=False,
+                current="-80,000 口",distance="未觸發")
+    for row in data["taiwan_market_and_bottom_checklist"]["bottom_signals"]:
+        if "外資期貨" in row["signal"]:
+            row.update(target_gate="新倉淨空單 < 75,000 口")
     us, tw = meta["us_trade_date"],meta["tw_trade_date"]
     ind = {k:dict(sample_days=v,date=tw if k.startswith("pair_tw") else us) for k,v in n.items()}
+    data["taiwan_market_and_bottom_checklist"]["spot_and_futures"]["usd_twd_source"] = "synthetic-fx"
+    ind["tsm_adr_premium"].update(fx_source="synthetic-fx", usdtwd=33.04, zscore_60d=adr["zscore"])
     ind["vix_term_structure"]["vix"] = 20
     sessions = chip_history(date.fromisoformat(tw))
     snapshot = chips.summarize(sessions,datetime.fromisoformat("2026-12-16T08:00:00+08:00"))

@@ -103,9 +103,15 @@ def bind_forward(data, plan, anchor=None):
 
 def redlines(tv):
     gates = tv[BLOCK3]["hard_triggers"]
-    return [{"id": g["indicator"], "triggered": g[flag], "rule": g["rule"]}
-            for name, flag in (("add_risk_gates", "met"), ("stop_hedge_gates", "triggered"))
-            for g in gates[name]]
+    rows = []
+    for name, flag in (("add_risk_gates", "met"), ("stop_hedge_gates", "triggered")):
+        for g in gates[name]:
+            row = {"id": g["indicator"], "triggered": g[flag], "rule": g["rule"]}
+            # A pending rollover is retained, never treated as a pass or a failed trade.
+            if flag == "met" and g[flag] is None and type(g.get("foreign_oi_threshold")) is int:
+                row.update(status="PENDING", reason=g.get("distance") or g.get("current") or "新倉條件待確認")
+            rows.append(row)
+    return rows
 
 
 def dec15(data):
@@ -201,7 +207,9 @@ def verify_hooks(data):
     threshold = h.get("weekly_anchor",{}).get("post_mortem_overrides",{}).get("zscore_alert_threshold",1.5)
     if h["z_signals"] != alerts(tv,threshold) or h["redlines"] != redlines(tv):
         raise ValueError("discipline hooks diverged from brief")
-    if any(type(r["triggered"]) is not bool for r in h["redlines"]):
+    if any(type(r["triggered"]) is not bool
+           and not (r["triggered"] is None and r.get("status") == "PENDING" and r.get("reason"))
+           for r in h["redlines"]):
         raise ValueError("trigger must be boolean")
 
 
