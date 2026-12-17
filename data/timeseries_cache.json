@@ -1,7 +1,7 @@
 {
   "meta": {
-    "fetched_at": "2026-12-16 08:30:03",
-    "tw_cutoff": "2026-12-15",
+    "fetched_at": "2026-12-17 08:30:03",
+    "tw_cutoff": "2026-12-16",
     "sources_ok": [
       "yahoo:^VIX(130)",
       "yahoo:^VIX3M(127)",
@@ -12,7 +12,7 @@
       "yahoo:LQD(127)",
       "yahoo:TLT(127)",
       "yahoo:^SOX(127)",
-      "yahoo:^GSPC(127)",
+      "yahoo:^GSPC(126)",
       "yahoo:^TNX(128)",
       "yahoo:TSM(127)",
       "yahoo:2330.TW(126)",
@@ -27,18 +27,14 @@
       "yahoo:3017.TW(126)",
       "yahoo:2345.TW(126)",
       "yahoo:6669.TW(126)",
-      "twse_flows(71d)",
-      "taifex:TXF_OI(63d)",
-      "taifex:TOTAL_TX_OI(128090)"
+      "twse_flows(65d)",
+      "taifex:TXF_OI(65d)",
+      "taifex:TOTAL_TX_OI(131427)"
     ],
     "errors": {}
   },
   "yahoo": {
     "^VIX": [
-      [
-        "2026-06-15",
-        16.200000762939453
-      ],
       [
         "2026-06-16",
         16.40999984741211
@@ -553,14 +549,14 @@
       ],
       [
         "2026-12-15",
-        25.4
+        25.399999618530273
+      ],
+      [
+        "2026-12-16",
+        23.77
       ]
     ],
     "^VIX3M": [
-      [
-        "2026-06-16",
-        19.530000686645508
-      ],
       [
         "2026-06-17",
         20.6200008392334
@@ -1063,14 +1059,14 @@
       ],
       [
         "2026-12-15",
-        25.83
+        25.829999923706055
+      ],
+      [
+        "2026-12-16",
+        24.51
       ]
     ],
     "SPY": [
-      [
-        "2026-06-16",
-        750.3300170898438
-      ],
       [
         "2026-06-17",
         740.9600219726562
@@ -1573,14 +1569,14 @@
       ],
       [
         "2026-12-15",
-        688.57
+        688.5700073242188
+      ],
+      [
+        "2026-12-16",
+        696.15
       ]
     ],
     "QQQ": [
-      [
-        "2026-06-16",
-        729.8599853515625
-      ],
       [
         "2026-06-17",
         722.510009765625
@@ -2083,14 +2079,14 @@
       ],
       [
         "2026-12-15",
-        626.53
+        626.530029296875
+      ],
+      [
+        "2026-12-16",
+        638.94
       ]
     ],
     "RSP": [
-      [
-        "2026-06-16",
-        212.1699981689453
-      ],
       [
         "2026-06-17",
         208.99000549316406
@@ -2593,14 +2589,14 @@
       ],
       [
         "2026-12-15",
-        207.44
+        207.44000244140625
+      ],
+      [
+        "2026-12-16",
+        208.96
       ]
     ],
     "HYG": [
-      [
-        "2026-06-16",
-        80.02999877929688
-      ],
       [
         "2026-06-17",
         79.7300033569336
@@ -3103,14 +3099,14 @@
       ],
       [
         "2026-12-15",
-        76.07
+        76.06999969482422
+      ],
+      [
+        "2026-12-16",
+        76.08
       ]
     ],
     "LQD": [
-      [
-        "2026-06-16",
-        109.12000274658203
-      ],
       [
         "2026-06-17",
         108.7699966430664
@@ -3613,14 +3609,14 @@
       ],
       [
         "2026-12-15",
-        104.07
+        104.06999969482422
+      ],
+      [
+        "2026-12-16",
+        103.65
       ]
     ],
     "TLT": [
-      [
-        "2026-06-16",
-        86.19000244140625
-      ],
       [
         "2026-06-17",
         86.33000183105469
@@ -4123,14 +4119,14 @@
       ],
       [
         "2026-12-15",
-        82.33
+        82.33000183105469
+      ],
+      [
+        "2026-12-16",
+        81.64
       ]
     ],
     "^SOX": [
-      [
-        "2026-06-16",
-        13294.2197265625
-      ],
       [
         "2026-06-17",
         13477.0703125
@@ -4633,14 +4629,14 @@
       ],
       [
         "2026-12-15",
-        8840.187
+        8840.1904296875
+      ],
+      [
+        "2026-12-16",
+        9369.93
       ]
     ],
     "^GSPC": [
-      [
-        "2026-06-16",
-        7511.35009765625
-      ],
       [
         "2026-06-17",
         7420.10009765625
@@ -5148,10 +5144,6 @@
     ],
     "^TNX": [
       [
-        "2026-06-15",
-        4.468999862670898
-      ],
-      [
         "2026-06-16",
         4.427999973297119
       ],
@@ -5657,14 +5649,14 @@
       ],
       [
         "2026-12-15",
-        4.839
+        4.839000225067139
+      ],
+      [
+        "2026-12-16",
+        4.895
       ]
     ],
     "TSM": [
-      [
-        "2026-06-16",
-        425.8299865722656
-      ],
       [
         "2026-06-17",
         432.1499938964844
@@ -6167,14 +6159,14 @@
       ],
       [
         "2026-12-15",
-        317.41
+        317.4100036621094
+      ],
+      [
+        "2026-12-16",
+        333.4
       ]
     ],
     "2330.TW": [
-      [
-        "2026-06-15",
-        2375.0
-      ],
       [
         "2026-06-16",
         2400.0
@@ -6674,13 +6666,13 @@
       [
         "2026-12-15",
         2000.0
+      ],
+      [
+        "2026-12-16",
+        2020.0
       ]
     ],
     "^TWII": [
-      [
-        "2026-06-15",
-        45396.98828125
-      ],
       [
         "2026-06-16",
         45809.19140625
@@ -7175,14 +7167,14 @@
       ],
       [
         "2026-12-15",
-        36102.06
+        36102.05859375
+      ],
+      [
+        "2026-12-16",
+        36866.52
       ]
     ],
     "TWD=X": [
-      [
-        "2026-06-15",
-        31.518600463867188
-      ],
       [
         "2026-06-16",
         31.563899993896484
@@ -7705,14 +7697,14 @@
       ],
       [
         "2026-12-16",
-        33.111000061035156
+        33.10390090942383
+      ],
+      [
+        "2026-12-17",
+        33.0629997253418
       ]
     ],
     "AVGO": [
-      [
-        "2026-06-16",
-        376.7099914550781
-      ],
       [
         "2026-06-17",
         392.8999938964844
@@ -8215,14 +8207,14 @@
       ],
       [
         "2026-12-15",
-        349.95
+        349.95001220703125
+      ],
+      [
+        "2026-12-16",
+        360.68
       ]
     ],
     "NVDA": [
-      [
-        "2026-06-16",
-        207.41000366210938
-      ],
       [
         "2026-06-17",
         204.64999389648438
@@ -8725,14 +8717,14 @@
       ],
       [
         "2026-12-15",
-        119.22
+        119.22000122070312
+      ],
+      [
+        "2026-12-16",
+        123.28
       ]
     ],
     "ORCL": [
-      [
-        "2026-06-16",
-        188.3300018310547
-      ],
       [
         "2026-06-17",
         183.52999877929688
@@ -9235,14 +9227,14 @@
       ],
       [
         "2026-12-15",
-        108.32
+        108.31999969482422
+      ],
+      [
+        "2026-12-16",
+        112.42
       ]
     ],
     "MSFT": [
-      [
-        "2026-06-16",
-        393.8299865722656
-      ],
       [
         "2026-06-17",
         378.9100036621094
@@ -9745,14 +9737,14 @@
       ],
       [
         "2026-12-15",
-        422.28
+        422.2799987792969
+      ],
+      [
+        "2026-12-16",
+        422.29
       ]
     ],
     "GOOGL": [
-      [
-        "2026-06-16",
-        373.25
-      ],
       [
         "2026-06-17",
         363.7900085449219
@@ -10255,14 +10247,14 @@
       ],
       [
         "2026-12-15",
-        262.57
+        262.57000732421875
+      ],
+      [
+        "2026-12-16",
+        266.0
       ]
     ],
     "META": [
-      [
-        "2026-06-16",
-        600.2100219726562
-      ],
       [
         "2026-06-17",
         567.5800170898438
@@ -10765,14 +10757,14 @@
       ],
       [
         "2026-12-15",
-        657.72
+        657.719970703125
+      ],
+      [
+        "2026-12-16",
+        677.91
       ]
     ],
     "3017.TW": [
-      [
-        "2026-06-15",
-        2410.0
-      ],
       [
         "2026-06-16",
         2370.0
@@ -11272,13 +11264,13 @@
       [
         "2026-12-15",
         2205.0
+      ],
+      [
+        "2026-12-16",
+        2360.0
       ]
     ],
     "2345.TW": [
-      [
-        "2026-06-15",
-        2430.0
-      ],
       [
         "2026-06-16",
         2520.0
@@ -11778,13 +11770,13 @@
       [
         "2026-12-15",
         1585.0
+      ],
+      [
+        "2026-12-16",
+        1700.0
       ]
     ],
     "6669.TW": [
-      [
-        "2026-06-15",
-        1642.7547607421875
-      ],
       [
         "2026-06-16",
         1636.0496826171875
@@ -12284,452 +12276,492 @@
       [
         "2026-12-15",
         1370.0
+      ],
+      [
+        "2026-12-16",
+        1505.0
       ]
     ]
   },
   "tw_flows": [
     {
-      "date": "2026-09-01",
-      "twse_turnover_yi": 11875.72,
-      "foreign_net_yi": 267.08,
-      "source": "twse+finmind"
-    },
-    {
-      "date": "2026-09-02",
-      "twse_turnover_yi": 9765.0,
-      "foreign_net_yi": -913.55,
-      "source": "twse+finmind"
-    },
-    {
-      "date": "2026-09-03",
-      "twse_turnover_yi": 9932.62,
-      "foreign_net_yi": -481.46,
-      "source": "twse+finmind"
-    },
-    {
-      "date": "2026-09-04",
-      "twse_turnover_yi": 8582.45,
-      "foreign_net_yi": 562.13,
-      "source": "twse+finmind"
-    },
-    {
-      "date": "2026-09-07",
-      "twse_turnover_yi": 9979.45,
-      "foreign_net_yi": 883.08,
-      "source": "twse+finmind"
-    },
-    {
-      "date": "2026-09-08",
-      "twse_turnover_yi": 9226.58,
-      "foreign_net_yi": 132.69,
-      "source": "twse+finmind"
-    },
-    {
-      "date": "2026-09-09",
-      "twse_turnover_yi": 8159.77,
-      "foreign_net_yi": 209.24,
-      "source": "twse+finmind"
-    },
-    {
       "date": "2026-09-10",
       "twse_turnover_yi": 7507.43,
       "foreign_net_yi": -383.34,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -83918,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-11",
       "twse_turnover_yi": 7622.45,
       "foreign_net_yi": -892.7,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -85067,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-14",
       "twse_turnover_yi": 6653.16,
       "foreign_net_yi": -369.64,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -82658,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-15",
       "twse_turnover_yi": 6347.07,
       "foreign_net_yi": -626.99,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -83223,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-16",
       "twse_turnover_yi": 6759.7,
       "foreign_net_yi": -179.8,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -76351,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-17",
       "twse_turnover_yi": 8666.19,
       "foreign_net_yi": 121.85,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -78674,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-18",
       "twse_turnover_yi": 11423.22,
       "foreign_net_yi": 869.94,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -76110,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-21",
       "twse_turnover_yi": 8668.18,
       "foreign_net_yi": 204.79,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -74081,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-22",
       "twse_turnover_yi": 10787.76,
       "foreign_net_yi": 453.21,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -75568,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-23",
       "twse_turnover_yi": 8946.51,
       "foreign_net_yi": 373.13,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -76084,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-24",
       "twse_turnover_yi": 7755.91,
       "foreign_net_yi": -329.65,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -77031,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-29",
       "twse_turnover_yi": 8361.45,
       "foreign_net_yi": -625.83,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -79029,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-09-30",
       "twse_turnover_yi": 9214.93,
       "foreign_net_yi": 308.57,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -78151,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-01",
       "twse_turnover_yi": 8740.46,
       "foreign_net_yi": 219.37,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -79554,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-02",
       "twse_turnover_yi": 9382.22,
       "foreign_net_yi": 26.22,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -80304,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-05",
       "twse_turnover_yi": 12110.41,
       "foreign_net_yi": 718.97,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -77004,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-06",
       "twse_turnover_yi": 10262.05,
       "foreign_net_yi": -66.57,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -79517,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-07",
       "twse_turnover_yi": 9862.8,
       "foreign_net_yi": -130.44,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -79101,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-08",
       "twse_turnover_yi": 9245.09,
       "foreign_net_yi": -758.52,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -83194,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-12",
       "twse_turnover_yi": 8945.22,
       "foreign_net_yi": -521.98,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -82806,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-13",
       "twse_turnover_yi": 12018.61,
       "foreign_net_yi": -1652.91,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -87239,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-14",
       "twse_turnover_yi": 9781.37,
       "foreign_net_yi": -200.37,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -86814,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-15",
       "twse_turnover_yi": 14357.55,
       "foreign_net_yi": -3025.55,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -97582,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-16",
       "twse_turnover_yi": 9938.15,
       "foreign_net_yi": -461.47,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -93675,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-19",
       "twse_turnover_yi": 8667.12,
       "foreign_net_yi": -767.43,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -91145,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-20",
       "twse_turnover_yi": 8029.47,
       "foreign_net_yi": -795.4,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -89748,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-21",
       "twse_turnover_yi": 8746.14,
       "foreign_net_yi": 22.39,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -86072,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-22",
       "twse_turnover_yi": 9334.37,
       "foreign_net_yi": -815.82,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -87297,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-27",
       "twse_turnover_yi": 10316.84,
       "foreign_net_yi": -80.39,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -86043,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-28",
       "twse_turnover_yi": 7503.41,
       "foreign_net_yi": 159.57,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -84917,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-29",
       "twse_turnover_yi": 8238.13,
       "foreign_net_yi": -688.15,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -89522,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-10-30",
       "twse_turnover_yi": 9396.05,
       "foreign_net_yi": -1124.67,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -92241,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-02",
       "twse_turnover_yi": 7996.88,
       "foreign_net_yi": -735.21,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -89379,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-03",
       "twse_turnover_yi": 10020.36,
       "foreign_net_yi": -1073.07,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -91812,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-04",
       "twse_turnover_yi": 11769.3,
       "foreign_net_yi": -1499.0,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -93647,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-05",
       "twse_turnover_yi": 9870.99,
       "foreign_net_yi": -1024.61,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -95651,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-06",
       "twse_turnover_yi": 13210.72,
       "foreign_net_yi": -911.88,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -99930,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-09",
       "twse_turnover_yi": 8770.26,
       "foreign_net_yi": -900.56,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -101771,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-10",
       "twse_turnover_yi": 10340.12,
       "foreign_net_yi": -341.17,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -103473,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-11",
       "twse_turnover_yi": 8762.95,
       "foreign_net_yi": -7.66,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -104271,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-12",
       "twse_turnover_yi": 10568.42,
       "foreign_net_yi": -6.85,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -99573,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-13",
       "twse_turnover_yi": 9515.8,
       "foreign_net_yi": 288.37,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -100870,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-16",
       "twse_turnover_yi": 9031.15,
       "foreign_net_yi": -701.89,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -96787,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-17",
       "twse_turnover_yi": 10128.68,
       "foreign_net_yi": -380.94,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -97896,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-18",
       "twse_turnover_yi": 10751.74,
       "foreign_net_yi": -765.64,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -99438,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-19",
       "twse_turnover_yi": 9429.89,
       "foreign_net_yi": -243.12,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -99219,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-20",
       "twse_turnover_yi": 9353.1,
       "foreign_net_yi": -95.11,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -97863,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-23",
       "twse_turnover_yi": 11137.43,
       "foreign_net_yi": -289.48,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -103432,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-24",
       "twse_turnover_yi": 4325.6,
       "foreign_net_yi": -503.9,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -103182,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-25",
       "twse_turnover_yi": 12297.62,
       "foreign_net_yi": -1236.55,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -105709,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-26",
-      "twse_turnover_yi": 8174.7,
-      "foreign_net_yi": -492.0,
+      "twse_turnover_yi": 8453.37,
+      "foreign_net_yi": -491.81,
       "foreign_txf_net_oi": -106275,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-27",
-      "twse_turnover_yi": 6660.7,
-      "foreign_net_yi": -296.3,
+      "twse_turnover_yi": 6946.61,
+      "foreign_net_yi": -296.28,
       "foreign_txf_net_oi": -107503,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-11-30",
-      "twse_turnover_yi": 9956.0,
-      "foreign_net_yi": 342.9,
+      "twse_turnover_yi": 10444.33,
+      "foreign_net_yi": 342.55,
       "foreign_txf_net_oi": -109983,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-01",
-      "twse_turnover_yi": 10428.3,
-      "foreign_net_yi": 17.0,
+      "twse_turnover_yi": 10428.33,
+      "foreign_net_yi": 17.61,
       "foreign_txf_net_oi": -110584,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-02",
-      "twse_turnover_yi": 10199.0,
-      "foreign_net_yi": -2.7,
+      "twse_turnover_yi": 10224.53,
+      "foreign_net_yi": -2.67,
       "foreign_txf_net_oi": -108075,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-03",
-      "twse_turnover_yi": 7592.3,
-      "foreign_net_yi": 363.2,
+      "twse_turnover_yi": 7834.12,
+      "foreign_net_yi": 343.77,
       "foreign_txf_net_oi": -106688,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-04",
-      "twse_turnover_yi": 8507.7,
-      "foreign_net_yi": -412.2,
+      "twse_turnover_yi": 8833.72,
+      "foreign_net_yi": -412.18,
       "foreign_txf_net_oi": -103586,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-07",
-      "twse_turnover_yi": 6606.4,
-      "foreign_net_yi": -107.1,
+      "twse_turnover_yi": 6914.08,
+      "foreign_net_yi": -107.07,
       "foreign_txf_net_oi": -96978,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-08",
-      "twse_turnover_yi": 6077.1,
-      "foreign_net_yi": -249.5,
+      "twse_turnover_yi": 6299.35,
+      "foreign_net_yi": -249.46,
       "foreign_txf_net_oi": -97085,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-09",
-      "twse_turnover_yi": 5395.3,
-      "foreign_net_yi": -357.3,
+      "twse_turnover_yi": 5667.31,
+      "foreign_net_yi": -357.31,
       "foreign_txf_net_oi": -97463,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-10",
-      "twse_turnover_yi": 5825.1,
-      "foreign_net_yi": -83.0,
+      "twse_turnover_yi": 6063.75,
+      "foreign_net_yi": -82.98,
       "foreign_txf_net_oi": -100001,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-11",
-      "twse_turnover_yi": 5761.7,
-      "foreign_net_yi": -501.9,
+      "twse_turnover_yi": 6196.79,
+      "foreign_net_yi": -501.88,
       "foreign_txf_net_oi": -96653,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-14",
-      "twse_turnover_yi": 6153.7,
-      "foreign_net_yi": 249.1,
+      "twse_turnover_yi": 6390.77,
+      "foreign_net_yi": 249.07,
       "foreign_txf_net_oi": -91932,
-      "source": "local_verified"
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     },
     {
       "date": "2026-12-15",
       "twse_turnover_yi": 6280.26,
       "foreign_net_yi": -89.77,
-      "source": "twse+finmind"
+      "foreign_txf_net_oi": -93429,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
+    },
+    {
+      "date": "2026-12-16",
+      "twse_turnover_yi": 8955.45,
+      "foreign_net_yi": 0.56,
+      "foreign_txf_net_oi": -99571,
+      "source": "TWSE FMTQIK + BFI82U / TAIFEX"
     }
   ],
   "taifex_60d": {
+    "total_tx_oi_latest": 131427,
+    "total_tx_oi_date": "2026-12-16",
+    "total_tx_oi_by_date": {
+      "2026-12-01": 135548,
+      "2026-12-02": 132002,
+      "2026-12-03": 132874,
+      "2026-12-04": 129115,
+      "2026-12-07": 127321,
+      "2026-12-08": 127763,
+      "2026-12-09": 128449,
+      "2026-12-10": 129261,
+      "2026-12-11": 129546,
+      "2026-12-14": 129559,
+      "2026-12-15": 128090,
+      "2026-12-16": 131427
+    },
     "foreign_net_oi_series": [
+      [
+        "2026-09-10",
+        -83918
+      ],
       [
         "2026-09-11",
         -85067
@@ -12981,22 +13013,11 @@
       [
         "2026-12-15",
         -93429
+      ],
+      [
+        "2026-12-16",
+        -99571
       ]
-    ],
-    "total_tx_oi_latest": 128090,
-    "total_tx_oi_date": "2026-12-15",
-    "total_tx_oi_by_date": {
-      "2026-12-01": 135548,
-      "2026-12-02": 132002,
-      "2026-12-03": 132874,
-      "2026-12-04": 129115,
-      "2026-12-07": 127321,
-      "2026-12-08": 127763,
-      "2026-12-09": 128449,
-      "2026-12-10": 129261,
-      "2026-12-11": 129546,
-      "2026-12-14": 129559,
-      "2026-12-15": 128090
-    }
+    ]
   }
 }
