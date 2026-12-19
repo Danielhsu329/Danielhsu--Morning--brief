@@ -1233,7 +1233,7 @@
           "chg_bps": -20,
           "status": "🟡 警戒邊緣 (<400)"
         },
-        "vix_vix3m_ratio": 0.857
+        "vix_vix3m_ratio": 0.941
       },
       "foreign_intent_matrix": {
         "foreign_txf_net_oi": -104631,
@@ -1251,7 +1251,9 @@
           "note": "還券 18.37 萬張 > 借券賣出 12.01 萬張"
         },
         "intent_label": "🟡 高防禦避險",
-        "intent_note": "現貨買超 +207.71 億、台幣升 1.5 分且借券還券大於賣出（-6.36 萬張），十萬口期貨空單屬部位避險／套利鎖利"
+        "intent_note": "現貨買超 +207.71 億、台幣升 1.5 分且借券還券大於賣出（-6.36 萬張），十萬口期貨空單屬部位避險／套利鎖利",
+        "usd_twd_chg_label": "台幣升 1.5 分",
+        "intent_score": 4.2
       },
       "mechanical_radar": {
         "spx_rv20_pct": 30.03,
@@ -1259,14 +1261,14 @@
         "spx_vs_ma20_pct": 1.49,
         "spx_vs_ma50_pct": -1.85,
         "sox_vs_ma20_pct": 9.8,
-        "vol_control_status": "🔴 觸發量化減碼線 (≥18%)",
+        "vol_control_status": "🔴 觸發量化減碼線 (≥18%・近20日含±5–14%極端日震盪)",
         "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
       },
       "apac_tech_pool": {
         "tsm_adr": {
           "as_of": "2026-12-18",
-          "premium_pct": 10.61,
-          "pctile_1y": 16,
+          "premium_pct": 11.08,
+          "pctile_1y": 19,
           "mean_1y_pct": 15.09,
           "sample_days": 214
         },

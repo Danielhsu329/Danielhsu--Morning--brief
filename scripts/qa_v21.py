@@ -351,6 +351,19 @@ def run_v21_extended_qa(payload, reports_summary=None):
         findings.extend(check_stock_bond_corr_consistency(corr["spy_tlt_20d"], corr["spy_us10y_20d"], corr["body_text"]))
         findings.extend(check_credit_spread_terminology(**data["credit"]))
         findings.extend(check_action_and_pairs_alignment(data["action_delta"], data["pairs"]))
+        if native and isinstance(payload["tactical_v2"].get("macro_desk"), dict):
+            md = payload["tactical_v2"]["macro_desk"]
+            md_vix = num((md.get("liquidity_plumbing") or {}).get("vix_vix3m_ratio"))
+            b2_vix = num(((payload["tactical_v2"].get("block2_vol_and_cross_asset_thermometer") or {})
+                          .get("vix_term_structure") or {}).get("ratio"))
+            if md_vix is not None and b2_vix is not None and abs(md_vix - b2_vix) > D("0.005"):
+                findings.append(issue("QA-MACRO-VIX", "macro_desk.vix_vix3m_ratio",
+                                      f"Block 01 膠囊 VIX 比值 ({md_vix}) 與 Block 02 ({b2_vix}) 不一致"))
+            md_adr = num(((md.get("apac_tech_pool") or {}).get("tsm_adr") or {}).get("premium_pct"))
+            b1_adr = num((data["tsm_adr"] or {}).get("displayed_premium_pct")) if data.get("tsm_adr") else None
+            if md_adr is not None and b1_adr is not None and abs(md_adr - b1_adr) > D("0.10"):
+                findings.append(issue("QA-MACRO-ADR", "macro_desk.tsm_adr.premium_pct",
+                                      f"Card B TSM ADR 溢價 ({md_adr}%) 與 Block 01 ({b1_adr}%) 不一致"))
         if reports_summary is not None:
             summary = reports_summary.get("reports_summary", reports_summary)
             if native and summary.get("date") != payload["meta"]["date"]:

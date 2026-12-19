@@ -50,6 +50,43 @@ TEMPLATE = r"""<!DOCTYPE html>
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
+    /* Card A: Foreign Real Intent Matrix (.fi-* isolated namespace) */
+    .fi-card {
+      --fi-bg: #090e1a;
+      --fi-tile-bg: #111827;
+      --fi-border: rgba(148, 163, 184, 0.18);
+      --fi-text: #f1f5f9;
+      --fi-muted: #94a3b8;
+      --fi-green: #10b981;
+      --fi-amber: #f59e0b;
+      --fi-red: #ef4444;
+      background: var(--fi-bg);
+      border: 1px solid var(--fi-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      color: var(--fi-text);
+    }
+    .fi-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .fi-title { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+    .fi-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fi-badge.is-green { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .fi-badge.is-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .fi-badge.is-red   { background: rgba(239, 68, 68, 0.14);  color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .fi-spectrum { margin-bottom: 15px; }
+    .fi-track { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--fi-green) 0%, var(--fi-amber) 50%, var(--fi-red) 100%); opacity: 0.9; }
+    .fi-marker { position: absolute; top: 50%; left: var(--pos, 50%); transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 3px solid #090e1a; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.6); }
+    .fi-scale { display: flex; justify-content: space-between; margin-top: 7px; font-size: 11px; color: var(--fi-muted); }
+    .fi-scale .is-active { color: var(--fi-text); font-weight: 700; }
+    .fi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .fi-tile { background: var(--fi-tile-bg); border: 1px solid var(--fi-border); border-top: 3px solid var(--tile-accent, var(--fi-muted)); border-radius: 8px; padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .fi-tile.is-green { --tile-accent: var(--fi-green); --verdict-color: #34d399; }
+    .fi-tile.is-amber { --tile-accent: var(--fi-amber); --verdict-color: #fbbf24; }
+    .fi-tile.is-red   { --tile-accent: var(--fi-red);   --verdict-color: #f87171; }
+    .fi-q { font-size: 11px; color: var(--fi-muted); }
+    .fi-verdict { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; color: var(--verdict-color, var(--fi-text)); line-height: 1.25; }
+    .fi-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tile-accent); box-shadow: 0 0 8px var(--tile-accent); flex-shrink: 0; }
+    .fi-meta { font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; line-height: 1.35; }
+    @media (max-width: 768px) { .fi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body class="min-h-screen bg-[#090e1a] text-slate-200 antialiased selection:bg-[#38bdf8]/30 selection:text-white">
@@ -312,10 +349,19 @@ TEMPLATE = r"""<!DOCTYPE html>
         <span class="text-[11px] font-mono-num text-slate-400">名目避險比 · 借券餘額 · 亞太資金池 · RV20／Gamma · 波動率與信用脈衝</span>
       </div>
 
-      <!-- v2.2 Macro Desk: Foreign Intent Matrix + APAC Pool & Mechanical Radar -->
-      <div id="b2MacroDeskGrid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
-
-      <div id="b2GaugesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <!-- v2.2 Slimmed Block 02: 3 Primary Cards (Card A Hero + Bottom 2-Col: Card B & VIX Term) + 1 Collapsible Drawer -->
+      <div id="b2CardAHero" class="hidden"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div id="b2CardBHost" class="hidden"></div>
+        <div id="b2VixCardHost"></div>
+      </div>
+      <details id="b2AdvancedDrawer" class="group rounded-xl border border-[#1e293b] bg-[#090e1a]/75 overflow-hidden">
+        <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-[#1e293b]/50 transition">
+          <span>▸ 展開進階跨資產明細（動態實質利差、股債相關、市場內部廣度）</span>
+          <span class="font-mono-num text-[#38bdf8] group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div id="b2GaugesGrid" class="border-t border-[#1e293b] p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </details>
     </section>
 
     <!-- ==================== BLOCK 3: EVENT PAYOFF MATRIX & HARD MECHANICAL TRIGGERS ==================== -->
@@ -712,12 +758,14 @@ TEMPLATE = r"""<!DOCTYPE html>
       const regPill = document.getElementById('regimePill');
       const evtPill = document.getElementById('eventPill');
       const liqStrip = document.getElementById('b1LiquidityStrip');
-      const b2Desk = document.getElementById('b2MacroDeskGrid');
+      const cardAHero = document.getElementById('b2CardAHero');
+      const cardBHost = document.getElementById('b2CardBHost');
       if (!md) {
         if (regPill) regPill.classList.add('hidden');
         if (evtPill) evtPill.classList.add('hidden');
         if (liqStrip) liqStrip.classList.add('hidden');
-        if (b2Desk) b2Desk.classList.add('hidden');
+        if (cardAHero) cardAHero.classList.add('hidden');
+        if (cardBHost) cardBHost.classList.add('hidden');
         return;
       }
 
@@ -740,6 +788,8 @@ TEMPLATE = r"""<!DOCTYPE html>
       const nl = lp.net_liquidity || {};
       const jpy = lp.jpy_carry || {};
       const hy = lp.hy_oas || {};
+      const vixRatioDisp = lp.vix_vix3m_ratio != null ? Number(lp.vix_vix3m_ratio).toFixed(3) : '—';
+      const vixLight = lp.vix_vix3m_ratio != null && lp.vix_vix3m_ratio >= 1.0 ? '🔴 倒掛警戒' : (lp.vix_vix3m_ratio >= 0.92 ? '🟡 偏平警戒' : '🟢 期限正常');
       if (liqStrip) {
         liqStrip.innerHTML = `
           <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-3 space-y-1">
@@ -759,16 +809,82 @@ TEMPLATE = r"""<!DOCTYPE html>
           </div>
           <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-3 space-y-1">
             <div class="text-[10px] font-mono-num font-bold uppercase text-slate-400">信用與恐慌雙燈</div>
-            <div class="font-mono-num text-sm sm:text-base font-extrabold text-white">HY ${hy.hy_oas_bps ?? '—'} <span class="text-xs text-slate-400">/</span> VIX比 ${lp.vix_vix3m_ratio ?? '—'}</div>
-            <div class="text-[10px] font-mono-num text-amber-300">${escapeHtml(hy.status || '')} · 期限結構正常 🟢</div>
+            <div class="font-mono-num text-sm sm:text-base font-extrabold text-white">HY ${hy.hy_oas_bps ?? '—'} <span class="text-xs text-slate-400">/</span> VIX比 ${vixRatioDisp}</div>
+            <div class="text-[10px] font-mono-num text-amber-300">${escapeHtml(hy.status || '')} · ${vixLight}</div>
           </div>
         `;
         liqStrip.classList.remove('hidden');
       }
 
-      // Block 2: Card A (Foreign Real Intent Matrix) + Card B (APAC Tech Pool & Mechanical Selling Radar)
+      // Block 2 Hero: Card A (Foreign Real Intent Matrix - Spectrum + 4 Yes/No Tiles)
       const fim = md.foreign_intent_matrix || {};
       const sbl = fim.sbl || {};
+      const tiles = fim.intent_tiles || [
+        {
+          q: '期貨空單重不重？',
+          verdict: Math.abs(fim.foreign_txf_net_oi || 0) >= 80000 ? '避險偏高' : '中性可控',
+          cls: Math.abs(fim.foreign_txf_net_oi || 0) >= 80000 ? 'is-red' : 'is-green',
+          meta: `名目比 ${fim.notional_hedge_ratio_pct ?? '—'}% · 空單 ${fim.notional_short_yi ? fim.notional_short_yi.toLocaleString() + ' 億' : '—'}`
+        },
+        {
+          q: '外資錢匯出了嗎？',
+          verdict: (fim.usd_twd_close || 33) < 33.25 ? '未匯出' : '匯出警戒',
+          cls: (fim.usd_twd_close || 33) < 33.25 ? 'is-green' : 'is-red',
+          meta: `${fim.usd_twd_chg_label || '台幣穩'}（${fim.usd_twd_close ?? '—'}）`
+        },
+        {
+          q: '現貨／借券在倒嗎？',
+          verdict: (fim.twse_foreign_net_yi || 0) >= 0 && (sbl.sbl_chg_wan_lots || 0) <= 0 ? '反手回補' : '偏空調節',
+          cls: (fim.twse_foreign_net_yi || 0) >= 0 && (sbl.sbl_chg_wan_lots || 0) <= 0 ? 'is-green' : 'is-amber',
+          meta: `現貨 ${fim.twse_foreign_net_yi >= 0 ? '+' : ''}${fim.twse_foreign_net_yi ?? '—'} 億 · 借券 ${sbl.sbl_chg_wan_lots > 0 ? '+' : ''}${sbl.sbl_chg_wan_lots ?? '—'} 萬張`
+        },
+        {
+          q: '散戶融資過熱嗎？',
+          verdict: (fim.margin_chg_yi || 0) <= 0 ? '槓桿沉澱' : '散戶進場',
+          cls: (fim.margin_chg_yi || 0) <= 0 ? 'is-green' : 'is-amber',
+          meta: `上市融資 ${fim.margin_chg_yi > 0 ? '+' : ''}${fim.margin_chg_yi ?? '—'} 億`
+        }
+      ];
+      const redCnt = tiles.filter(t => t.cls === 'is-red').length;
+      const greenCnt = tiles.filter(t => t.cls === 'is-green').length;
+      const amberCnt = tiles.filter(t => t.cls === 'is-amber').length;
+      const score = fim.intent_score != null ? Number(fim.intent_score) : (redCnt * 3 + amberCnt * 1.5 + 1.2);
+      const overrideRed = tiles[1]?.cls === 'is-red' && tiles[2]?.cls !== 'is-green';
+      const posPct = overrideRed ? 88 : Math.min(Math.max(Math.round(score * 10), 5), 95);
+      const badgeCls = overrideRed || posPct >= 70 ? 'is-red' : (posPct >= 35 ? 'is-amber' : 'is-green');
+      const stageIdx = overrideRed || posPct >= 70 ? 2 : (posPct >= 35 ? 1 : 0);
+      const countSummary = [redCnt ? `${redCnt} 紅` : '', amberCnt ? `${amberCnt} 黃` : '', greenCnt ? `${greenCnt} 綠` : ''].filter(Boolean).join(' ');
+
+      if (cardAHero) {
+        cardAHero.innerHTML = `
+          <section class="fi-card" aria-label="外資真實意圖矩陣">
+            <div class="fi-header">
+              <h3 class="fi-title">Card A｜外資真實意圖矩陣</h3>
+              <span class="fi-badge ${badgeCls}">● ${escapeHtml((fim.intent_label || '高防禦避險').replace(/^[🟢🟡🔴]\s*/, ''))}（${countSummary}）</span>
+            </div>
+            <div class="fi-spectrum">
+              <div class="fi-track"><div class="fi-marker" style="--pos: ${posPct}%;"></div></div>
+              <div class="fi-scale">
+                <span class="${stageIdx === 0 ? 'is-active' : ''}">順風承接 (0–3)</span>
+                <span class="${stageIdx === 1 ? 'is-active' : ''}">高防禦避險 (4–6)</span>
+                <span class="${stageIdx === 2 ? 'is-active' : ''}">真撤資警戒 (7–10)</span>
+              </div>
+            </div>
+            <div class="fi-grid">
+              ${tiles.map(t => `
+                <div class="fi-tile ${t.cls}">
+                  <span class="fi-q">${escapeHtml(t.q)}</span>
+                  <strong class="fi-verdict"><i class="fi-dot"></i>${escapeHtml(t.verdict)}</strong>
+                  <span class="fi-meta">${escapeHtml(t.meta)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+        cardAHero.classList.remove('hidden');
+      }
+
+      // Block 2 Bottom-Left: Card B (APAC Tech Pool + Mechanical Selling Radar)
       const mr = md.mechanical_radar || {};
       const apac = md.apac_tech_pool || {};
       const adr = apac.tsm_adr || {};
@@ -777,51 +893,20 @@ TEMPLATE = r"""<!DOCTYPE html>
         return `<span class="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#111827] px-2 py-0.5 font-mono-num text-[11px]"><strong class="text-slate-200">${escapeHtml(p.name)}</strong><span class="${cls}">5D ${p.chg_5d_pct >= 0 ? '+' : ''}${p.chg_5d_pct}%</span></span>`;
       }).join('');
 
-      if (b2Desk) {
-        b2Desk.innerHTML = `
-          <div class="rounded-xl border border-amber-500/35 bg-[#090e1a]/95 p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-mono-num text-[10px] font-bold uppercase text-amber-400">CARD A // FOREIGN REAL INTENT MATRIX</span>
-                <h3 class="text-xs sm:text-sm font-extrabold text-white">外資真實意圖矩陣（避險 vs. 真撤資）</h3>
+      if (cardBHost) {
+        cardBHost.innerHTML = `
+          <div class="h-full rounded-xl border border-[#38bdf8]/35 bg-[#090e1a]/95 p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono-num text-[10px] font-bold uppercase text-[#38bdf8]">CARD B // APAC POOL &amp; MECHANICAL RADAR</span>
+                  <h3 class="text-xs sm:text-sm font-extrabold text-white">亞太科技資金池 ＋ 機械賣壓雷達</h3>
+                </div>
+                <span class="rounded-md border border-slate-700 bg-[#111827] px-2 py-0.5 font-mono-num text-[11px] font-bold text-sky-300">TSM ADR +${adr.premium_pct ?? '—'}% (1Y P${adr.pctile_1y ?? '—'})</span>
               </div>
-              <span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-200">${escapeHtml(fim.intent_label || '—')}</span>
+              <div class="flex flex-wrap gap-1.5">${peersHtml}</div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-num">
-              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
-                <div class="text-[10px] text-slate-400">名目避險比</div>
-                <div class="text-sm font-extrabold text-amber-300">${fim.notional_hedge_ratio_pct != null ? fim.notional_hedge_ratio_pct + '%' : '—'}</div>
-                <div class="text-[9px] text-slate-500">空單 ${fim.notional_short_yi ? fim.notional_short_yi.toLocaleString() + '億' : '—'}</div>
-              </div>
-              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
-                <div class="text-[10px] text-slate-400">USD/TWD</div>
-                <div class="text-sm font-extrabold text-emerald-300">${fim.usd_twd_close ?? '—'}</div>
-                <div class="text-[9px] text-slate-500">現貨 ${fim.twse_foreign_net_yi != null ? (fim.twse_foreign_net_yi >= 0 ? '+' : '') + fim.twse_foreign_net_yi + '億' : '—'}</div>
-              </div>
-              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
-                <div class="text-[10px] text-slate-400">借券賣出餘額</div>
-                <div class="text-sm font-extrabold ${sbl.sbl_chg_wan_lots <= 0 ? 'text-emerald-300' : 'text-rose-300'}">${sbl.sbl_chg_wan_lots != null ? (sbl.sbl_chg_wan_lots > 0 ? '+' : '') + sbl.sbl_chg_wan_lots + '萬張' : '—'}</div>
-                <div class="text-[9px] text-slate-500">總餘額 ${sbl.sbl_balance_wan_lots ?? '—'}萬張</div>
-              </div>
-              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
-                <div class="text-[10px] text-slate-400">上市融資變動</div>
-                <div class="text-sm font-extrabold ${fim.margin_chg_yi <= 0 ? 'text-emerald-300' : 'text-amber-300'}">${fim.margin_chg_yi != null ? (fim.margin_chg_yi > 0 ? '+' : '') + fim.margin_chg_yi + '億' : '—'}</div>
-                <div class="text-[9px] text-slate-500">槓桿緩步沉澱</div>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2">${escapeHtml(fim.intent_note || '')}</p>
-          </div>
-
-          <div class="rounded-xl border border-[#38bdf8]/35 bg-[#090e1a]/95 p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-mono-num text-[10px] font-bold uppercase text-[#38bdf8]">CARD B // APAC POOL &amp; MECHANICAL RADAR</span>
-                <h3 class="text-xs sm:text-sm font-extrabold text-white">亞太科技資金池 ＋ 機械賣壓雷達</h3>
-              </div>
-              <span class="rounded-md border border-slate-700 bg-[#111827] px-2 py-0.5 font-mono-num text-[11px] font-bold text-sky-300">TSM ADR +${adr.premium_pct ?? '—'}% (1Y P${adr.pctile_1y ?? '—'})</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">${peersHtml}</div>
-            <div class="grid grid-cols-2 gap-2 font-mono-num pt-1 border-t border-slate-800/80">
+            <div class="grid grid-cols-2 gap-2 font-mono-num pt-2 border-t border-slate-800/80">
               <div class="rounded-lg border border-rose-500/30 bg-rose-950/20 p-2">
                 <div class="text-[10px] text-slate-400">20日實現波動率 (Vol-Control)</div>
                 <div class="text-xs font-extrabold text-rose-300 mt-0.5">SPX ${mr.spx_rv20_pct ?? '—'}% · SOX ${mr.sox_rv20_pct ?? '—'}%</div>
@@ -835,7 +920,7 @@ TEMPLATE = r"""<!DOCTYPE html>
             </div>
           </div>
         `;
-        b2Desk.classList.remove('hidden');
+        cardBHost.classList.remove('hidden');
       }
     }
 
@@ -906,66 +991,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     function renderBlock2(b2) {
       const vt = b2.vix_term_structure || {};
       const im = b2.implied_move || {};
-      const cp = b2.credit_pulse || {};
       const rc = b2.real_eyg_and_corr || {};
       const mb = b2.market_breadth || {};
-
-      const cards = [
-        {
-          tag: 'VOL TERM STRUCTURE',
-          title: '波動率期限結構 (VIX / VIX3M)',
-          main: vt.ratio != null ? `${vt.ratio.toFixed(3)}x` : (vt.vix != null ? `VIX ${vt.vix}` : '—'),
-          sub: vt.vix3m != null ? `VIX ${vt.vix} / VIX3M ${vt.vix3m}｜60D Z: ${vt.zscore_60d > 0 ? '+' : ''}${vt.zscore_60d ?? '—'}σ` : (vt.status_label || ''),
-          badge: vt.status_label || '期限監控',
-          tone: vt.tone || 'amber',
-          body: vt.detail || '—'
-        },
-        {
-          tag: 'EVENT IMPLIED MOVE',
-          title: '事件隱含振幅 (ATM Straddle)',
-          main: im.spy_straddle_pct != null ? `SPY ±${im.spy_straddle_pct}% / QQQ ±${im.qqq_straddle_pct}%` : '未取得期權鏈',
-          sub: im.spy_detail || '',
-          badge: '實盤近月跨式定價',
-          tone: 'sky',
-          body: `${im.qqq_detail ? im.qqq_detail + '。' : ''}${im.verdict || ''}`
-        },
-        {
-          tag: 'INTRADAY CREDIT PULSE',
-          title: '即時信用脈衝 (HYG / LQD)',
-          main: cp.hyg_lqd_ratio != null ? `${cp.hyg_lqd_ratio.toFixed(4)} (60D Z ${cp.zscore_60d == null ? '—' : cp.zscore_60d + 'σ'})` : `HY OAS ${cp.hy_oas_bps ?? '—'} bps`,
-          sub: cp.ma20 != null ? `20MA ${cp.ma20} (${cp.vs_ma20_pct}%)｜HY ${cp.hy_oas_bps} / IG ${cp.ig_oas_bps} bps` : '',
-          badge: cp.hyg_lqd_ratio != null && cp.vs_ma20_pct < 0 ? '跌破 20MA 信用趨緊' : '信用平穩',
-          tone: cp.tone || 'rose',
-          body: cp.verdict || '—'
-        },
-        {
-          tag: 'REAL EYG & CORRELATION',
-          title: '動態實質利差 (Forward E/P − 10Y TIPS)',
-          main: rc.real_eyg_bps != null ? `實質利差 +${rc.real_eyg_bps} bps` : `10Y ${rc.nominal_10y_pct ?? '—'}%`,
-          sub: rc.forward_ep_pct != null ? `Fwd E/P ${rc.forward_ep_pct}% − TIPS ${rc.tips_10y_pct}%｜名目利差 +${rc.nominal_eyg_bps} bps` : '',
-          badge: rc.regime_label || '估值定錨',
-          tone: rc.tone || 'amber',
-          body: rc.verdict || '—'
-        },
-        {
-          tag: 'STOCK-BOND REGIME',
-          title: '股債價格相關 (SPY vs TLT) & 殖利率對照',
-          main: rc.spy_vs_tlt_price_20d != null ? `SPY/TLT ${rc.spy_vs_tlt_price_20d > 0 ? '+' : ''}${rc.spy_vs_tlt_price_20d.toFixed(2)} (20D)` : '—',
-          sub: rc.spy_10y_yield_corr_20d != null ? `對應 SPY vs 10Y 殖利率 ${rc.spy_10y_yield_corr_20d > 0 ? '+' : ''}${rc.spy_10y_yield_corr_20d.toFixed(2)}｜60D TLT ${rc.spy_vs_tlt_price_60d ?? '—'}` : '',
-          badge: rc.spy_vs_tlt_price_20d == null ? '資料待確認' : rc.spy_vs_tlt_price_20d < -0.20 ? '股債負相關：債券避險回歸' : (rc.spy_vs_tlt_price_20d > 0.20 ? '股債正相關：通膨雙殺格局' : '中性脫鉤'),
-          tone: 'amber',
-          body: '20 日報酬相關係數分開看。SPY／TLT 衡量股債價格走勢，SPY／10Y 比較股價與殖利率變動。兩者不必互為相反數。'
-        },
-        {
-          tag: 'INTERNAL BREADTH',
-          title: '市場內部廣度 (RSP/SPY & SOX/SPY)',
-          main: mb.rsp_spy_20d_pct != null ? `RSP/SPY ${mb.rsp_spy_20d_pct > 0 ? '+' : ''}${mb.rsp_spy_20d_pct}% (20D)` : '—',
-          sub: mb.sox_spy_20d_pct != null ? `SOX/SPY 20D ${mb.sox_spy_20d_pct}% (${mb.sox_spy_z60}σ)｜RSP Z: +${mb.rsp_spy_z60}σ` : '',
-          badge: '等權防禦優於半導體權值',
-          tone: 'sky',
-          body: mb.verdict || '—'
-        }
-      ];
 
       const toneMap = {
         rose: 'border-rose-500/35 text-rose-300 bg-rose-500/15',
@@ -974,15 +1001,64 @@ TEMPLATE = r"""<!DOCTYPE html>
         sky: 'border-[#38bdf8]/35 text-[#38bdf8] bg-[#38bdf8]/15'
       };
 
-      document.getElementById('b2GaugesGrid').innerHTML = cards.map(c => `
-        <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/90 p-4 flex flex-col justify-between space-y-2.5">
-          <div class="space-y-1.5">
+      // Primary Card 3 (Bottom-Right): VIX Term Structure + compact inline straddle note when live/weekend
+      const straddleLine = im.spy_straddle_pct != null
+        ? `<div class="text-[11px] font-mono-num text-sky-300 pt-1">ATM 隱含振幅：SPY ±${im.spy_straddle_pct}% / QQQ ±${im.qqq_straddle_pct}%</div>`
+        : `<div class="text-[10px] font-mono-num text-slate-500 pt-1">ATM 隱含振幅：休市無實盤期權鏈（自動隱藏）</div>`;
+
+      const vixHost = document.getElementById('b2VixCardHost');
+      if (vixHost) {
+        vixHost.innerHTML = `
+          <div class="h-full rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-4 flex flex-col justify-between space-y-2.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-num text-[10px] font-bold text-slate-500">VOL TERM STRUCTURE</span>
+                <span class="rounded border px-2 py-0.5 text-[10px] font-bold ${toneMap[vt.tone || 'amber']}">${escapeHtml(vt.status_label || '期限監控')}</span>
+              </div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white">波動率期限結構 (VIX / VIX3M)</h3>
+              <div class="font-mono-num text-lg font-extrabold text-white">${vt.ratio != null ? vt.ratio.toFixed(3) + 'x' : (vt.vix != null ? 'VIX ' + vt.vix : '—')}</div>
+              <div class="text-[11px] font-mono-num text-slate-400">${vt.vix3m != null ? `VIX ${vt.vix} / VIX3M ${vt.vix3m}｜60D Z: ${vt.zscore_60d > 0 ? '+' : ''}${vt.zscore_60d ?? '—'}σ` : ''}</div>
+              ${straddleLine}
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2">${escapeHtml(vt.detail || '—')}</p>
+          </div>
+        `;
+      }
+
+      // Collapsible Drawer: Merged Real EYG + Stock-Bond Correlation & Market Breadth (HYG/LQD duplicate removed!)
+      const corrBadge = rc.spy_vs_tlt_price_20d == null
+        ? '資料待確認'
+        : (rc.spy_vs_tlt_price_20d < -0.20 ? '股債負相關' : (rc.spy_vs_tlt_price_20d > 0.20 ? '股債正相關' : '中性脫鉤'));
+      const drawerCards = [
+        {
+          tag: 'REAL EYG & STOCK-BOND CORR',
+          title: '動態實質利差 (Fwd E/P − 10Y TIPS) & 股債相關',
+          main: rc.real_eyg_bps != null ? `實質利差 +${rc.real_eyg_bps} bps` : `10Y ${rc.nominal_10y_pct ?? '—'}%`,
+          sub: `${rc.forward_ep_pct != null ? `Fwd E/P ${rc.forward_ep_pct}% − TIPS ${rc.tips_10y_pct}%` : ''}｜SPY/TLT ${rc.spy_vs_tlt_price_20d != null ? (rc.spy_vs_tlt_price_20d > 0 ? '+' : '') + rc.spy_vs_tlt_price_20d.toFixed(2) : '—'} (20D) · SPY/10Y ${rc.spy_10y_yield_corr_20d ?? '—'}`,
+          badge: `${rc.regime_label || '估值定錨'} · ${corrBadge}`,
+          tone: rc.tone || 'amber',
+          body: rc.verdict || '—'
+        },
+        {
+          tag: 'INTERNAL BREADTH',
+          title: '市場內部廣度 (RSP/SPY & SOX/SPY)',
+          main: mb.rsp_spy_20d_pct != null ? `RSP/SPY ${mb.rsp_spy_20d_pct > 0 ? '+' : ''}${mb.rsp_spy_20d_pct}% (20D)` : '—',
+          sub: mb.sox_spy_20d_pct != null ? `SOX/SPY 20D ${mb.sox_spy_20d_pct}% (${mb.sox_spy_z60}σ)｜RSP Z: +${mb.rsp_spy_z60}σ` : '',
+          badge: '等權防禦 vs 半導體權值',
+          tone: 'sky',
+          body: mb.verdict || '—'
+        }
+      ];
+
+      document.getElementById('b2GaugesGrid').innerHTML = drawerCards.map(c => `
+        <div class="rounded-xl border border-[#1e293b] bg-[#111827]/90 p-3.5 flex flex-col justify-between space-y-2">
+          <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="font-mono-num text-[10px] font-bold text-slate-500">${escapeHtml(c.tag)}</span>
               <span class="rounded border px-2 py-0.5 text-[10px] font-bold ${toneMap[c.tone] || toneMap.sky}">${escapeHtml(c.badge)}</span>
             </div>
             <h3 class="text-xs font-extrabold text-slate-200">${escapeHtml(c.title)}</h3>
-            <div class="font-mono-num text-lg font-extrabold text-white">${escapeHtml(String(c.main))}</div>
+            <div class="font-mono-num text-base font-extrabold text-white">${escapeHtml(String(c.main))}</div>
             <div class="text-[11px] font-mono-num text-slate-400">${escapeHtml(c.sub)}</div>
           </div>
           <p class="text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2">${escapeHtml(c.body)}</p>
