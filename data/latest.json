@@ -1188,6 +1188,134 @@
         "execution_mode": "CONDITIONAL_LIMIT",
         "market": "TW"
       }
-    ]
+    ],
+    "macro_desk": {
+      "meta": {
+        "fetched_at": "2026-12-19 19:33:19",
+        "tw_date": "2026-12-18",
+        "errors": {
+          "fred:WALCL": "The read operation timed out",
+          "fred:WTREGEN": "The read operation timed out",
+          "fred:RRPONTSYD": "The read operation timed out",
+          "fred:DFII10": "The read operation timed out",
+          "fred:BAMLH0A0HYM2": "The read operation timed out"
+        }
+      },
+      "regime_vs_event": {
+        "regime_level": "🟡 防禦緊縮",
+        "regime_summary": "10Y 逼近 5%、美銀條件 0/3、外資名目避險高檔",
+        "event_level": "🟡 聖誕量縮 × PCE／PJM",
+        "event_summary": "週一消化夜盤 +842 點溢價，靜待下週美國 PCE 與 PJM 電力拍賣"
+      },
+      "liquidity_plumbing": {
+        "tips_10y": {
+          "as_of": "2026-12-18",
+          "tips_10y_pct": 2.82,
+          "chg_1d_bps": -2,
+          "breakeven_10y_pct": 2.16
+        },
+        "net_liquidity": {
+          "as_of": "2026-12-09 (H.4.1)",
+          "net_liquidity_usd_tn": 5.92,
+          "chg_wow_usd_bn": 127.6,
+          "direction": "放水 ↑",
+          "formula": "WALCL .74T − TGA  − RRP .3B"
+        },
+        "jpy_carry": {
+          "as_of": "2026-12-18",
+          "usd_jpy": 161.5,
+          "chg_1d_pct": -0.4,
+          "chg_5d_pct": -0.04
+        },
+        "hy_oas": {
+          "as_of": "2026-12-17",
+          "hy_oas_bps": 371,
+          "chg_bps": -20,
+          "status": "🟡 警戒邊緣 (<400)"
+        },
+        "vix_vix3m_ratio": 0.857
+      },
+      "foreign_intent_matrix": {
+        "foreign_txf_net_oi": -104631,
+        "taiex_close": 38437.38,
+        "notional_short_yi": 8043,
+        "notional_hedge_ratio_pct": 2.3,
+        "hedge_ratio_basis": "名目空單市值（口數×指數×200）÷ 外資估計總持股 35 兆",
+        "usd_twd_close": 33.105,
+        "twse_foreign_net_yi": 207.71,
+        "margin_chg_yi": -25.63,
+        "sbl": {
+          "date": "2026-12-18",
+          "sbl_balance_wan_lots": 1737.03,
+          "sbl_chg_wan_lots": -6.36,
+          "note": "還券 18.37 萬張 > 借券賣出 12.01 萬張"
+        },
+        "intent_label": "🟡 高防禦避險",
+        "intent_note": "現貨買超 +207.71 億、台幣升 1.5 分且借券還券大於賣出（-6.36 萬張），十萬口期貨空單屬部位避險／套利鎖利"
+      },
+      "mechanical_radar": {
+        "spx_rv20_pct": 30.03,
+        "sox_rv20_pct": 93.63,
+        "spx_vs_ma20_pct": 1.49,
+        "spx_vs_ma50_pct": -1.85,
+        "sox_vs_ma20_pct": 9.8,
+        "vol_control_status": "🔴 觸發量化減碼線 (≥18%)",
+        "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
+      },
+      "apac_tech_pool": {
+        "tsm_adr": {
+          "as_of": "2026-12-18",
+          "premium_pct": 10.61,
+          "pctile_1y": 16,
+          "mean_1y_pct": 15.09,
+          "sample_days": 214
+        },
+        "peers": [
+          {
+            "symbol": "000660.KS",
+            "name": "SK Hynix",
+            "market": "KR",
+            "date": "2026-12-18",
+            "close": 1225000.0,
+            "chg_1d_pct": 0.08,
+            "chg_5d_pct": 5.15
+          },
+          {
+            "symbol": "005930.KS",
+            "name": "Samsung Elec",
+            "market": "KR",
+            "date": "2026-12-18",
+            "close": 178100.0,
+            "chg_1d_pct": -0.5,
+            "chg_5d_pct": 1.25
+          },
+          {
+            "symbol": "8035.T",
+            "name": "Tokyo Electron",
+            "market": "JP",
+            "date": "2026-12-18",
+            "close": 8606.0,
+            "chg_1d_pct": 0.15,
+            "chg_5d_pct": 11.88
+          },
+          {
+            "symbol": "6857.T",
+            "name": "Advantest",
+            "market": "JP",
+            "date": "2026-12-18",
+            "close": 29285.0,
+            "chg_1d_pct": 4.95,
+            "chg_5d_pct": 14.84
+          }
+        ]
+      },
+      "block4_meta": {
+        "unmet_regime_gates": 2,
+        "pair_factors": [
+          "低利率敏感・純體質差",
+          "中利率敏感・營運資金分化"
+        ]
+      }
+    }
   }
 }

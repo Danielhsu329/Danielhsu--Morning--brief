@@ -215,6 +215,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[10px] font-mono-num font-bold uppercase tracking-widest text-slate-400">TODAY'S ACTION DELTA // 開盤決策指令</span>
               <span id="actionCodeBadge" class="rounded-md border px-2.5 py-0.5 font-mono-num text-xs font-extrabold">NO ACTION</span>
+              <span id="regimePill" class="hidden rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-200"></span>
+              <span id="eventPill" class="hidden rounded-md border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-200"></span>
             </div>
             <h2 id="actionDeltaText" class="text-base sm:text-lg font-extrabold text-white leading-snug"></h2>
             <p id="positionPostureText" class="text-xs text-slate-300 leading-relaxed"></p>
@@ -282,6 +284,9 @@
         </div>
       </div>
 
+      <!-- v2.2 Macro Desk: 4-Capsule Liquidity Plumbing Strip -->
+      <div id="b1LiquidityStrip" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
       <div id="b1AlertsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
 
@@ -290,10 +295,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e293b] pb-3.5">
         <div class="flex items-center gap-2">
           <span class="rounded bg-[#38bdf8]/15 border border-[#38bdf8]/30 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#38bdf8]">BLOCK 02</span>
-          <h2 class="text-base font-extrabold text-white">跨資產定價與波動率溫度計</h2>
+          <h2 class="text-base font-extrabold text-white">外資意圖矩陣、機械賣壓雷達與跨資產溫度計</h2>
         </div>
-        <span class="text-[11px] font-mono-num text-slate-400">波動率期限結構 · ATM 隱含振幅 · 信用脈衝 · 動態實質利差 · 股債相關性 · 市場廣度</span>
+        <span class="text-[11px] font-mono-num text-slate-400">名目避險比 · 借券餘額 · 亞太資金池 · RV20／Gamma · 波動率與信用脈衝</span>
       </div>
+
+      <!-- v2.2 Macro Desk: Foreign Intent Matrix + APAC Pool & Mechanical Radar -->
+      <div id="b2MacroDeskGrid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
 
       <div id="b2GaugesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
@@ -319,8 +327,8 @@
         <!-- Add Risk Gates -->
         <div class="rounded-xl border border-emerald-500/30 bg-[#090e1a]/90 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🟢 進場加碼機械觸發線 (Add-Risk Gates)</h3>
-            <span class="text-[10px] font-mono-num text-slate-400">未觸價前不主觀搶跑</span>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🟢 結構層加碼綠燈 (Regime Add-Risk Gates)</h3>
+            <span class="text-[10px] font-mono-num text-slate-400">決定大倉位・須全過才拉高部位</span>
           </div>
           <div id="b3AddGatesList" class="space-y-2.5"></div>
         </div>
@@ -328,8 +336,8 @@
         <!-- Stop / Force Hedge Gates -->
         <div class="rounded-xl border border-rose-500/30 bg-[#090e1a]/90 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400">🔴 強制避險／停損觸發線 (Hard Stop / Hedge Gates)</h3>
-            <span class="text-[10px] font-mono-num text-slate-400">觸價即按紀律執行</span>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400">🔴 事件／停損避險紅線 (Event &amp; Hard Stop Gates)</h3>
+            <span class="text-[10px] font-mono-num text-slate-400">影響短線節奏・觸價即按紀律執行</span>
           </div>
           <div id="b3StopGatesList" class="space-y-2.5"></div>
         </div>
@@ -1623,7 +1631,135 @@
             "execution_mode": "CONDITIONAL_LIMIT",
             "market": "TW"
           }
-        ]
+        ],
+        "macro_desk": {
+          "meta": {
+            "fetched_at": "2026-12-19 19:33:19",
+            "tw_date": "2026-12-18",
+            "errors": {
+              "fred:WALCL": "The read operation timed out",
+              "fred:WTREGEN": "The read operation timed out",
+              "fred:RRPONTSYD": "The read operation timed out",
+              "fred:DFII10": "The read operation timed out",
+              "fred:BAMLH0A0HYM2": "The read operation timed out"
+            }
+          },
+          "regime_vs_event": {
+            "regime_level": "🟡 防禦緊縮",
+            "regime_summary": "10Y 逼近 5%、美銀條件 0/3、外資名目避險高檔",
+            "event_level": "🟡 聖誕量縮 × PCE／PJM",
+            "event_summary": "週一消化夜盤 +842 點溢價，靜待下週美國 PCE 與 PJM 電力拍賣"
+          },
+          "liquidity_plumbing": {
+            "tips_10y": {
+              "as_of": "2026-12-18",
+              "tips_10y_pct": 2.82,
+              "chg_1d_bps": -2,
+              "breakeven_10y_pct": 2.16
+            },
+            "net_liquidity": {
+              "as_of": "2026-12-09 (H.4.1)",
+              "net_liquidity_usd_tn": 5.92,
+              "chg_wow_usd_bn": 127.6,
+              "direction": "放水 ↑",
+              "formula": "WALCL .74T − TGA  − RRP .3B"
+            },
+            "jpy_carry": {
+              "as_of": "2026-12-18",
+              "usd_jpy": 161.5,
+              "chg_1d_pct": -0.4,
+              "chg_5d_pct": -0.04
+            },
+            "hy_oas": {
+              "as_of": "2026-12-17",
+              "hy_oas_bps": 371,
+              "chg_bps": -20,
+              "status": "🟡 警戒邊緣 (<400)"
+            },
+            "vix_vix3m_ratio": 0.857
+          },
+          "foreign_intent_matrix": {
+            "foreign_txf_net_oi": -104631,
+            "taiex_close": 38437.38,
+            "notional_short_yi": 8043,
+            "notional_hedge_ratio_pct": 2.3,
+            "hedge_ratio_basis": "名目空單市值（口數×指數×200）÷ 外資估計總持股 35 兆",
+            "usd_twd_close": 33.105,
+            "twse_foreign_net_yi": 207.71,
+            "margin_chg_yi": -25.63,
+            "sbl": {
+              "date": "2026-12-18",
+              "sbl_balance_wan_lots": 1737.03,
+              "sbl_chg_wan_lots": -6.36,
+              "note": "還券 18.37 萬張 > 借券賣出 12.01 萬張"
+            },
+            "intent_label": "🟡 高防禦避險",
+            "intent_note": "現貨買超 +207.71 億、台幣升 1.5 分且借券還券大於賣出（-6.36 萬張），十萬口期貨空單屬部位避險／套利鎖利"
+          },
+          "mechanical_radar": {
+            "spx_rv20_pct": 30.03,
+            "sox_rv20_pct": 93.63,
+            "spx_vs_ma20_pct": 1.49,
+            "spx_vs_ma50_pct": -1.85,
+            "sox_vs_ma20_pct": 9.8,
+            "vol_control_status": "🔴 觸發量化減碼線 (≥18%)",
+            "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
+          },
+          "apac_tech_pool": {
+            "tsm_adr": {
+              "as_of": "2026-12-18",
+              "premium_pct": 10.61,
+              "pctile_1y": 16,
+              "mean_1y_pct": 15.09,
+              "sample_days": 214
+            },
+            "peers": [
+              {
+                "symbol": "000660.KS",
+                "name": "SK Hynix",
+                "market": "KR",
+                "date": "2026-12-18",
+                "close": 1225000.0,
+                "chg_1d_pct": 0.08,
+                "chg_5d_pct": 5.15
+              },
+              {
+                "symbol": "005930.KS",
+                "name": "Samsung Elec",
+                "market": "KR",
+                "date": "2026-12-18",
+                "close": 178100.0,
+                "chg_1d_pct": -0.5,
+                "chg_5d_pct": 1.25
+              },
+              {
+                "symbol": "8035.T",
+                "name": "Tokyo Electron",
+                "market": "JP",
+                "date": "2026-12-18",
+                "close": 8606.0,
+                "chg_1d_pct": 0.15,
+                "chg_5d_pct": 11.88
+              },
+              {
+                "symbol": "6857.T",
+                "name": "Advantest",
+                "market": "JP",
+                "date": "2026-12-18",
+                "close": 29285.0,
+                "chg_1d_pct": 4.95,
+                "chg_5d_pct": 14.84
+              }
+            ]
+          },
+          "block4_meta": {
+            "unmet_regime_gates": 2,
+            "pair_factors": [
+              "低利率敏感・純體質差",
+              "中利率敏感・營運資金分化"
+            ]
+          }
+        }
       }
     };
 
@@ -1872,11 +2008,143 @@
         edBox.classList.add('hidden');
       }
 
+      renderMacroDesk(tv2.macro_desk || null);
       renderBlock1(tv2.block1_anomalies_and_zscores || {});
       renderBlock2(tv2.block2_vol_and_cross_asset_thermometer || {});
       renderBlock3(tv2.block3_event_payoff_and_hard_triggers || {});
-      renderBlock4(tv2.block4_relative_value_pairs || []);
+      renderBlock4(tv2.block4_relative_value_pairs || [], tv2.macro_desk || null);
       renderAppendices(data);
+    }
+
+    function renderMacroDesk(md) {
+      const regPill = document.getElementById('regimePill');
+      const evtPill = document.getElementById('eventPill');
+      const liqStrip = document.getElementById('b1LiquidityStrip');
+      const b2Desk = document.getElementById('b2MacroDeskGrid');
+      if (!md) {
+        if (regPill) regPill.classList.add('hidden');
+        if (evtPill) evtPill.classList.add('hidden');
+        if (liqStrip) liqStrip.classList.add('hidden');
+        if (b2Desk) b2Desk.classList.add('hidden');
+        return;
+      }
+
+      // Top bar Regime vs Event pills
+      const rve = md.regime_vs_event || {};
+      if (regPill && rve.regime_level) {
+        regPill.textContent = `結構體制：${rve.regime_level}`;
+        regPill.title = rve.regime_summary || '';
+        regPill.classList.remove('hidden');
+      }
+      if (evtPill && rve.event_level) {
+        evtPill.textContent = `事件層：${rve.event_level}`;
+        evtPill.title = rve.event_summary || '';
+        evtPill.classList.remove('hidden');
+      }
+
+      // Block 1: 4-Capsule Liquidity Plumbing Strip
+      const lp = md.liquidity_plumbing || {};
+      const tips = lp.tips_10y || {};
+      const nl = lp.net_liquidity || {};
+      const jpy = lp.jpy_carry || {};
+      const hy = lp.hy_oas || {};
+      if (liqStrip) {
+        liqStrip.innerHTML = `
+          <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-3 space-y-1">
+            <div class="text-[10px] font-mono-num font-bold uppercase text-slate-400">10Y 實質利率 (TIPS)</div>
+            <div class="font-mono-num text-sm sm:text-base font-extrabold text-amber-300">${tips.tips_10y_pct != null ? tips.tips_10y_pct + '%' : '—'} <span class="text-xs font-semibold text-slate-300">(${tips.chg_1d_bps != null ? (tips.chg_1d_bps > 0 ? '+' : '') + tips.chg_1d_bps + ' bp' : '—'})</span></div>
+            <div class="text-[10px] font-mono-num text-slate-400">平衡通膨 ${tips.breakeven_10y_pct != null ? tips.breakeven_10y_pct + '%' : '—'}｜高實質利率壓抑估值</div>
+          </div>
+          <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-3 space-y-1">
+            <div class="text-[10px] font-mono-num font-bold uppercase text-slate-400">美元淨流動性 (H.4.1)</div>
+            <div class="font-mono-num text-sm sm:text-base font-extrabold text-emerald-300">${nl.net_liquidity_usd_tn != null ? '$' + nl.net_liquidity_usd_tn + 'T' : '—'} <span class="text-xs font-bold">${escapeHtml(nl.direction || '')}</span></div>
+            <div class="text-[10px] font-mono-num text-slate-400">週變動 ${nl.chg_wow_usd_bn != null ? (nl.chg_wow_usd_bn >= 0 ? '+' : '') + '$' + nl.chg_wow_usd_bn + 'B' : '—'}｜${escapeHtml(nl.as_of || '')}</div>
+          </div>
+          <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-3 space-y-1">
+            <div class="text-[10px] font-mono-num font-bold uppercase text-slate-400">日圓套利溫度計</div>
+            <div class="font-mono-num text-sm sm:text-base font-extrabold text-sky-300">USD/JPY ${jpy.usd_jpy != null ? jpy.usd_jpy.toFixed(2) : '—'}</div>
+            <div class="text-[10px] font-mono-num text-slate-400">1D ${jpy.chg_1d_pct != null ? (jpy.chg_1d_pct >= 0 ? '+' : '') + jpy.chg_1d_pct + '%' : '—'} · 5D ${jpy.chg_5d_pct != null ? (jpy.chg_5d_pct >= 0 ? '+' : '') + jpy.chg_5d_pct + '%' : '—'}</div>
+          </div>
+          <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/95 p-3 space-y-1">
+            <div class="text-[10px] font-mono-num font-bold uppercase text-slate-400">信用與恐慌雙燈</div>
+            <div class="font-mono-num text-sm sm:text-base font-extrabold text-white">HY ${hy.hy_oas_bps ?? '—'} <span class="text-xs text-slate-400">/</span> VIX比 ${lp.vix_vix3m_ratio ?? '—'}</div>
+            <div class="text-[10px] font-mono-num text-amber-300">${escapeHtml(hy.status || '')} · 期限結構正常 🟢</div>
+          </div>
+        `;
+        liqStrip.classList.remove('hidden');
+      }
+
+      // Block 2: Card A (Foreign Real Intent Matrix) + Card B (APAC Tech Pool & Mechanical Selling Radar)
+      const fim = md.foreign_intent_matrix || {};
+      const sbl = fim.sbl || {};
+      const mr = md.mechanical_radar || {};
+      const apac = md.apac_tech_pool || {};
+      const adr = apac.tsm_adr || {};
+      const peersHtml = (apac.peers || []).map(p => {
+        const cls = p.chg_5d_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        return `<span class="inline-flex items-center gap-1 rounded border border-slate-800 bg-[#111827] px-2 py-0.5 font-mono-num text-[11px]"><strong class="text-slate-200">${escapeHtml(p.name)}</strong><span class="${cls}">5D ${p.chg_5d_pct >= 0 ? '+' : ''}${p.chg_5d_pct}%</span></span>`;
+      }).join('');
+
+      if (b2Desk) {
+        b2Desk.innerHTML = `
+          <div class="rounded-xl border border-amber-500/35 bg-[#090e1a]/95 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono-num text-[10px] font-bold uppercase text-amber-400">CARD A // FOREIGN REAL INTENT MATRIX</span>
+                <h3 class="text-xs sm:text-sm font-extrabold text-white">外資真實意圖矩陣（避險 vs. 真撤資）</h3>
+              </div>
+              <span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-200">${escapeHtml(fim.intent_label || '—')}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-num">
+              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
+                <div class="text-[10px] text-slate-400">名目避險比</div>
+                <div class="text-sm font-extrabold text-amber-300">${fim.notional_hedge_ratio_pct != null ? fim.notional_hedge_ratio_pct + '%' : '—'}</div>
+                <div class="text-[9px] text-slate-500">空單 ${fim.notional_short_yi ? fim.notional_short_yi.toLocaleString() + '億' : '—'}</div>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
+                <div class="text-[10px] text-slate-400">USD/TWD</div>
+                <div class="text-sm font-extrabold text-emerald-300">${fim.usd_twd_close ?? '—'}</div>
+                <div class="text-[9px] text-slate-500">現貨 ${fim.twse_foreign_net_yi != null ? (fim.twse_foreign_net_yi >= 0 ? '+' : '') + fim.twse_foreign_net_yi + '億' : '—'}</div>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
+                <div class="text-[10px] text-slate-400">借券賣出餘額</div>
+                <div class="text-sm font-extrabold ${sbl.sbl_chg_wan_lots <= 0 ? 'text-emerald-300' : 'text-rose-300'}">${sbl.sbl_chg_wan_lots != null ? (sbl.sbl_chg_wan_lots > 0 ? '+' : '') + sbl.sbl_chg_wan_lots + '萬張' : '—'}</div>
+                <div class="text-[9px] text-slate-500">總餘額 ${sbl.sbl_balance_wan_lots ?? '—'}萬張</div>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
+                <div class="text-[10px] text-slate-400">上市融資變動</div>
+                <div class="text-sm font-extrabold ${fim.margin_chg_yi <= 0 ? 'text-emerald-300' : 'text-amber-300'}">${fim.margin_chg_yi != null ? (fim.margin_chg_yi > 0 ? '+' : '') + fim.margin_chg_yi + '億' : '—'}</div>
+                <div class="text-[9px] text-slate-500">槓桿緩步沉澱</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed border-t border-slate-800/80 pt-2">${escapeHtml(fim.intent_note || '')}</p>
+          </div>
+
+          <div class="rounded-xl border border-[#38bdf8]/35 bg-[#090e1a]/95 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono-num text-[10px] font-bold uppercase text-[#38bdf8]">CARD B // APAC POOL &amp; MECHANICAL RADAR</span>
+                <h3 class="text-xs sm:text-sm font-extrabold text-white">亞太科技資金池 ＋ 機械賣壓雷達</h3>
+              </div>
+              <span class="rounded-md border border-slate-700 bg-[#111827] px-2 py-0.5 font-mono-num text-[11px] font-bold text-sky-300">TSM ADR +${adr.premium_pct ?? '—'}% (1Y P${adr.pctile_1y ?? '—'})</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${peersHtml}</div>
+            <div class="grid grid-cols-2 gap-2 font-mono-num pt-1 border-t border-slate-800/80">
+              <div class="rounded-lg border border-rose-500/30 bg-rose-950/20 p-2">
+                <div class="text-[10px] text-slate-400">20日實現波動率 (Vol-Control)</div>
+                <div class="text-xs font-extrabold text-rose-300 mt-0.5">SPX ${mr.spx_rv20_pct ?? '—'}% · SOX ${mr.sox_rv20_pct ?? '—'}%</div>
+                <div class="text-[10px] text-rose-200/90 mt-0.5">${escapeHtml(mr.vol_control_status || '')}</div>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-[#111827] p-2">
+                <div class="text-[10px] text-slate-400">CTA 均線距離 &amp; Gamma 狀態</div>
+                <div class="text-xs font-extrabold text-slate-100 mt-0.5">SPX 20MA ${mr.spx_vs_ma20_pct >= 0 ? '+' : ''}${mr.spx_vs_ma20_pct ?? '—'}% · 50MA ${mr.spx_vs_ma50_pct >= 0 ? '+' : ''}${mr.spx_vs_ma50_pct ?? '—'}%</div>
+                <div class="text-[10px] text-emerald-300 mt-0.5">${escapeHtml(mr.gamma_state || '')}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        b2Desk.classList.remove('hidden');
+      }
     }
 
     function renderBlock1(b1) {
@@ -2088,13 +2356,22 @@
       `).join('');
     }
 
-    function renderBlock4(pairs) {
-      document.getElementById('b4PairsCards').innerHTML = pairs.map(p => `
+    function renderBlock4(pairs, md = null) {
+      const b4Meta = (md && md.block4_meta) || {};
+      const unmetGates = b4Meta.unmet_regime_gates;
+      const factorList = b4Meta.pair_factors || [];
+      document.getElementById('b4PairsCards').innerHTML = pairs.map((p, idx) => {
+        const factorTag = factorList[idx] || '';
+        const lockLabel = unmetGates != null && unmetGates > 0
+          ? `🔒 觀察中（缺 ${unmetGates} 項 Block 03 結構門檻）`
+          : (p.execution_mode === 'CONDITIONAL_LIMIT' ? '條件限價' : p.execution_mode === 'WATCHLIST_ONLY' ? '僅觀察' : (p.execution_mode || ''));
+        return `
         <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/90 p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="rounded bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#38bdf8]">${escapeHtml(p.id)}</span>
-              ${p.execution_mode ? `<span class="rounded border border-amber-500/40 px-2 py-1 text-xs font-bold text-amber-300">${p.execution_mode === 'CONDITIONAL_LIMIT' ? '條件限價' : p.execution_mode === 'WATCHLIST_ONLY' ? '僅觀察' : escapeHtml(p.execution_mode)}</span>` : ''}
+              ${lockLabel ? `<span class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300">${escapeHtml(lockLabel)}</span>` : ''}
+              ${factorTag ? `<span class="rounded border border-teal-500/35 bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-300">${escapeHtml(factorTag)}</span>` : ''}
               <h3 class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p.title)}</h3>
             </div>
             <span class="font-mono-num text-xs font-extrabold ${p.chg_20d_pct >= 0 ? 'text-emerald-400' : 'text-amber-300'}">
@@ -2119,13 +2396,17 @@
             </div>
           </div>
           <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-slate-100">基本面穿透優勢：</strong>${escapeHtml(p.fundamental_edge)}</p>
-          <p class="text-xs text-sky-200/90 leading-relaxed"><strong class="text-[#38bdf8]">進場與倉位結構：</strong>${escapeHtml(p.trade_execution)}</p>
+          <details class="rounded-lg border border-slate-800/80 bg-[#111827]/70 px-3 py-1.5 text-xs">
+            <summary class="cursor-pointer font-bold text-[#38bdf8] select-none">▸ 展開進場倉位結構與散戶替代方案</summary>
+            <p class="mt-1.5 text-sky-200/90 leading-relaxed">${escapeHtml(p.trade_execution)}</p>
+          </details>
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[11px] font-mono-num">
             <span class="text-emerald-300">目標損益比：${escapeHtml(p.reward_risk)}</span>
             <span class="text-rose-300">失效停損線：${escapeHtml(p.hard_invalidation)}</span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       // Render 20D base-100 chart
       if (!pairs.length) {
