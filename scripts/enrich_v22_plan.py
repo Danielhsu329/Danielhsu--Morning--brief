@@ -16,6 +16,23 @@ from allocation_tier import GateSnapshot, PairSetup, evaluate_allocation_tier, e
 ROOT = Path(__file__).resolve().parent.parent
 PAIR_MODE = {"PAIR-TW-02": "reversion", "PAIR-US-01": "trend"}
 PAIR_SERIES = {"PAIR-TW-02": ("3017.TW", "6669.TW"), "PAIR-US-01": ("AVGO", "ORCL")}
+SCENARIO_TEMPLATES = {
+    "A_BULL": "結構綠燈過 2/3 且外資意圖非紅燈，啟動 Tier 1 試單（AI 上限 35%，分批進場 1/3）；待 3/3 全過切入 Tier 2 滿倉（AI 上限 45%），全面執行 Block 04 達標配對。",
+    "B_BASE": "維持 Tier 0 艙內換股（總倉位觀望、AI 上限 25%、禁融資追高）。Stop 紅線未破前，僅依 Block 04 主膠囊於既有 25% 額度內賣弱換強或中性對沖，不拉高淨多頭。",
+    "C_BEAR": "任一 Stop / Hedge 紅線觸發即轉 HEDGE 強制避險：全面鎖定 Block 04 換股與新倉，AI 上限縮減至 15%，汰弱留強、加掛 Put 保護，現金與短債拉高至 50%。",
+}
+TONE_TO_TEMPLATE = {"emerald": "A_BULL", "sky": "B_BASE", "rose": "C_BEAR"}
+TRADE_TAIL = "總倉位加碼未達標前不拉高淨多頭；達標前僅依主膠囊狀態於既有 25% AI 額度內換股。"
+
+
+def _warn_if_cache_stale(edition, cache):
+    """The fixed bands need the latest closes in data/timeseries_cache.json (run fetch_quant_metrics.py first)."""
+    meta = edition.get("meta", {})
+    for sym, want in (("3017.TW", meta.get("tw_trade_date")), ("AVGO", meta.get("us_trade_date"))):
+        have = cache[sym][-1][0] if cache.get(sym) else None
+        if want and have and have < want:
+            print(f"WARNING: timeseries_cache {sym} last close {have} < brief session {want}; "
+                  f"run scripts/fetch_quant_metrics.py before enrich (last point is aligned to the audited ratio).")
 
 
 def _series(cache, long_sym, short_sym, latest_ratio):
@@ -55,6 +72,12 @@ def enrich(edition: dict, cache: dict) -> dict:
         ],
     }
 
+    b3["scenario_action_templates"] = SCENARIO_TEMPLATES
+    for row in b3.get("payoff_matrix", []):
+        key = TONE_TO_TEMPLATE.get(row.get("tone"))
+        if key:
+            row["execution_order"] = SCENARIO_TEMPLATES[key]
+
     for pair in tv2["block4_relative_value_pairs"]:
         pid = pair["id"]
         if pid not in PAIR_MODE:
@@ -78,6 +101,7 @@ def enrich(edition: dict, cache: dict) -> dict:
         text = pair.get("trade_execution", "")
         text = re.sub(r"才評估\s*[\d.]+x\s*條件限價。",
                       f"才評估加碼；進場區間固定為 {res.entry_low:.3f}–{res.entry_high:.3f}x（錨點 {res.anchor_entry:.3f}x）。", text)
+        text = text.replace("門檻未確認前不下單。", TRADE_TAIL)
         pair["trade_execution"] = text
         inval = pair.get("hard_invalidation", "")
         pair["hard_invalidation"] = re.sub(r"跌破\s*[\d.]+x", f"跌破 {res.stop:.3f}x", inval, count=1)
@@ -91,6 +115,7 @@ def main():
     for name in (f"{day}.json", "latest.json"):
         path = ROOT / "data" / name
         data = json.loads(path.read_text(encoding="utf-8"))
+        _warn_if_cache_stale(data, cache)
         enrich(data, cache)
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("ENRICHED", day)

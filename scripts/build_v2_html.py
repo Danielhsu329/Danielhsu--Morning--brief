@@ -15,7 +15,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全球宏觀與產業策略晨報｜__DATE__｜買方 3 分鐘戰術決策簡報 (v2.1)</title>
+  <title>全球宏觀與產業策略晨報｜__DATE__｜買方 3 分鐘戰術決策簡報 (v2.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -130,6 +130,11 @@ TEMPLATE = r"""<!DOCTYPE html>
     @media (max-width: 768px) { .b3-tier-steps { grid-template-columns:1fr; } }
     /* Block 04 dual-track status */
     .pair-status-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .pair-metrics { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; border:1px solid #1e293b; background:#111827; border-radius:8px; padding:8px 12px; font-family:'JetBrains Mono', ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+    .pair-metrics > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .pair-metrics span { font-size:10px; color:#64748b; }
+    .pair-metrics strong { font-size:12px; white-space:nowrap; }
+    @media (max-width: 640px) { .pair-metrics { grid-template-columns:repeat(2, minmax(0,1fr)); } }
     .pair-badge { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid transparent; }
     .pair-badge.is-green { background:rgba(16,185,129,.14); color:#34d399; border-color:rgba(16,185,129,.35); }
     .pair-badge.is-amber { background:rgba(245,158,11,.14); color:#fbbf24; border-color:rgba(245,158,11,.35); }
@@ -471,7 +476,7 @@ TEMPLATE = r"""<!DOCTYPE html>
             <h3 class="text-xs font-extrabold text-slate-200">近 20 交易日相對強弱比值走勢（Base = 100）</h3>
             <span class="text-[10px] font-mono-num text-slate-400">實盤日收序列</span>
           </div>
-          <div class="relative h-64 w-full">
+          <div class="relative w-full" style="height:256px;min-height:256px;">
             <canvas id="pairsSparkChart"></canvas>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">註：以近 20 日起點標準化為 100，向上代表多方腿（高現金轉換賣鏟／短 DSO 散熱）跑贏空方腿。</p>
@@ -544,7 +549,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer class="border-t border-[#1e293b] py-6 text-center text-[11px] text-slate-500">
-    全球宏觀與產業策略晨報 v2.1（Buy-Side 3-Minute Decision-Forcing Edition）｜檢核工具 <code class="text-slate-400">scripts/validate_brief.py</code>，封存狀態以頁首標示為準
+    全球宏觀與產業策略晨報 v2.2（Buy-Side 3-Minute Decision-Forcing Edition）｜檢核工具 <code class="text-slate-400">scripts/validate_brief.py</code>，封存狀態以頁首標示為準
   </footer>
 
   <script>
@@ -1264,11 +1269,11 @@ TEMPLATE = r"""<!DOCTYPE html>
           </div>
           ${lockLabel ? `<div class="pair-status-bar"><span class="pair-badge ${hasBand ? (p.status_css || 'is-muted') : 'is-amber'}">${escapeHtml(lockLabel)}</span>${hasBand && p.lock_sub ? `<span class="pair-lock-sub">${escapeHtml(p.lock_sub)}</span>` : ''}</div>` : ''}
           ${p.entry_ratio != null ? `
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-lg border border-slate-800 bg-[#111827] px-2.5 py-1.5 font-mono-num text-[11px]">
-            <div><span class="text-slate-500">${hasBand ? '進場區間' : '計畫進場'}</span> <strong class="text-sky-300">${hasBand ? Number(p.entry_low).toFixed(3) + 'x – ' + Number(p.entry_high).toFixed(3) + 'x' : Number(p.entry_ratio).toFixed(4) + 'x'}</strong></div>
-            <div><span class="text-slate-500">${hasBand ? '錨點 / 目標' : '目標'}</span> <strong class="text-emerald-400">${hasBand ? Number(p.anchor_entry).toFixed(3) + 'x → ' + Number(p.target_ratio).toFixed(3) + 'x' : Number(p.target_ratio).toFixed(3) + 'x'}</strong></div>
-            <div><span class="text-slate-500">失效停損</span> <strong class="text-rose-400">${Number(p.stop_ratio).toFixed(3)}x</strong></div>
-            <div><span class="text-slate-500">${hasBand ? '錨點 R/R' : '計畫 R/R'}</span> <strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
+          <div class="pair-metrics">
+            <div><span>${hasBand ? '進場區間' : '計畫進場'}</span><strong class="text-sky-300">${hasBand ? Number(p.entry_low).toFixed(3) + 'x – ' + Number(p.entry_high).toFixed(3) + 'x' : Number(p.entry_ratio).toFixed(4) + 'x'}</strong></div>
+            <div><span>${hasBand ? '錨點 → 目標' : '目標'}</span><strong class="text-emerald-400">${hasBand ? Number(p.anchor_entry).toFixed(3) + 'x → ' + Number(p.target_ratio).toFixed(3) + 'x' : Number(p.target_ratio).toFixed(3) + 'x'}</strong></div>
+            <div><span>失效停損</span><strong class="text-rose-400">${Number(p.stop_ratio).toFixed(3)}x</strong></div>
+            <div><span>${hasBand ? '錨點 R/R' : '計畫 R/R'}</span><strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
           </div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 px-3 py-2">
@@ -1326,14 +1331,16 @@ TEMPLATE = r"""<!DOCTYPE html>
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          plugins: { legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 11 } } } },
           scales: {
             x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e293b' } },
             y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } }
           }
         }
       });
+      requestAnimationFrame(() => { if (pairsChart) pairsChart.resize(); });
     }
 
     function renderAppendices(data) {
@@ -1570,7 +1577,7 @@ def render_pages(data, *, weekly="20261219.html"):
             out = out.replace("__BADGE_BG__", "#78350f")
             out = out.replace("__BADGE_FG__", "#fde68a")
             out = out.replace("__NAV_BADGE__", "歷史存檔")
-            out = out.replace("__NAV_STATUS__", f"檢視日期：{slash_date}（v2.1 買方戰術版）")
+            out = out.replace("__NAV_STATUS__", f"檢視日期：{slash_date}（v2.2 買方戰術版）")
             out = out.replace("__WEEKLY_HREF__", "./weekly/20261212.html")
             out = out.replace(
                 "__NAV_ACTIONS__",
@@ -1582,7 +1589,7 @@ def render_pages(data, *, weekly="20261219.html"):
             out = out.replace("__BADGE_BG__", "#064e3b")
             out = out.replace("__BADGE_FG__", "#6ee7b7")
             out = out.replace("__NAV_BADGE__", "最新一期")
-            out = out.replace("__NAV_STATUS__", f"{slash_date} 晨報（更新於 08:30・買方戰術 v2.1）")
+            out = out.replace("__NAV_STATUS__", f"{slash_date} 晨報（更新於 08:30・買方戰術 v2.2）")
             out = out.replace("__WEEKLY_HREF__", "archive/weekly/20261212.html")
             out = out.replace(
                 "__NAV_ACTIONS__",
