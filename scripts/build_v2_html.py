@@ -135,6 +135,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     .pair-metrics span { font-size:10px; color:#64748b; }
     .pair-metrics strong { font-size:12px; white-space:nowrap; }
     @media (max-width: 640px) { .pair-metrics { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+    .pairs-chart-card { align-self: start; position: sticky; top: 84px; }
     .pair-badge { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid transparent; }
     .pair-badge.is-green { background:rgba(16,185,129,.14); color:#34d399; border-color:rgba(16,185,129,.35); }
     .pair-badge.is-amber { background:rgba(245,158,11,.14); color:#fbbf24; border-color:rgba(245,158,11,.35); }
@@ -469,9 +470,9 @@ TEMPLATE = r"""<!DOCTYPE html>
         <span class="text-[11px] font-mono-num text-slate-400">剝離大盤 Beta・聚焦現金流轉換與營運資金閉環分化</span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div id="b4PairsCards" class="lg:col-span-7 space-y-3.5"></div>
-        <div class="lg:col-span-5 rounded-xl border border-[#1e293b] bg-[#090e1a] p-4 flex flex-col justify-between">
+        <div class="pairs-chart-card lg:col-span-5 rounded-xl border border-[#1e293b] bg-[#090e1a] p-4 space-y-2.5">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-extrabold text-slate-200">近 20 交易日相對強弱比值走勢（Base = 100）</h3>
             <span class="text-[10px] font-mono-num text-slate-400">實盤日收序列</span>

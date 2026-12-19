@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from allocation_tier import GateSnapshot, PairSetup, evaluate_allocation_tier, evaluate_pair_setup
 from foreign_intent_sbl import (DailyFlowRecord, detect_rebalance_event, evaluate_spot_sbl_tile,
                                 render_tile3_html)
-from validate_brief import validate_brief_v22
+from validate_brief import scan_legacy_copy_blacklist, validate_brief_v22
 
 
 class TestSpotSblRebalanceGuard(unittest.TestCase):
@@ -206,6 +206,70 @@ class TestValidateBriefV22(unittest.TestCase):
         self.assertTrue(any("RV20" in w for w in rep.warnings))
         b["block2"]["has_rv20_extreme_note"] = True
         self.assertEqual(validate_brief_v22(b, h).warnings, [])
+
+
+class TestLegacyCopyBlacklist(unittest.TestCase):
+    def test_clean_v22_copy_passes(self):
+        html = """
+        <section id="sec-block3">
+          <p>結構綠燈過 2/3 啟動 Tier 1 試單（AI 上限 35%）；待 3/3 全過切入 Tier 2 滿倉（45%）。</p>
+          <p>劇本 C：觸發避險紅線即全面鎖定 Block 04 換股與新倉。</p>
+        </section>
+        <section id="sec-block4">
+          <details>
+            <p>總倉位加碼未達標前不拉高淨多頭；達標前僅依主膠囊於既有 25% AI 額度內換股。</p>
+          </details>
+        </section>
+        """
+        brief_json = {
+            "summary": "維持防禦配置與 25% 核心 AI 底倉，不追高加碼。",
+            "pairs": [{"note": "達標前僅於 25% AI 額度內賣弱換強。"}],
+        }
+        self.assertEqual(scan_legacy_copy_blacklist(html, brief_json), [])
+
+    def test_catches_exact_legacy_phrases_in_html(self):
+        cases = [
+            ("<p>注意：門檻未確認前不下單。</p>", "LEGACY_NO_ORDER_BEFORE_GATE"),
+            ("<p>操作紀律：三項全過才做配對。</p>", "LEGACY_ALL_THREE_FOR_PAIR"),
+            ("<p>今日建議：全面空手觀望。</p>", "LEGACY_FULL_CASH_WAIT"),
+            ("<p>規則：未達標前全面禁止進場。</p>", "LEGACY_BLANKET_BAN_BEFORE_GATE"),
+        ]
+        for html, expected_code in cases:
+            with self.subTest(expected_code=expected_code):
+                errs = scan_legacy_copy_blacklist(html)
+                self.assertTrue(any(expected_code in e for e in errs))
+
+    def test_catches_phrase_split_by_inline_html_tags_and_newlines(self):
+        html = """
+        <div class="note">
+          <strong>門檻未確認前</strong>
+          <span class="warn">不得下單</span>，請持續等待。
+        </div>
+        """
+        errs = scan_legacy_copy_blacklist(html)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("LEGACY_NO_ORDER_BEFORE_GATE", errs[0])
+
+    def test_ignores_html_comments_scripts_and_styles(self):
+        html = """
+        <!-- 舊版文案備忘：門檻未確認前不下單、三項全過才做配對 -->
+        <style>/* 全面空手觀望 */ .note { color: #fff; }</style>
+        <script>const deprecatedText = "門檻未確認前不下單";</script>
+        <p>維持 Tier 0 艙內換股（AI 上限 25%）。</p>
+        """
+        self.assertEqual(scan_legacy_copy_blacklist(html), [])
+
+    def test_catches_legacy_copy_inside_nested_json_and_reports_path(self):
+        clean_html = "<p>維持防禦配置與 25% 核心 AI 底倉。</p>"
+        dirty_json = {
+            "block3": {
+                "scenarios": [{"id": "A", "action": "等 3項全部達標才啟動配對。"}]
+            }
+        }
+        errs = scan_legacy_copy_blacklist(clean_html, dirty_json)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("LEGACY_ALL_THREE_FOR_PAIR", errs[0])
+        self.assertIn("$.block3.scenarios[0].action", errs[0])
 
 
 if __name__ == "__main__":

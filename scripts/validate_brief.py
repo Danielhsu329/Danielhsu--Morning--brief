@@ -13,6 +13,7 @@ Hard-fails (exit code 1) on ANY of:
   7. Macro headline/core ambiguity, unsupported Z-score alerts,
      equity-bond correlation Wall Street terminology consistency, and typo guards.
 """
+import html as html_lib
 import json
 import re
 import sys
@@ -20,6 +21,7 @@ import argparse
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Optional
 from daily_audit import START, TPE, read, seal, verify_hooks, write, brief_path, checked_lock
 from brief_qa import QAIssue, run_v2_qa_gate
 from qa_audit import record_attempt
@@ -314,6 +316,81 @@ def audit_attempt(target=None, *, freeze=True, candidate=None, reports_summary=N
     return errs
 
 
+LEGACY_COPY_BLACKLIST: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "LEGACY_NO_ORDER_BEFORE_GATE",
+        re.compile(r"門檻未確認前[^。；\n]{0,6}?(?:不|勿|禁止|不得)(?:下單|進場|操作)"),
+        "請改用雙軌口徑：「總倉位加碼未達標前不拉高淨多頭；達標前僅依主膠囊於既有 25% AI 額度內換股」",
+    ),
+    (
+        "LEGACY_ALL_THREE_FOR_PAIR",
+        re.compile(r"(?:三項|3項)(?:全|全部)?(?:過|通過|達標)才(?:能|可)?(?:做|啟動|執行|開放|進場)?配對"),
+        "請改用 Tier 0 換股 / Tier 1（2/3）試單 / Tier 2（3/3）滿倉三段式口徑",
+    ),
+    (
+        "LEGACY_FULL_CASH_WAIT",
+        re.compile(r"全面空手觀望"),
+        "請改為：「維持防禦配置與 25% 核心 AI 底倉，不追高加碼」",
+    ),
+    (
+        "LEGACY_BLANKET_BAN_BEFORE_GATE",
+        re.compile(r"未達標前(?:全面)?(?:禁止|不得)(?:任何)?(?:下單|進場|操作)"),
+        "請明確區分「總倉位加碼鎖定」與「25% 額度內換股」",
+    ),
+)
+
+_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+_SCRIPT_STYLE_RE = re.compile(r"<(script|style)\b[^>]*>.*?</\1>", re.DOTALL | re.IGNORECASE)
+_TAG_RE = re.compile(r"<[^>]+>")
+_WS_RE = re.compile(r"\s+")
+
+
+def _extract_visible_text(html_text: str) -> str:
+    cleaned = _COMMENT_RE.sub("", html_text)
+    cleaned = _SCRIPT_STYLE_RE.sub("", cleaned)
+    cleaned = _TAG_RE.sub("", cleaned)
+    cleaned = html_lib.unescape(cleaned)
+    return _WS_RE.sub("", cleaned)
+
+
+def _iter_json_strings(node: Any, path: str = "$"):
+    if isinstance(node, str):
+        yield path, node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            yield from _iter_json_strings(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for idx, item in enumerate(node):
+            yield from _iter_json_strings(item, f"{path}[{idx}]")
+
+
+def scan_legacy_copy_blacklist(
+    html_text: str,
+    brief_json: Optional[dict[str, Any]] = None,
+) -> list[str]:
+    errors: list[str] = []
+    visible_text = _extract_visible_text(html_text)
+    for rule_id, pattern, hint in LEGACY_COPY_BLACKLIST:
+        match = pattern.search(visible_text)
+        if match:
+            start = max(0, match.start() - 10)
+            end = min(len(visible_text), match.end() + 10)
+            snippet = visible_text[start:end]
+            errors.append(
+                f"[{rule_id}] HTML 偵測到舊版矛盾文案「{match.group(0)}」（片段：...{snippet}...）；{hint}"
+            )
+    if brief_json is not None:
+        for path, raw_val in _iter_json_strings(brief_json):
+            compact_val = _WS_RE.sub("", raw_val)
+            for rule_id, pattern, hint in LEGACY_COPY_BLACKLIST:
+                match = pattern.search(compact_val)
+                if match:
+                    errors.append(
+                        f"[{rule_id}] JSON ({path}) 偵測到舊版矛盾文案「{match.group(0)}」；{hint}"
+                    )
+    return errors
+
+
 @dataclass
 class ValidationReport:
     errors: list = field(default_factory=list)
@@ -357,6 +434,7 @@ def validate_brief_v22(brief_json: dict, html_text: str) -> ValidationReport:
     b2 = brief_json.get("block2", {})
     if ((b2.get("spx_rv20_pct") or 0) > 35 or (b2.get("sox_rv20_pct") or 0) > 60) and not b2.get("has_rv20_extreme_note"):
         rep.warnings.append("RV20 異常偏高且缺極端日附註，請複查年化計算與報價異常點")
+    rep.errors.extend(scan_legacy_copy_blacklist(html_text, brief_json))
     return rep
 
 
@@ -429,7 +507,11 @@ def main():
                 print(f"[{finding.severity}] {finding}")
             html_file = ROOT / "archive" / (day.replace("-", "") + ".html")
             html_text = html_file.read_text(encoding="utf-8") if html_file.exists() else ""
-            v22 = validate_brief_v22(v22_payload_from_edition(edition, html_text), html_text)
+            is_v22 = bool(edition["tactical_v2"].get("macro_desk") or
+                          (edition["tactical_v2"].get("block3_event_payoff_and_hard_triggers") or {}).get("tier_decision"))
+            v22 = validate_brief_v22(v22_payload_from_edition(edition, html_text), html_text) if is_v22 else ValidationReport()
+            if is_v22:
+                v22.errors.extend(scan_legacy_copy_blacklist("", edition))
             for w in v22.warnings:
                 print(f"[WARNING] v2.2 {w}")
             for e in v22.errors:
