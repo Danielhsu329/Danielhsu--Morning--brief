@@ -640,8 +640,12 @@ TEMPLATE = r"""<!DOCTYPE html>
       }
 
       // Weekly report dual-track link
-      const wkHref = IS_ARCHIVE_PAGE ? './weekly/20261212.html' : (tv2.weekly_report_url || 'archive/weekly/20261212.html');
+      const wkHref = IS_ARCHIVE_PAGE
+        ? (tv2.weekly_report_url ? tv2.weekly_report_url.replace(/^archive\//, './') : './weekly/20261212.html')
+        : (tv2.weekly_report_url || 'archive/weekly/20261212.html');
       document.getElementById('weeklyTrackLink').href = wkHref;
+      const navWeeklyBtn = document.querySelector('#ares-brief-nav .ares-nav-weekly');
+      if (navWeeklyBtn) navWeeklyBtn.href = wkHref;
 
       // Decision Header
       const dh = tv2.decision_header || {};
