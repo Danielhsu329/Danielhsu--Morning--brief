@@ -1097,6 +1097,27 @@
             "triggered": false
           }
         ]
+      },
+      "tier_decision": {
+        "tier": "ROTATE_ONLY",
+        "ai_cap_pct": 25,
+        "allow_internal_rotation": true,
+        "missing_gates": 2,
+        "summary_badge": "艙內換股開放（AI 維持 ≤ 25%）｜總倉加碼鎖定（缺 2 項）",
+        "gates": [
+          {
+            "label": "HYG/LQD 守 20MA",
+            "passed": true
+          },
+          {
+            "label": "10Y 連 2 日 ≤ 4.65%（現 4.98%）",
+            "passed": false
+          },
+          {
+            "label": "外資意圖轉綠／淨空 < 7.5 萬口",
+            "passed": false
+          }
+        ]
       }
     },
     "block4_relative_value_pairs": [
@@ -1108,10 +1129,10 @@
         "long_price": 391.05,
         "short_price": 120.46,
         "current_ratio": 3.2463,
-        "entry_ratio": 3.246,
-        "target_ratio": 3.85,
+        "entry_ratio": 3.231,
+        "target_ratio": 3.601,
         "stop_ratio": 3.05,
-        "reward_risk_ratio": 3.08,
+        "reward_risk_ratio": 2.04,
         "chg_5d_pct": -10.07,
         "chg_20d_pct": 3.55,
         "zscore_60d": 1.43,
@@ -1138,11 +1159,21 @@
           3.2463
         ],
         "fundamental_edge": "AVGO/ORCL 收盤比值小升至 3.2463x（+1.43σ），介於 10MA (3.3070x) 與 20MA (3.1543x) 之間。10Y 美債升抵 4.98% 逼近 5%，高舉債負 FCF 雲商之再融資壓力持續顯著高於現金流穩健的 AI 客製化晶片龍頭。",
-        "trade_execution": "待 Block ③ 情境 A 觸發，10Y 連 2 日 ≤ 4.65% 且外資 1 月新倉淨空單 < 75,000 口，才評估 3.2460x 條件限價。門檻未確認前不下單。",
-        "reward_risk": "3.08x（計畫限價 3.2460x，目標 3.8500x，停損 3.0500x）",
-        "hard_invalidation": "AVGO/ORCL 比值收盤跌破 3.05x（20MA 3.1543x 下方 -3.3%）或雲商宣布大幅縮減 CapEx 修復 FCF",
+        "trade_execution": "待 Block ③ 情境 A 觸發，10Y 連 2 日 ≤ 4.65% 且外資 1 月新倉淨空單 < 75,000 口，才評估加碼；進場區間固定為 3.154–3.307x（錨點 3.231x）。門檻未確認前不下單。",
+        "reward_risk": "2.04x（固定錨點 3.231x，目標 3.601x，停損 3.050x）",
+        "hard_invalidation": "AVGO/ORCL 比值收盤跌破 3.050x（20MA 3.1543x 下方 -3.3%）或雲商宣布大幅縮減 CapEx 修復 FCF",
         "execution_mode": "CONDITIONAL_LIMIT",
-        "market": "US"
+        "market": "US",
+        "entry_low": 3.154,
+        "entry_high": 3.307,
+        "anchor_entry": 3.231,
+        "anchor_source": "ma_band",
+        "planned_rr": 2.04,
+        "is_in_zone": true,
+        "is_stabilized": true,
+        "action_status": "開放艙內換股（AI ≤ 25%，賣弱換強）",
+        "status_css": "is-green",
+        "lock_sub": "總倉位加碼鎖定（缺 2 項 Block 03 結構門檻）"
       },
       {
         "id": "PAIR-TW-02",
@@ -1152,10 +1183,10 @@
         "long_price": 2505.0,
         "short_price": 1600.0,
         "current_ratio": 1.5656,
-        "entry_ratio": 1.566,
-        "target_ratio": 1.78,
-        "stop_ratio": 1.48,
-        "reward_risk_ratio": 2.49,
+        "entry_ratio": 1.573,
+        "target_ratio": 1.731,
+        "stop_ratio": 1.502,
+        "reward_risk_ratio": 2.23,
         "chg_5d_pct": -4.08,
         "chg_20d_pct": -5.92,
         "zscore_60d": -1.22,
@@ -1182,11 +1213,21 @@
           1.5656
         ],
         "fundamental_edge": "12/18 高低位輪動使奇鋐回檔 -2.91% 收 2,505 元、緯穎補漲 +2.24% 收 1,600 元，比值回落至 1.5656x（60D -1.22σ），顯著低估散熱瓶頸腿相對毛利率 8.87%、存貨 3,084 億組裝腿的營運資金優勢（奇鋐毛利率 33.86%、DSO 僅 23 天）。",
-        "trade_execution": "待 Block ③ 情境 A 觸發，加權站穩且外資 1 月新倉淨空單 < 75,000 口，才評估 1.5660x 條件限價。門檻未確認前不下單。緯穎空方腿須先確認借券券源、費率及限空規定；若無法借券，可另評估相對超配奇鋐或以台指期避險，兩者與原配對分開歸因。",
-        "reward_risk": "2.49x（計畫限價 1.5660x，目標 1.7800x，停損 1.4800x）",
-        "hard_invalidation": "3017.TW / 6669.TW 比值收盤跌破 1.48x（明確失守近 60 日下緣區間）",
+        "trade_execution": "待 Block ③ 情境 A 觸發，加權站穩且外資 1 月新倉淨空單 < 75,000 口，才評估加碼；進場區間固定為 1.540–1.605x（錨點 1.573x）。門檻未確認前不下單。緯穎空方腿須先確認借券券源、費率及限空規定；若無法借券，可另評估相對超配奇鋐或以台指期避險，兩者與原配對分開歸因。",
+        "reward_risk": "2.23x（固定錨點 1.573x，目標 1.731x，停損 1.502x）",
+        "hard_invalidation": "3017.TW / 6669.TW 比值收盤跌破 1.502x（明確失守近 60 日下緣區間）",
         "execution_mode": "CONDITIONAL_LIMIT",
-        "market": "TW"
+        "market": "TW",
+        "entry_low": 1.54,
+        "entry_high": 1.605,
+        "anchor_entry": 1.573,
+        "anchor_source": "stat_band",
+        "planned_rr": 2.23,
+        "is_in_zone": true,
+        "is_stabilized": false,
+        "action_status": "進入區間・等止穩（收盤翻揚即開放 25% 額度內換股）",
+        "status_css": "is-amber",
+        "lock_sub": "總倉位加碼鎖定（缺 2 項 Block 03 結構門檻）"
       }
     ],
     "macro_desk": {

@@ -17,6 +17,7 @@ import json
 import re
 import sys
 import argparse
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from daily_audit import START, TPE, read, seal, verify_hooks, write, brief_path, checked_lock
@@ -313,6 +314,88 @@ def audit_attempt(target=None, *, freeze=True, candidate=None, reports_summary=N
     return errs
 
 
+@dataclass
+class ValidationReport:
+    errors: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+
+
+def validate_brief_v22(brief_json: dict, html_text: str) -> ValidationReport:
+    """v2.2 gates on a flat payload (see v22_payload_from_edition) plus the rendered HTML."""
+    rep = ValidationReport()
+    if "\ufffd" in html_text:
+        rep.errors.append("HTML 含非法替代字元 U+FFFD 亂碼（請檢查 emoji 或編碼截斷）")
+
+    def vals(key, *blocks):
+        return [brief_json[b][key] for b in blocks if b in brief_json and brief_json[b].get(key) is not None]
+
+    vix = vals("vix_ratio", "block1", "block2", "block3")
+    if vix and max(vix) - min(vix) > 0.002:
+        rep.errors.append(f"VIX/VIX3M 比值跨區塊不一致：{vix}")
+    adr = vals("tsm_adr_premium_pct", "block1", "block2")
+    if adr and max(adr) - min(adr) > 0.05:
+        rep.errors.append(f"TSM ADR 溢價跨區塊不一致：{adr}")
+
+    for pair in brief_json.get("pairs", []):
+        pid = pair["id"]
+        low, high, anchor = pair["entry_low"], pair["entry_high"], pair["anchor_entry"]
+        if not (low <= anchor <= high):
+            rep.errors.append(f"{pid}: anchor_entry ({anchor}) 超出進場區間 [{low}, {high}]")
+        if pair.get("anchor_source") == "close" or (
+                abs(anchor - round(pair["close_ratio"], 3)) < 1e-9 and pair.get("anchor_source") not in ("stat_band", "ma_band")):
+            rep.errors.append(f"{pid}: 禁止以昨日收盤比值當計畫進場，請改用統計／均線區間錨點")
+        if pair["planned_rr"] < 2.0:
+            rep.warnings.append(f"{pid}: 錨點 R/R ({pair['planned_rr']}x) 低於 2.0x 紀律門檻")
+
+    b3 = brief_json.get("block3", {})
+    if b3.get("tier") == "HEDGE" and re.search(r"開放艙內換股|達標執行", html_text):
+        rep.errors.append("Block 03 為 HEDGE，但 Block 04 仍出現「開放艙內換股／達標執行」")
+    shown = [int(n) for n in re.findall(r"缺\s*(\d+)\s*項", html_text)]
+    if shown and b3.get("missing_gates") is not None and any(n != b3["missing_gates"] for n in shown):
+        rep.errors.append(f"Block 04 副膠囊缺項數 {shown} 與 Block 03 結構門檻未達標項數 {b3['missing_gates']} 不一致")
+
+    b2 = brief_json.get("block2", {})
+    if ((b2.get("spx_rv20_pct") or 0) > 35 or (b2.get("sox_rv20_pct") or 0) > 60) and not b2.get("has_rv20_extreme_note"):
+        rep.warnings.append("RV20 異常偏高且缺極端日附註，請複查年化計算與報價異常點")
+    return rep
+
+
+def v22_payload_from_edition(edition: dict, html_text: str = "") -> dict:
+    """Adapt a tactical_v2 edition to the flat structure validate_brief_v22 expects."""
+    tv2 = edition["tactical_v2"]
+    md = tv2.get("macro_desk") or {}
+    b2 = tv2.get("block2_vol_and_cross_asset_thermometer") or {}
+    b3 = tv2["block3_event_payoff_and_hard_triggers"]
+    td = b3.get("tier_decision") or {}
+    gates = (b3.get("hard_triggers") or {}).get("stop_hedge_gates") or []
+    vix3 = None
+    for g in gates:
+        m = re.search(r"VIX", g.get("indicator", "")) and re.search(r"([01]\.\d{3})", g.get("current", ""))
+        if m:
+            vix3 = float(m.group(1))
+    adr_b1 = None
+    for a in (tv2.get("block1_anomalies_and_zscores") or {}).get("alerts", []):
+        m = re.search(r"ADR", a.get("metric", "")) and re.search(r"([+-]?\d+\.\d+)%", a.get("current_display", ""))
+        if m:
+            adr_b1 = float(m.group(1))
+    mr = md.get("mechanical_radar") or {}
+    vt = b2.get("vix_term_structure") or {}
+    pairs = []
+    for p in tv2.get("block4_relative_value_pairs", []):
+        if "anchor_entry" in p:
+            pairs.append({k: p[k] for k in ("entry_low", "entry_high", "anchor_entry", "anchor_source", "planned_rr")}
+                         | {"id": p["id"], "close_ratio": p["current_ratio"]})
+    return {
+        "block1": {"vix_ratio": (md.get("liquidity_plumbing") or {}).get("vix_vix3m_ratio"), "tsm_adr_premium_pct": adr_b1},
+        "block2": {"vix_ratio": vt.get("ratio"),
+                   "tsm_adr_premium_pct": ((md.get("apac_tech_pool") or {}).get("tsm_adr") or {}).get("premium_pct"),
+                   "spx_rv20_pct": mr.get("spx_rv20_pct"), "sox_rv20_pct": mr.get("sox_rv20_pct"),
+                   "has_rv20_extreme_note": "極端日" in (mr.get("vol_control_status") or "")},
+        "block3": {"vix_ratio": vix3, "tier": td.get("tier"), "missing_gates": td.get("missing_gates")},
+        "pairs": pairs,
+    }
+
+
 def confidence(issues):
     warnings = [i.rule_id for i in issues if i.severity == "WARNING"]
     return dict(confidence_badge="LOW_CONFIDENCE" if warnings else "PASSED", warnings=warnings)
@@ -344,7 +427,14 @@ def main():
             print("已提供 ARES 摘要，納入比對。" if summary is not None else "未提供 ARES 摘要，未核對跨頁數據。")
             for finding in issues:
                 print(f"[{finding.severity}] {finding}")
-            if any(f.severity=="ERROR" for f in issues):
+            html_file = ROOT / "archive" / (day.replace("-", "") + ".html")
+            html_text = html_file.read_text(encoding="utf-8") if html_file.exists() else ""
+            v22 = validate_brief_v22(v22_payload_from_edition(edition, html_text), html_text)
+            for w in v22.warnings:
+                print(f"[WARNING] v2.2 {w}")
+            for e in v22.errors:
+                print(f"[ERROR] v2.2 {e}")
+            if any(f.severity=="ERROR" for f in issues) or v22.errors:
                 sys.exit(1)
             print("v2.1 內容核對未發現阻斷項。")
             return

@@ -89,6 +89,54 @@ TEMPLATE = r"""<!DOCTYPE html>
     .fi-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tile-accent); box-shadow: 0 0 8px var(--tile-accent); flex-shrink: 0; }
     .fi-meta { font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; line-height: 1.35; }
     @media (max-width: 768px) { .fi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Block 03 three-tier allocation card (.b3-tier-*) */
+    .b3-tier-card { --t-bg:#090e1a; --t-tile-bg:#111827; --t-border:rgba(148,163,184,0.18); --t-text:#f1f5f9; --t-muted:#94a3b8; --t-green:#10b981; --t-sky:#38bdf8; --t-amber:#f59e0b; --t-red:#ef4444; background:var(--t-bg); border:1px solid var(--t-border); border-radius:12px; padding:16px 18px; color:var(--t-text); }
+    .b3-tier-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .b3-tier-title { margin:0; font-size:14px; font-weight:800; }
+    .b3-tier-summary { display:inline-flex; align-items:center; gap:7px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; }
+    .b3-tier-summary.is-sky { background:rgba(56,189,248,.14); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }
+    .b3-tier-summary.is-amber { background:rgba(245,158,11,.14); color:#fbbf24; border:1px solid rgba(245,158,11,.35); }
+    .b3-tier-summary.is-green { background:rgba(16,185,129,.14); color:#34d399; border:1px solid rgba(16,185,129,.35); }
+    .b3-tier-summary.is-red { background:rgba(239,68,68,.16); color:#f87171; border:1px solid rgba(239,68,68,.45); }
+    .b3-hedge-alert { display:none; margin-bottom:12px; padding:10px 14px; border-radius:8px; background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.45); color:#fca5a5; font-size:12.5px; font-weight:700; }
+    .b3-tier-card.is-hedge .b3-hedge-alert { display:block; }
+    .b3-tier-card.is-hedge .b3-tier-steps { opacity:.45; filter:grayscale(.4); }
+    .b3-tier-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+    .b3-step { background:var(--t-tile-bg); border:1px solid var(--t-border); border-top:3px solid rgba(148,163,184,.28); border-radius:9px; padding:11px 13px; display:flex; flex-direction:column; gap:6px; }
+    .b3-step.is-unlocked { border-top-color:var(--t-green); }
+    .b3-step.is-current { border-color:rgba(56,189,248,.42); border-top-color:var(--step-accent,var(--t-sky)); background:linear-gradient(180deg,rgba(56,189,248,.08) 0%,var(--t-tile-bg) 100%); }
+    .b3-step.is-current.tone-amber { --step-accent:var(--t-amber); border-color:rgba(245,158,11,.45); background:linear-gradient(180deg,rgba(245,158,11,.09) 0%,var(--t-tile-bg) 100%); }
+    .b3-step.is-current.tone-green { --step-accent:var(--t-green); border-color:rgba(16,185,129,.45); background:linear-gradient(180deg,rgba(16,185,129,.09) 0%,var(--t-tile-bg) 100%); }
+    .b3-step.is-locked { opacity:.6; }
+    .b3-step-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .b3-step-label { font-size:11px; font-weight:700; color:var(--t-muted); }
+    .b3-step-pill { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,.14); color:#94a3b8; }
+    .b3-step.is-current .b3-step-pill { background:rgba(56,189,248,.18); color:#7dd3fc; }
+    .b3-step.tone-amber .b3-step-pill { background:rgba(245,158,11,.18); color:#fbbf24; }
+    .b3-step.tone-green .b3-step-pill { background:rgba(16,185,129,.18); color:#34d399; }
+    .b3-step.is-unlocked .b3-step-pill { background:rgba(16,185,129,.14); color:#34d399; }
+    .b3-step-name { font-size:15px; font-weight:800; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    .b3-cap { font-size:12px; font-weight:700; color:#cbd5e1; }
+    .b3-step-desc { margin:0; font-size:11.5px; color:#cbd5e1; line-height:1.45; }
+    .b3-step-cond { font-size:11px; color:var(--t-muted); border-top:1px dashed rgba(148,163,184,.18); padding-top:6px; margin-top:auto; }
+    .b3-gates-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:10px; border-top:1px solid var(--t-border); font-size:11.5px; }
+    .b3-gates-title { color:var(--t-muted); font-weight:700; }
+    .b3-gate-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:6px; border:1px solid var(--t-border); background:rgba(15,23,42,.65); color:#cbd5e1; }
+    .b3-gate-chip.is-pass { border-color:rgba(16,185,129,.35); background:rgba(16,185,129,.10); color:#a7f3d0; }
+    .b3-gate-chip.is-fail { border-color:rgba(245,158,11,.32); background:rgba(245,158,11,.08); color:#fde68a; }
+    .b3-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+    .is-pass .b3-dot { background:var(--t-green); box-shadow:0 0 6px var(--t-green); }
+    .is-fail .b3-dot { background:var(--t-amber); }
+    @media (max-width: 768px) { .b3-tier-steps { grid-template-columns:1fr; } }
+    /* Block 04 dual-track status */
+    .pair-status-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .pair-badge { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid transparent; }
+    .pair-badge.is-green { background:rgba(16,185,129,.14); color:#34d399; border-color:rgba(16,185,129,.35); }
+    .pair-badge.is-amber { background:rgba(245,158,11,.14); color:#fbbf24; border-color:rgba(245,158,11,.35); }
+    .pair-badge.is-red { background:rgba(239,68,68,.14); color:#f87171; border-color:rgba(239,68,68,.4); }
+    .pair-badge.is-muted { background:rgba(148,163,184,.12); color:#cbd5e1; border-color:rgba(148,163,184,.25); }
+    .pair-lock-sub { font-size:11.5px; color:#94a3b8; background:rgba(148,163,184,.1); border:1px solid rgba(148,163,184,.22); padding:3px 9px; border-radius:999px; }
+    @media print { .z-filter-btn { display:none; } /* z-cards hidden by JS filter stay hidden in PDF for a compact first page; remove this note to print all */ }
   </style>
 </head>
 <body class="min-h-screen bg-[#090e1a] text-slate-200 antialiased selection:bg-[#38bdf8]/30 selection:text-white">
@@ -381,6 +429,8 @@ TEMPLATE = r"""<!DOCTYPE html>
 
       <!-- 3-Scenario Pre-Committed Payoff Matrix -->
       <div id="b3PayoffGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
+
+      <div id="b3TierHost"></div>
 
       <!-- Hard Mechanical Triggers (Add Risk vs Force Hedge/Stop) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
@@ -1090,7 +1140,48 @@ TEMPLATE = r"""<!DOCTYPE html>
       `).join('');
     }
 
+    function renderTierCard(td) {
+      const host = document.getElementById('b3TierHost');
+      if (!host) return;
+      if (!td) { host.innerHTML = ''; return; }
+      const map = {
+        HEDGE:       { card: ' is-hedge', sum: 'is-red',   cls: ['is-locked', 'is-locked', 'is-locked'] },
+        ROTATE_ONLY: { card: '',          sum: 'is-sky',   cls: ['is-current', 'is-locked', 'is-locked'] },
+        SCALE_IN:    { card: '',          sum: 'is-amber', cls: ['is-unlocked', 'is-current tone-amber', 'is-locked'] },
+        FULL_ADD:    { card: '',          sum: 'is-green', cls: ['is-unlocked', 'is-unlocked', 'is-current tone-green'] }
+      }[td.tier] || { card: '', sum: 'is-sky', cls: ['is-locked', 'is-locked', 'is-locked'] };
+      const pill = c => c.includes('is-current') ? '目前軌道' : (c.includes('is-unlocked') ? '已解鎖' : '未解鎖');
+      const steps = [
+        ['TIER 0', '艙內換股', 'AI ≤ 25%', '不增加總曝險；可於現有額度內賣弱換強，或執行中性對沖配對。', '條件：Stop 紅線全未破 ＋ 配對比值止穩'],
+        ['TIER 1', '試單加碼', 'AI ≤ 35%', '允許分批進場 1/3 目標倉位，溫和拉高淨多頭水位。', '條件：結構綠燈過 2/3 且外資意圖非紅燈'],
+        ['TIER 2', '全面加碼', 'AI ≤ 45%', '總經與籌碼全面轉強，解鎖 Block 04 滿倉與趨勢加碼。', '條件：結構綠燈 3/3 全過且外資意圖非紅燈']
+      ];
+      const passedN = (td.gates || []).filter(g => g.passed).length;
+      host.innerHTML = `
+        <section class="b3-tier-card${map.card}" aria-label="Block 03 資金分軌解鎖狀態">
+          <div class="b3-tier-head">
+            <h3 class="b3-tier-title">資金分軌解鎖狀態（Tier 0–2）</h3>
+            <span class="b3-tier-summary ${map.sum}">● ${escapeHtml(td.summary_badge || '')}</span>
+          </div>
+          <div class="b3-hedge-alert" role="alert">已觸發 Stop / Hedge 強制避險紅線：暫停所有換股與新倉配置，AI 上限縮減至 15%，現金拉高至 50%。</div>
+          <div class="b3-tier-steps">
+            ${steps.map((s, i) => `
+              <div class="b3-step ${map.cls[i]}">
+                <div class="b3-step-top"><span class="b3-step-label">${s[0]}</span><span class="b3-step-pill">${pill(map.cls[i])}</span></div>
+                <div class="b3-step-name"><span>${s[1]}</span><span class="b3-cap">${s[2]}</span></div>
+                <p class="b3-step-desc">${s[3]}</p>
+                <div class="b3-step-cond">${s[4]}</div>
+              </div>`).join('')}
+          </div>
+          <div class="b3-gates-bar">
+            <span class="b3-gates-title">結構門檻 (${passedN}/3)：</span>
+            ${(td.gates || []).map(g => `<span class="b3-gate-chip ${g.passed ? 'is-pass' : 'is-fail'}"><i class="b3-dot"></i>${escapeHtml(g.label)}</span>`).join('')}
+          </div>
+        </section>`;
+    }
+
     function renderBlock3(b3) {
+      renderTierCard(b3.tier_decision || null);
       document.getElementById('b3EventBanner').textContent = b3.event_banner || '';
       const toneBorder = {
         emerald: 'border-emerald-500/40 bg-emerald-950/15',
@@ -1154,15 +1245,16 @@ TEMPLATE = r"""<!DOCTYPE html>
       const factorList = b4Meta.pair_factors || [];
       document.getElementById('b4PairsCards').innerHTML = pairs.map((p, idx) => {
         const factorTag = factorList[idx] || '';
-        const lockLabel = unmetGates != null && unmetGates > 0
-          ? `🔒 觀察中（缺 ${unmetGates} 項 Block 03 結構門檻）`
+        const hasBand = p.anchor_entry != null;
+        const legacyLock = unmetGates != null && unmetGates > 0
+          ? `觀察中（缺 ${unmetGates} 項 Block 03 結構門檻）`
           : (p.execution_mode === 'CONDITIONAL_LIMIT' ? '條件限價' : p.execution_mode === 'WATCHLIST_ONLY' ? '僅觀察' : (p.execution_mode || ''));
+        const lockLabel = hasBand ? (p.action_status || '') : legacyLock;
         return `
         <div class="rounded-xl border border-[#1e293b] bg-[#090e1a]/90 p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="rounded bg-[#38bdf8]/15 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#38bdf8]">${escapeHtml(p.id)}</span>
-              ${lockLabel ? `<span class="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300">${escapeHtml(lockLabel)}</span>` : ''}
               ${factorTag ? `<span class="rounded border border-teal-500/35 bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-300">${escapeHtml(factorTag)}</span>` : ''}
               <h3 class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(p.title)}</h3>
             </div>
@@ -1170,12 +1262,13 @@ TEMPLATE = r"""<!DOCTYPE html>
               收盤比值 ${Number.isFinite(p.current_ratio) ? p.current_ratio.toFixed(4) + 'x' : '—'}｜20D 變動 ${Number.isFinite(p.chg_20d_pct) ? (p.chg_20d_pct >= 0 ? '+' : '') + p.chg_20d_pct + '%' : '—'}｜60D Z ${Number.isFinite(p.zscore_60d) ? (p.zscore_60d > 0 ? '+' : '') + p.zscore_60d + 'σ' : '—'}
             </span>
           </div>
+          ${lockLabel ? `<div class="pair-status-bar"><span class="pair-badge ${hasBand ? (p.status_css || 'is-muted') : 'is-amber'}">${escapeHtml(lockLabel)}</span>${hasBand && p.lock_sub ? `<span class="pair-lock-sub">${escapeHtml(p.lock_sub)}</span>` : ''}</div>` : ''}
           ${p.entry_ratio != null ? `
-          <div class="grid grid-cols-4 gap-1.5 rounded-lg border border-slate-800 bg-[#111827] px-2.5 py-1.5 font-mono-num text-[11px]">
-            <div><span class="text-slate-500">計畫進場</span> <strong class="text-sky-300">${Number(p.entry_ratio).toFixed(4)}x</strong></div>
-            <div><span class="text-slate-500">目標</span> <strong class="text-emerald-400">${Number(p.target_ratio).toFixed(3)}x</strong></div>
-            <div><span class="text-slate-500">停損</span> <strong class="text-rose-400">${Number(p.stop_ratio).toFixed(3)}x</strong></div>
-            <div><span class="text-slate-500">計畫 R/R</span> <strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-lg border border-slate-800 bg-[#111827] px-2.5 py-1.5 font-mono-num text-[11px]">
+            <div><span class="text-slate-500">${hasBand ? '進場區間' : '計畫進場'}</span> <strong class="text-sky-300">${hasBand ? Number(p.entry_low).toFixed(3) + 'x – ' + Number(p.entry_high).toFixed(3) + 'x' : Number(p.entry_ratio).toFixed(4) + 'x'}</strong></div>
+            <div><span class="text-slate-500">${hasBand ? '錨點 / 目標' : '目標'}</span> <strong class="text-emerald-400">${hasBand ? Number(p.anchor_entry).toFixed(3) + 'x → ' + Number(p.target_ratio).toFixed(3) + 'x' : Number(p.target_ratio).toFixed(3) + 'x'}</strong></div>
+            <div><span class="text-slate-500">失效停損</span> <strong class="text-rose-400">${Number(p.stop_ratio).toFixed(3)}x</strong></div>
+            <div><span class="text-slate-500">${hasBand ? '錨點 R/R' : '計畫 R/R'}</span> <strong class="text-amber-300">${Number(p.reward_risk_ratio).toFixed(2)}x</strong></div>
           </div>` : ''}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 px-3 py-2">
