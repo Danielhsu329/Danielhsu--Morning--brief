@@ -83,6 +83,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     .fi-tile.is-amber { --tile-accent: var(--fi-amber); --verdict-color: #fbbf24; }
     .fi-tile.is-red   { --tile-accent: var(--fi-red);   --verdict-color: #f87171; }
     .fi-q { font-size: 11px; color: var(--fi-muted); }
+    .fi-q-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .fi-rebal-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); white-space: nowrap; }
     .fi-verdict { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; color: var(--verdict-color, var(--fi-text)); line-height: 1.25; }
     .fi-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tile-accent); box-shadow: 0 0 8px var(--tile-accent); flex-shrink: 0; }
     .fi-meta { font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; line-height: 1.35; }
@@ -327,8 +329,8 @@ TEMPLATE = r"""<!DOCTYPE html>
           <p id="b1Summary" class="text-xs text-slate-400 mt-1"></p>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs">
-          <button type="button" data-zfilter="all" class="z-filter-btn rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1 font-bold text-[#38bdf8]">全部訊號</button>
-          <button type="button" data-zfilter="extreme" class="z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white">|Z| &ge; 1.5&sigma; 極端亮燈</button>
+          <button type="button" data-zfilter="extreme" class="z-filter-btn rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1 font-bold text-[#38bdf8]">|Z| &ge; 1.5&sigma; 極端亮燈</button>
+          <button type="button" data-zfilter="all" class="z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white">全部訊號</button>
           <button type="button" data-zfilter="tw" class="z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white">台股微結構／套利</button>
         </div>
       </div>
@@ -507,7 +509,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     const IS_ARCHIVE_PAGE = __IS_ARCHIVE_BOOL__;
     let currentData = structuredClone(DEFAULT_DATA);
     let availableDates = [DEFAULT_DATA.meta.date];
-    let zFilter = 'all';
+    let zFilter = 'extreme';
     let pairsChart = null;
 
     const NULL_BADGE = '<span class="inline-flex items-center rounded border border-slate-700 bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">未取得／Unclear</span>';
@@ -855,25 +857,29 @@ TEMPLATE = r"""<!DOCTYPE html>
       const stageIdx = overrideRed || posPct >= 70 ? 2 : (posPct >= 35 ? 1 : 0);
       const countSummary = [redCnt ? `${redCnt} 紅` : '', amberCnt ? `${amberCnt} 黃` : '', greenCnt ? `${greenCnt} 綠` : ''].filter(Boolean).join(' ');
 
+      const cleanIntentLabel = (fim.intent_label || '高防禦避險').replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').trim();
       if (cardAHero) {
         cardAHero.innerHTML = `
           <section class="fi-card" aria-label="外資真實意圖矩陣">
             <div class="fi-header">
               <h3 class="fi-title">Card A｜外資真實意圖矩陣</h3>
-              <span class="fi-badge ${badgeCls}">● ${escapeHtml((fim.intent_label || '高防禦避險').replace(/^[🟢🟡🔴]\s*/, ''))}（${countSummary}）</span>
+              <span class="fi-badge ${badgeCls}">● ${escapeHtml(cleanIntentLabel)}（${countSummary}）</span>
             </div>
             <div class="fi-spectrum">
               <div class="fi-track"><div class="fi-marker" style="--pos: ${posPct}%;"></div></div>
               <div class="fi-scale">
-                <span class="${stageIdx === 0 ? 'is-active' : ''}">順風承接 (0–3)</span>
-                <span class="${stageIdx === 1 ? 'is-active' : ''}">高防禦避險 (4–6)</span>
-                <span class="${stageIdx === 2 ? 'is-active' : ''}">真撤資警戒 (7–10)</span>
+                <span class="${stageIdx === 0 ? 'is-active' : ''}">順風承接</span>
+                <span class="${stageIdx === 1 ? 'is-active' : ''}">高防禦避險</span>
+                <span class="${stageIdx === 2 ? 'is-active' : ''}">真撤資警戒</span>
               </div>
             </div>
             <div class="fi-grid">
               ${tiles.map(t => `
                 <div class="fi-tile ${t.cls}">
-                  <span class="fi-q">${escapeHtml(t.q)}</span>
+                  <div class="fi-q-row">
+                    <span class="fi-q">${escapeHtml(t.q)}</span>
+                    ${t.rebalance_tag ? `<span class="fi-rebal-tag">${escapeHtml(t.rebalance_tag)}</span>` : ''}
+                  </div>
                   <strong class="fi-verdict"><i class="fi-dot"></i>${escapeHtml(t.verdict)}</strong>
                   <span class="fi-meta">${escapeHtml(t.meta)}</span>
                 </div>
@@ -926,10 +932,28 @@ TEMPLATE = r"""<!DOCTYPE html>
 
     function renderBlock1(b1) {
       const limit = currentData.handoff?.z_threshold ?? 1.5;
-      document.querySelector('[data-zfilter="extreme"]').textContent = '|Z| ≥ ' + limit + 'σ 極端亮燈';
+      const allAlerts = b1.alerts || [];
+      const isCoreExtreme = a => (a.zscore != null && Math.abs(a.zscore) >= limit) || /ADR|套利/.test(a.metric || '');
+      const extremeCount = allAlerts.filter(isCoreExtreme).length;
+      const twCount = allAlerts.filter(a => (a.category || '').includes('台')).length;
+      if (zFilter === 'extreme' && extremeCount === 0) zFilter = 'all';
+
+      const btnExt = document.querySelector('[data-zfilter="extreme"]');
+      const btnAll = document.querySelector('[data-zfilter="all"]');
+      const btnTw = document.querySelector('[data-zfilter="tw"]');
+      if (btnExt) btnExt.textContent = `|Z| ≥ ${limit}σ 極端亮燈 (${extremeCount})`;
+      if (btnAll) btnAll.textContent = `全部訊號 (${allAlerts.length})`;
+      if (btnTw) btnTw.textContent = `台股微結構／套利 (${twCount})`;
+      document.querySelectorAll('.z-filter-btn').forEach(b => {
+        const active = b.dataset.zfilter === zFilter;
+        b.className = active
+          ? 'z-filter-btn rounded-lg border border-[#38bdf8] bg-[#38bdf8]/15 px-3 py-1 font-bold text-[#38bdf8]'
+          : 'z-filter-btn rounded-lg border border-[#334155] bg-[#090e1a] px-3 py-1 font-semibold text-slate-300 hover:text-white';
+      });
+
       document.getElementById('b1Summary').textContent = b1.summary || '';
-      const alerts = (b1.alerts || []).filter(a => {
-        if (zFilter === 'extreme') return a.zscore != null && Math.abs(a.zscore) >= limit;
+      const alerts = allAlerts.filter(a => {
+        if (zFilter === 'extreme') return isCoreExtreme(a);
         if (zFilter === 'tw') return (a.category || '').includes('台');
         return true;
       });
