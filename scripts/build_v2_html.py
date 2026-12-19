@@ -1189,7 +1189,7 @@ def build_html_for_date(date_str: str = "2026-12-15"):
     print(f"BUILT index.html and archive/{date_str.replace('-','')}.html (Buy-Side Tactical v2.0)")
 
 
-def render_pages(data, *, weekly="20261212.html"):
+def render_pages(data, *, weekly="20261219.html"):
     """Render the same dashboard in memory without triggering another QA or publish attempt."""
     meta = data["meta"]
     date_str = meta["date"]

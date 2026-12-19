@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球宏觀與產業策略週報｜2026年12月19日（週六）｜互動經濟學分析工作站</title>
+  <!-- Chosen Palette: Warm Editorial Stone & Slate with Deep Teal & Amber Accents -->
+  <!-- Dual Compatibility: Self-contained CSS + Pure HTML/CSS Static Charts for iPad Quick Look / Offline; Progressive Enhancement with Chart.js & Interactive Controls for Windows / Safari Browsers -->
+  <!-- Reconciled with 2026-12-19 08:30 Morning Brief (commit 5946ca8) & verified 2026-12-18 market closes -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. NO raw JSON blocks rendered. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container-wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .container-wrap { padding: 0 24px; } }
+
+    .site-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E7E5E4;
+      position: sticky;
+      top: 41px;
+      z-index: 40;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      padding: 12px 0;
+    }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; border: 1px solid transparent; font-size: 11px; font-weight: 600; }
+    .badge-stone { background: #F5F5F4; color: #44403C; border-color: #E7E5E4; }
+    .badge-teal { background: #F0FDFA; color: #115E59; border-color: #99F6E4; }
+    .badge-amber { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+    .badge-rose { background: #FFF1F2; color: #9F1239; border-color: #FECDD3; }
+    .badge-dark { background: #1E293B; color: #FFFFFF; }
+    .badge-teal-solid { background: #0F766E; color: #FFFFFF; }
+    .badge-amber-solid { background: #B45309; color: #FFFFFF; }
+    .badge-rose-solid { background: #BE123C; color: #FFFFFF; }
+
+    .site-title { font-size: 19px; font-weight: 800; color: #0F172A; margin: 4px 0 0 0; line-height: 1.35; }
+    .nav-bar { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px 0; -ms-overflow-style: none; scrollbar-width: none; }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      white-space: nowrap;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #E7E5E4;
+      background: #FFFFFF;
+      color: #334155;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover { background: #F5F5F4; }
+    .nav-pill.active { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+
+    details.audit-details { margin-top: 10px; }
+    details.audit-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #D6D3D1;
+      background: #FAFAF9;
+      color: #334155;
+    }
+    details.audit-details > summary::-webkit-details-marker { display: none; }
+    .audit-box {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #FAFAF9;
+      border: 1px solid #E7E5E4;
+      font-size: 12px;
+    }
+
+    main { padding: 24px 0 40px 0; }
+    .section-card {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      scroll-margin-top: 180px;
+    }
+    .sec-kicker { font-size: 12px; font-weight: 700; color: #115E59; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .sec-title { font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 10px 0; line-height: 1.35; }
+    .sec-lead { font-size: 14px; color: #475569; margin: 0 0 18px 0; line-height: 1.7; }
+    .sub-title { font-size: 15px; font-weight: 700; color: #0F172A; margin: 0 0 8px 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-12 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-6 { grid-template-columns: repeat(6, 1fr); }
+      .grid-12 { grid-template-columns: 7fr 5fr; }
+      .grid-12-even { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    }
+    @media (max-width: 899px) {
+      .grid-12-even { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    }
+
+    .box { padding: 14px; border-radius: 12px; border: 1px solid #E7E5E4; background: #FAFAF9; }
+    .box-white { padding: 14px; border-radius: 12px; border: 1px solid #E7E5E4; background: #FFFFFF; }
+    .box-teal { padding: 14px; border-radius: 12px; border: 1px solid #99F6E4; background: #F0FDFA; }
+    .box-amber { padding: 14px; border-radius: 12px; border: 1px solid #FDE68A; background: #FFFBEB; }
+    .box-rose { padding: 14px; border-radius: 12px; border: 1px solid #FECDD3; background: #FFF1F2; }
+    .box-dark-teal { padding: 18px; border-radius: 12px; background: #042F2E; color: #F5F5F4; }
+    .box-dark-teal-inner { padding: 14px; border-radius: 10px; background: rgba(19, 78, 74, 0.65); border: 1px solid #115E59; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #FFFFFF; }
+    table.data-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: #F5F5F4;
+      color: #0F172A;
+      font-weight: 700;
+      border-bottom: 2px solid #D6D3D1;
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #E7E5E4;
+      color: #334155;
+      vertical-align: top;
+    }
+    table.data-table tr:hover td { background: #FAFAF9; }
+    .txt-teal { color: #0F766E; font-weight: 700; }
+    .txt-rose { color: #BE123C; font-weight: 700; }
+    .txt-amber { color: #B45309; font-weight: 600; }
+    .txt-muted { color: #64748B; font-size: 11px; }
+
+    .static-chart-box {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .static-chart-title { font-size: 12px; font-weight: 700; color: #0F172A; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 11px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label { width: 118px; flex-shrink: 0; font-weight: 600; color: #334155; }
+    .bar-track { flex: 1; height: 14px; background: #F5F5F4; border-radius: 4px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .bar-val { width: 88px; flex-shrink: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fill-teal { background: #0F766E; }
+    .fill-teal-light { background: #14B8A6; }
+    .fill-amber { background: #B45309; }
+    .fill-rose { background: #BE123C; }
+    .fill-slate { background: #475569; }
+
+    .btn-group { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #FFFFFF; border: 1px solid #D6D3D1; border-radius: 8px; padding: 2px; }
+    .ctrl-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .ctrl-btn.active { background: #0F766E; color: #FFFFFF; }
+    .timeline-node, .pipeline-step {
+      cursor: pointer;
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #E7E5E4;
+      background: #FFFFFF;
+      transition: all 0.15s;
+    }
+    .timeline-node.active { border-color: #0F766E; background: #F0FDFA; box-shadow: 0 3px 10px rgba(15, 118, 110, 0.12); }
+    .pipeline-step.active { border-color: #B45309; background: #FFFBEB; box-shadow: 0 3px 10px rgba(180, 83, 9, 0.12); }
+    .scenario-btn {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #D6D3D1;
+      background: #FFFFFF;
+      color: #334155;
+    }
+    .scenario-btn.active-base { background: #1E293B; color: #FFFFFF; border-color: #1E293B; }
+    .scenario-btn.active-bull { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+    .scenario-btn.active-bear { background: #BE123C; color: #FFFFFF; border-color: #BE123C; }
+
+    .chart-container { position: relative; width: 100%; height: 260px; }
+    .search-input { padding: 5px 12px; border-radius: 999px; font-size: 12px; border: 1px solid #D6D3D1; background: #FFFFFF; outline: none; }
+    .sim-range { width: 100%; accent-color: #0F766E; cursor: pointer; }
+
+    .js-only { display: none !important; }
+    .js-only-flex { display: none; }
+    .js-only-inline-flex { display: none; }
+    .chart-live-wrap { display: none; }
+
+    html.js-enabled .js-only { display: block !important; }
+    html.js-enabled .js-only-flex { display: flex !important; }
+    html.js-enabled .js-only-inline-flex { display: inline-flex !important; }
+    html.js-enabled .static-only-ui { display: none !important; }
+    html.charts-ready .static-chart-fallback { display: none !important; }
+    html.charts-ready .chart-live-wrap { display: block !important; }
+
+    footer { border-top: 1px solid #E7E5E4; background: #FFFFFF; padding: 20px 0; font-size: 12px; color: #64748B; }
+    .footer-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  </style>
+</head>
+<body>
+<!-- ARES_NAV_START -->
+<style>
+  #ares-brief-nav {
+    position: sticky;
+    top: 0;
+    z-index: 99999;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 20px;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    color: #f1f5f9;
+    border-bottom: 1px solid #334155;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #ares-brief-nav .ares-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #ares-brief-nav .ares-nav-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: #115e59;
+    color: #99f6e4;
+  }
+  #ares-brief-nav .ares-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #ares-brief-nav .ares-nav-btn {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+  }
+  #ares-brief-nav .ares-nav-primary {
+    background: #2563eb;
+    color: #ffffff;
+  }
+  #ares-brief-nav .ares-nav-primary:hover {
+    background: #1d4ed8;
+  }
+  #ares-brief-nav .ares-nav-secondary {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #475569;
+  }
+  #ares-brief-nav .ares-nav-secondary:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+  @media print {
+    #ares-brief-nav { display: none !important; }
+  }
+</style>
+<div id="ares-brief-nav">
+  <div class="ares-nav-left">
+    <span class="ares-nav-badge">週末專刊・最新一期</span>
+    <span>週報日期：2026/12/19（2026/12/14–12/18・W51 完整週報）</span>
+  </div>
+  <div class="ares-nav-actions">
+    <a href="../" class="ares-nav-btn ares-nav-secondary">歷史存檔目錄</a><a href="../../" class="ares-nav-btn ares-nav-primary">返回最新一期晨報 →</a>
+  </div>
+</div>
+<!-- ARES_NAV_END -->
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container-wrap">
+      <div class="header-top">
+        <div style="flex: 1; min-width: 260px;">
+          <div class="badge-row">
+            <span class="badge badge-stone">ID: GMW-20261219-WEEKLY-02 (W51 對齊版)</span>
+            <span class="badge badge-teal">總體經濟與產業組織（IO）雙相容互動工作站</span>
+            <span class="badge badge-amber">回顧：2026/12/14–12/18｜核對截止：2026/12/19 09:40 Asia/Taipei</span>
+          </div>
+          <h1 class="site-title">
+            《全球宏觀與產業策略週報》｜費半週飆 +11.2% 首破萬點、美光財報破表與日歐台三大央行同週升息：油價破 $80/$90 與 10Y 逼近 5% 下，美銀三條件歸零
+          </h1>
+        </div>
+      </div>
+
+      <!-- Native <details> Governance / Audit Panel -->
+      <details class="audit-details">
+        <summary>🛡️ 治理關卡（Governance Gates）、資料截止窗與晨報跨口徑對齊聲明（點擊展開／收合）</summary>
+        <div class="audit-box">
+          <div class="grid-3">
+            <div class="box-white">
+              <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">📋 時間邊界與已核實來源</div>
+              <div style="color:#57534E;line-height:1.6;">
+                • 本週回顧期間：<strong>2026/12/14（週一）– 12/18（週五）</strong><br/>
+                • 資料核對截止：<strong style="color:#0F766E;">2026/12/19（週六）09:40 Asia/Taipei</strong>（與 08:30 晨報 <code>5946ca8</code> 完成全欄位口徑對齊）<br/>
+                • 未來一週前瞻：<strong>2026/12/21（週一）– 12/25（週五，聖誕假期週）</strong><br/>
+                • 核實來源：BLS、FRED、Bank of Japan、ECB、Bank of England、台灣央行、Micron IR、Oracle IR、TWSE、TPEx、TAIFEX、CFTC COT、CEO Economy、Nikkei、Investing.com
+              </div>
+            </div>
+            <div class="box-white">
+              <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">⚖️ 跨口徑對齊與防補造紀律</div>
+              <div style="color:#57534E;line-height:1.6;">
+                • <strong>完整核實之 W51 實數：</strong>S&amp;P 500（7,301.33，+3.33%）、NASDAQ（24,888.18，+5.51%）、SOX（10,194.41，+11.20%）、Nikkei 225（60,482.35，+5.07%）、STOXX 600（644.30）、10Y UST（4.98%，+10bp）、WTI（$81.25，+5.40%）、Brent（$90.01，+6.32%）、FRED HY OAS（12/17 371 bps）、台股加權（38,437.38，+4.41%）、12/18 爆量 10,436.06 億與 1,277.75 點震盪、外資期貨淨空（-104,631 口）與 12/19 05:00 夜盤（39,571，+842）。<br/>
+                • <strong>仍維持「未取得／Unclear」：</strong>WMT 9M 10-Q 簡明表 SBC 專項、台股多數公司財報未單列負債準備、週末休市下週一期權跨式報價、個股 WACC 與 Policy Gap 模型值。
+              </div>
+            </div>
+            <div class="box-white">
+              <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">📐 法定市場口徑規範</div>
+              <div style="color:#57534E;line-height:1.6;">
+                • 美股：12/18 NYSE／NASDAQ／PHLX 正規盤收盤（年度四巫日）<br/>
+                • 台股籌碼：TWSE（上市）與 TPEx（上櫃）嚴格分開不混除；12/18 上市成交值 10,436.06 億係受富時指數季度調整尾盤生效放大；週五夜盤（12/19 05:00 收 39,571）官方歸屬下週一 2026/12/21 交易日，且夜盤無獨立三大法人統計。<br/>
+                • 時序因果：週五（12/18）美股四巫日收紅（S&amp;P +1.46%）與 12/19 05:00 夜盤大漲 +842 點皆發生於台股週五日盤收盤之後，僅納入下週一（12/21）開盤前瞻。
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Navigation Pills -->
+      <nav class="nav-bar" aria-label="週報章節導覽">
+        <a href="#sec-exec" class="nav-pill active">執行摘要＆一、時序與 Regime</a>
+        <a href="#sec-macro" class="nav-pill">二、跨資產＆三、超級央行週與能源</a>
+        <a href="#sec-industry" class="nav-pill">四、美光／甲骨文與 AI 經濟租</a>
+        <a href="#sec-taiwan" class="nav-pill">五、台灣資金、兆元震盪與供應鏈</a>
+        <a href="#sec-cot" class="nav-pill">六、CFTC COT 與美銀 FMS 模擬器</a>
+        <a href="#sec-outlook" class="nav-pill">七、下週行事曆＆八、策略與證偽</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-wrap">
+
+    <!-- SECTION 0 & 1: Executive Summary + Chapter 1 -->
+    <section id="sec-exec" class="section-card">
+      <div class="sec-kicker">🧭 執行摘要（Headline Weekly Macro Thesis &amp; Top 3）</div>
+      <h2 class="sec-title">「V 型暴漲創高 × 全球鷹派升息 × 油價破 $80/$90」雙重張力：費半週飆 +11.2% 首度破萬，但 10Y 逼近 5% 與外資期貨淨空 -104,631 口拉緊防禦紅線</h2>
+      <p class="sec-lead">
+        本週（2026/12/14–12/18）是 2026 年底最劇烈的多空大逆轉週。週初市場受 <strong>Oracle（ORCL）</strong>FY27 Q2 單季負自由現金流 <strong>-$244 億美元</strong>與 12/15 美國 11 月核心 PPI 月增 <strong>+0.4%</strong>（年增 4.9%）雙重打擊，標普 500 一度下探 6,893.46、台股 12/15 跌破 36,200 關卡收 36,102.06；然而週三至週五行情上演史詩級 V 轉：先是蘋果與美光宣布 <strong>85 億美元</strong>美國本土記憶體長約，接著週四（12/17）美商務部長盧特尼克於參院證詞未升高晶片出口危機，引爆 <strong>NVDA 單日狂飆 +11.75%</strong>、<strong>費城半導體（SOX）大漲 +8.65% 首度站上萬點（全週暴漲 +11.20% 收 10,194.41）</strong>，盤後<strong>美光（MU）</strong>更交出 FY27 Q1 營收 <strong>$63.61B（+366% YoY）</strong>、Non-GAAP 毛利率 <strong>87.0%</strong>、2027 HBM 全數售罄並加碼 $36B 回購的核爆級實績。推升 S&amp;P 500 全週強漲 <strong>+3.33%</strong>（收 7,301.33）、那指飆 <strong>+5.51%</strong>（收 24,888.18）、日經 225 飆 <strong>+5.07%</strong> 首破六萬（60,482.35），台股全週回漲 <strong>+1,622.99 點（+4.41%）</strong>收 38,437.38 點。<strong>但宏觀逆風並未消散，反而在週尾全面拉緊：</strong>12/17–12/18 超級央行週由<strong>台灣央行升息半碼至 2.125%</strong>（終結連十凍創 18 年高）、<strong>ECB 升息 1 碼至 2.75%</strong>、<strong>日本銀行（BOJ）升息 1 碼至 1.50%</strong>（31 年高點，僅 BoE 以 5–4 意外按兵不動於 4.00%）接力緊縮；中東油輪風險推升 <strong>WTI 全週漲 +5.40% 站上 $81.25/桶</strong>、<strong>Brent 漲 +6.32% 突破 $90.01/桶</strong>，連帶推升美債 10Y 殖利率全週走高 +10bp 至 <strong>4.98%</strong> 緊逼 5% 紅線。美銀多頭三條件由上週 1/3 降至 <strong>0/3 達標</strong>，且台股 12/18 爆出 1.04 兆元天量劇震 1,277 點、外資 1 月台指期淨空單逆勢擴大至 <strong>-104,631 口</strong>，顯示高檔獲利了結與對鎖避險壓力極重。
+      </p>
+
+      <!-- 4 Thesis KPI Cards -->
+      <div class="grid-4" style="margin-bottom: 18px;">
+        <div class="box-teal">
+          <div style="font-size:11px;font-weight:700;color:#115E59;margin-bottom:4px;">唯一研究配置立場</div>
+          <div style="font-size:15px;font-weight:800;color:#0F172A;">NO ACTION／防禦紀律不追高 × 賣鏟現金牛優先</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">WTI 站上 $81.25、10Y 收 4.98%、FMS 現金 3.5%，美銀三條件降至 0/3；維持現金短債 35%＋防禦股 30%＋優質 AI 硬體 25%＋大宗國際 10%，下週一跳空開高嚴禁融資追價。</div>
+        </div>
+        <div class="box">
+          <div style="font-size:11px;font-weight:700;color:#57534E;margin-bottom:4px;">未來 1–12 週基準判斷與信心</div>
+          <div style="font-size:15px;font-weight:800;color:#0F172A;">高利率天花板下之區間震盪 × AI 現金流分化｜信心：中</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">AI 硬體獲利實績（AVGO、MU、NVDA）極強，但 10Y 近 5% 持續壓縮估值溢酬；下週 12/22 PJM 電力拍賣與 12/23 美國 11 月 PCE 將決定 10Y 是否衝破 5.05% 紅線。</div>
+        </div>
+        <div class="box-amber">
+          <div style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:4px;">Valuation Gap（估值差）</div>
+          <div style="font-size:15px;font-weight:800;color:#78350F;">名目利差壓縮至 +65bp／實質利差 +281bp</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">S&amp;P 500 週漲至 7,301.33 推升前瞻 P/E 至 ~17.75x（E/P ~5.63%），對比 10Y 4.98% 僅餘 +65bp 緩衝（TIPS 2.82%），已碰觸無風險利率壓縮區間。</div>
+        </div>
+        <div class="box-rose">
+          <div style="font-size:11px;font-weight:700;color:#9F1239;margin-bottom:4px;">核心命題之最強反證</div>
+          <div style="font-size:15px;font-weight:800;color:#0F172A;">能源二次通膨失控＋10Y 突破 5.05% 引爆估值重殺</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">若 Brent 續站 $90 上方且 12/23 核心 PCE 高於預期，10Y 突破 5.05% 將鎖定 Fed 2027/01 續升息（CME 現價 ~85%），引發如 12/18 MU 財報後吐回 -3.69% 之全面獲利殺盤。</div>
+        </div>
+      </div>
+
+      <!-- Top 3 This Week vs Next Week -->
+      <div class="grid-2" style="margin-bottom: 22px;">
+        <div class="box">
+          <div style="font-weight:700;font-size:13px;color:#0F172A;margin-bottom:10px;">
+            <span class="badge badge-dark" style="margin-right:6px;">本週 Top 3</span>結構性關鍵事件（2026/12/14–12/18）
+          </div>
+          <div style="font-size:12px;color:#334155;display:flex;flex-direction:column;gap:8px;">
+            <div><strong class="txt-teal">1. 美光（MU）史詩級財報 vs. 甲骨文（ORCL）負現金流深化「賣鏟 vs. 買鏟」分化：</strong>12/14 ORCL 揭露 -$244 億負 FCF 引發週初殺盤；12/17 盤後 MU 公布 FY27 Q1 營收 $63.61B (+366% YoY)、毛利率 87.0%、2027 HBM 售罄並加碼 $36B 回購，惟 12/18 仍因漲多回吐 -3.69%，突顯高利率下對高基期之嚴苛檢驗。</div>
+            <div><strong class="txt-teal">2. 超級央行週三大央行升息＋油價破 $80/$90，美債 10Y 升至 4.98%：</strong>12/17 台灣央行升息半碼至 2.125%（18 年高）、ECB 升息 1 碼至 2.75%（僅 BoE 5–4 意外按兵不動）；12/18 BOJ 以 7–2 升息至 1.50%（31 年高點），惟植田未給續升時程致日圓弱於 161–162、DXY 彈至 106.45；中東油輪緊張推升 WTI 破 $81、Brent 破 $90。</div>
+            <div><strong class="txt-teal">3. 費半週飆 +11.2% 首破萬點，但台股 12/18 爆兆元天量震盪 1,277 點與外資十萬口淨空對鎖：</strong>加權全週漲 +1,623 點收 38,437.38，外資五日現貨轉買超 +271.38 億（上櫃 +144.26 億）；但 12/18 衝高 39,409 後劇震 1,277 點且外資 1 月期貨淨空單單週續增 7,978 口至 -104,631 口。</div>
+          </div>
+        </div>
+        <div class="box-teal">
+          <div style="font-weight:700;font-size:13px;color:#0F172A;margin-bottom:10px;">
+            <span class="badge badge-teal-solid" style="margin-right:6px;">下週 Top 3</span>最核心預測與風險點（2026/12/21–12/25）
+          </div>
+          <div style="font-size:12px;color:#334155;display:flex;flex-direction:column;gap:8px;">
+            <div><strong class="txt-amber">1. 12/21（週一）台股反映夜盤 +842 點（39,571）開盤與外資 -104,631 口空單檢驗：</strong>檢驗加權開高後能否有效站穩月線 38,970 之上，避免重演 12/18 開高倒貨 1,277 點格局，並緊盯外資是否開始回補 1 月期貨空單。</div>
+            <div><strong class="txt-amber">2. 12/22（週二）PJM 2029/30 基礎剩餘容量拍賣（BRA）結果＆台灣 11 月外銷訂單：</strong>PJM 清算價是否觸及 $337.83/MW-day 上限直接牽動 AI 資料中心電力成本與電源基建（台達電等）評價；台灣 11 月外銷訂單檢驗 AI 拉貨延續性。</div>
+            <div><strong class="txt-amber">3. 12/23（週三）美國 11 月 PCE 物價指數（聖誕休市前夕最後大關）：</strong>繼核心 PPI +0.4% 與油價破 $80 後，核心 PCE 能否自 10 月 3.3% 回落，將直接決定 10Y 殖利率是否衝破 5.05% 紅線與 2027/01 FOMC 升息定價（現約 85%）。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 1: Timeline -->
+      <div style="border-top: 1px solid #E7E5E4; padding-top: 18px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <div>
+            <h3 class="sub-title" style="margin-bottom:2px;">一、本週重大事件時序總回顧與總體 Regime 變化</h3>
+            <div class="txt-muted">嚴守時間先後因果：週五美盤四巫日收紅（S&amp;P +1.46%）與 12/19 05:00 夜盤 +842 點皆發生於台股週五日盤收盤之後，僅納入下週一（12/21）開盤前瞻。</div>
+          </div>
+          <span class="badge badge-rose">Regime 變化：由「油價破 $80 緩解長債」逆轉為「AI 實績強彈 vs. 全球升息與油價破 $80/$90 雙重壓頂」</span>
+        </div>
+
+        <div class="js-only" style="margin-bottom: 16px;">
+          <div id="timelineButtons" class="grid-6" style="margin-bottom: 10px;"></div>
+          <div id="timelineDetail" class="box-teal" style="font-size: 13px; color: #334155;"></div>
+        </div>
+
+        <!-- Static Full Timeline Table for iPad Quick Look -->
+        <div class="static-only-ui table-wrap" style="margin-bottom: 16px;">
+          <table class="data-table">
+            <thead>
+              <tr><th>日期</th><th>事件主軸</th><th>已核實重點與因果邊界</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="font-weight:700;white-space:nowrap;">12/14（週一）</td><td><span class="badge badge-rose">ORCL 負 FCF／美股回吐</span></td><td>台股開高走穩收 37,028.17（外資買超 +249.1 億、融資續減 -41.7 億）。晚間美股回吐反彈，SOX 挫 -3.07% 收 8,886.08；盤後甲骨文（ORCL）營收超預期但揭露 -$244 億負 FCF 凸顯 AI 資本消耗。</td></tr>
+              <tr><td style="font-weight:700;white-space:nowrap;">12/15（週二）</td><td><span class="badge badge-rose">核心 PPI +0.4%／台股破 36.2K</span></td><td>CFTC COT 週報基準日。台股重挫收 36,102.06（投信大賣、外資賣 -89.77 億）。美國 11 月核心 PPI 月增 +0.4%（年增 4.9%）遠超預期，道瓊暴跌 -786 點收 47,713.51，VIX 衝上 25.40；美銀 12 月 FMS 公布現金水位僅 3.5%。</td></tr>
+              <tr><td style="font-weight:700;white-space:nowrap;">12/16（週三）</td><td><span class="badge badge-teal">台指結算／蘋果美光 85B 長約</span></td><td>台股 12 月台指期結算反彈收 36,866.52（外資新倉 1 月淨空升至 -99,571 口）。晚間美國 11 月零售銷售持平 0.0% MoM；美中晶片鬆動預期疊加蘋果與美光簽署 85 億美元美國本土記憶體長約，點燃 SOX 飆漲 +6.0% 至 9,369.93，10Y 升至 4.90%。</td></tr>
+              <tr><td style="font-weight:700;white-space:nowrap;">12/17（週四）</td><td><span class="badge badge-amber">費半破萬／MU 財報／台歐升息</span></td><td>台股大漲 +1,400 點收 38,267.23（惟外資反手賣 -96.22 億、淨空破十萬至 -101,935 口）。台灣央行終結連十凍升息半碼至 2.125%、ECB 升息 1 碼至 2.75%、BoE 5–4 意外按兵不動於 4.00%。美盤盧特尼克證詞緩解禁令憂慮，NVDA 飆 +11.75%、SOX 漲 +8.65% 首破萬點 (10,180.03)；盤後 MU 營收 $63.61B、毛利率 87% 超預期但高檔回吐。</td></tr>
+              <tr><td style="font-weight:700;white-space:nowrap;">12/18（週五）</td><td><span class="badge badge-amber">BOJ 升至 1.5%／兆元震盪／四巫日</span></td><td>日本 11 月核心 CPI 2.6%，BOJ 7–2 升息至 1.50%（31 年高），植田未給時程致日圓弱於 161–162、DXY 返 106.45。台股爆 10,436 億天量震盪 1,277 點收 38,437.38（外資買 +207.71 億但期貨淨空增至 -104,631 口）。美股四巫日 S&amp;P 漲 +1.46% 收 7,301.33，WTI 站上 $81.25、Brent 破 $90.01、10Y 升抵 4.98%。</td></tr>
+              <tr><td style="font-weight:700;white-space:nowrap;">12/19 05:00–09:40</td><td><span class="badge badge-dark">夜盤彈 +842／週報對齊截止</span></td><td>12/19 05:00 台指期 1 月夜盤（官方歸屬下週一 12/21）彈升 +842 點 (+2.17%) 收 39,571 點（台積電期 +50 至 2,185）。本週報與 08:30 晨報完成全欄位核對，聚焦下週一開盤與 12/22 PJM、12/23 PCE。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-3" style="font-size: 12px;">
+          <div class="box">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">📌 事實與統計邊界（防倒果為因）</div>
+            <div style="color:#475569;">12/18 台股開高衝 39,409 後重殺 1,277 點收 38,437.38，係消化前夜費半破萬、MU 盤後吐回與富時調整尾盤換手；12/18 晚間美股四巫日收紅（S&amp;P +1.46%）與 12/19 05:00 夜盤（39,571，+842）僅計入下週一開盤前瞻。</div>
+          </div>
+          <div class="box">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">⚙️ 總體與微觀傳導模型</div>
+            <div style="color:#475569;">上週油價破 $80 帶來的通膨喘息已於本週逆轉（WTI 重返 $81.25、Brent 破 $90.01），疊加台／歐／日三大央行同週升息，無風險利率中樞被硬性推升至 10Y 4.98%，導致企業必須交出如 MU (GM 87%) 與 NVDA 級別之超額獲利方能對抗折現率擴張。</div>
+          </div>
+          <div class="box">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">🧠 經濟學家判斷與最強反證</div>
+            <div style="color:#475569;"><strong>判斷：</strong>市場進入「基本面超強（AI 賣鏟現金牛）與金融條件極緊（10Y 4.98%、油價破 $80/$90、FMS 現金 3.5%）」的高波動對撞區間。<strong>最強反證：</strong>若 12/23 PCE 溫和降溫且油價回跌至 $80 下方拉落 10Y 破 4.65%，搭配外資空單回補，則多頭將無阻力站穩四萬點。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 & 3: Cross-Asset Pricing + Monetary Policy & Energy -->
+    <section id="sec-macro" class="section-card">
+      <div class="sec-kicker">🌐 二、跨資產週線定價、儲蓄投資與資本成本 ＆ 三、超級央行週、能源供給與地緣政治傳導</div>
+      <h2 class="sec-title">費半單週狂飆 +11.20%、日經首破六萬；惟能源反撲（Brent 破 $90）與三央行齊升息推升美債 10Y 逼近 5%（4.98%）</h2>
+
+      <div class="grid-12">
+        <!-- Left: Cross-Asset Table -->
+        <div class="box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
+            <h3 class="sub-title" style="margin:0;">📊 跨資產週線定價總表（2026/12/18 週收盤・對齊 12/19 晨報）</h3>
+            <span class="badge badge-teal">已核實 12/18 完整收盤實數</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>資產類別／指標</th><th>統計口徑</th><th>週收盤（12/18）</th><th>單週變動（對 12/11）</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight:600;">標普 500（S&amp;P 500）</td><td class="txt-muted">NYSE 正規盤（四巫日）</td><td class="txt-teal">7,301.33</td><td class="txt-teal">+235.16 (+3.33%｜週五 +1.46%)</td></tr>
+                <tr><td style="font-weight:600;">道瓊工業（DJIA）</td><td class="txt-muted">NYSE 正規盤</td><td class="txt-teal">49,574.63</td><td class="txt-teal">+580.75 (+1.19%｜週五 +1.23%)</td></tr>
+                <tr><td style="font-weight:600;">那斯達克（NASDAQ）</td><td class="txt-muted">NASDAQ 正規盤</td><td class="txt-teal">24,888.18</td><td class="txt-teal">+1,300.22 (+5.51%｜週五 +1.92%)</td></tr>
+                <tr><td style="font-weight:600;">羅素 2000（Russell 2000）</td><td class="txt-muted">美股正規盤參考</td><td style="font-weight:700;">2,687.17</td><td class="txt-teal">+41.01 (+1.55% vs 12/11 2,646.16)</td></tr>
+                <tr><td style="font-weight:600;">費城半導體（SOX）</td><td class="txt-muted">PHLX 正規盤收盤</td><td class="txt-teal">10,194.41</td><td class="txt-teal">+1,026.57 (+11.20%｜首破萬點)</td></tr>
+                <tr><td style="font-weight:600;">歐股 STOXX 600／日經 225</td><td class="txt-muted">當地正規盤收盤</td><td style="font-weight:700;">644.30／60,482.35</td><td class="txt-teal">STOXX +0.20%／日經 +5.07%（首破六萬）</td></tr>
+                <tr><td style="font-weight:600;">Cboe 波動率指數（VIX）</td><td class="txt-muted">Cboe 正規收盤</td><td class="txt-teal">20.71</td><td class="txt-teal">-2.54 (-10.92% vs 12/11 23.25｜週中曾觸 25.40)</td></tr>
+                <tr><td style="font-weight:600;">美債 2Y／10Y／30Y</td><td class="txt-muted">次級市場收盤口徑（12/18）</td><td class="txt-rose">4.81%／4.98%／5.38%</td><td class="txt-rose">2Y +7bp／10Y +10bp／30Y +12bp（全線走升）</td></tr>
+                <tr><td style="font-weight:600;">美債 2s10s 殖利率利差</td><td class="txt-muted">10Y 減 2Y（次級市場）</td><td style="font-weight:700;">+17 bps (+0.17%)</td><td class="txt-amber">+3 bps（對 12/11 +14bp，曲線熊陡）</td></tr>
+                <tr><td style="font-weight:600;">信用利差 HY OAS／IG OAS</td><td class="txt-muted">FRED ICE BofA（12/17／12/16）</td><td class="txt-teal">371 bps／103 bps</td><td class="txt-teal">HY 較 12/15 391 bps 收斂 -20 bps；IG 持穩 103 bps</td></tr>
+                <tr><td style="font-weight:600;">美元指數（DXY）</td><td class="txt-muted">ICE 市場參考收盤</td><td class="txt-amber">106.45</td><td class="txt-rose">+0.89 (+0.84% vs 12/11 105.56｜BOJ 會後日圓走貶)</td></tr>
+                <tr><td style="font-weight:600;">美元／新台幣（USD/TWD）</td><td class="txt-muted">台北外匯經紀公司收盤</td><td style="font-weight:700;">33.105 元</td><td class="txt-amber">全週微貶 0.9 分 (-0.03% vs 12/11 33.096)</td></tr>
+                <tr><td style="font-weight:600;">WTI／Brent 原油</td><td class="txt-muted">12/18 NYMEX／ICE 結算價</td><td class="txt-rose">$81.25／$90.01</td><td class="txt-rose">WTI +5.40%（破 $80 紅線）／Brent +6.32%（破 $90）</td></tr>
+                <tr><td style="font-weight:600;">黃金現貨（XAUUSD）／BTC</td><td class="txt-muted">12/18 收盤參考</td><td style="font-weight:700;">$3,673.60／$45,134</td><td class="txt-rose">黃金 -1.26%（受強美元壓抑）／BTC -2.93%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="box-white" style="margin-top: 12px; font-size: 12px; color: #475569;">
+            <strong style="color:#0F172A;">🔍 本週資本成本與重定價拆解：</strong>本週呈現典型的<strong>「AI 盈餘預期大幅上修（SOX +11.2%）對抗無風險利率與油價雙升（10Y 4.98%、Brent $90.01）」</strong>。近 20 日 SPY 與 TLT 報酬相關係數維持 <strong>-0.55</strong>（股債價格負相關），對 10Y 殖利率相關為 <strong>+0.60</strong>；隨 S&amp;P 500 名目盈餘利差壓縮至 +65bp，後續股市要再創高，必須依賴 10Y 自 5% 門檻有效回落。
+          </div>
+        </div>
+
+        <!-- Right: Charts + Monetary Policy & Energy -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="box">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
+              <h3 class="sub-title" style="margin:0;">📈 W51 跨資產與殖利率實證圖表</h3>
+              <div class="btn-group js-only-inline-flex">
+                <button type="button" data-macro-chart="returns" class="ctrl-btn active macro-chart-btn">本週資產報酬</button>
+                <button type="button" data-macro-chart="yields" class="ctrl-btn macro-chart-btn">美債殖利率上移</button>
+                <button type="button" data-macro-chart="cb" class="ctrl-btn macro-chart-btn">全球主要央行利率</button>
+              </div>
+            </div>
+
+            <div class="chart-live-wrap">
+              <div class="chart-container" style="height:220px;"><canvas id="macroRealChart"></canvas></div>
+              <div id="macroChartCaption" class="txt-muted" style="margin-top:8px;"></div>
+            </div>
+
+            <!-- Pure HTML/CSS Static Charts for iPad Quick Look -->
+            <div class="static-chart-fallback">
+              <div class="static-chart-box">
+                <div class="static-chart-title"><span>W51 主要資產單週漲跌幅（%）</span><span class="txt-muted">12/11–12/18（已對齊）</span></div>
+                <div class="bar-row"><div class="bar-label">費城半導體（SOX）</div><div class="bar-track"><div class="bar-fill fill-teal" style="width:100%;"></div></div><div class="bar-val txt-teal">+11.20%</div></div>
+                <div class="bar-row"><div class="bar-label">Brent／WTI 原油</div><div class="bar-track"><div class="bar-fill fill-rose" style="width:56.4%;"></div></div><div class="bar-val txt-rose">+6.3% / +5.4%</div></div>
+                <div class="bar-row"><div class="bar-label">那斯達克（IXIC）</div><div class="bar-track"><div class="bar-fill fill-teal-light" style="width:49.2%;"></div></div><div class="bar-val txt-teal">+5.51%</div></div>
+                <div class="bar-row"><div class="bar-label">日經 225（Nikkei）</div><div class="bar-track"><div class="bar-fill fill-teal-light" style="width:45.3%;"></div></div><div class="bar-val txt-teal">+5.07%</div></div>
+                <div class="bar-row"><div class="bar-label">台股加權／櫃買</div><div class="bar-track"><div class="bar-fill fill-teal" style="width:39.4%;"></div></div><div class="bar-val txt-teal">+4.4% / +3.3%</div></div>
+                <div class="bar-row"><div class="bar-label">標普 500／道瓊</div><div class="bar-track"><div class="bar-fill fill-slate" style="width:29.7%;"></div></div><div class="bar-val">+3.3% / +1.2%</div></div>
+              </div>
+
+              <div class="static-chart-box" style="margin-bottom:0;">
+                <div class="static-chart-title"><span>12/18 美債殖利率全線走升（對比 12/11）</span><span class="txt-muted">次級市場</span></div>
+                <div class="bar-row"><div class="bar-label">Fed 目標上限</div><div class="bar-track"><div class="bar-fill fill-slate" style="width:70.8%;"></div></div><div class="bar-val">4.25%</div></div>
+                <div class="bar-row"><div class="bar-label">美債 2Y (+7bp)</div><div class="bar-track"><div class="bar-fill fill-amber" style="width:80.2%;"></div></div><div class="bar-val txt-amber">4.81%</div></div>
+                <div class="bar-row"><div class="bar-label">美債 10Y (+10bp)</div><div class="bar-track"><div class="bar-fill fill-rose" style="width:83.0%;"></div></div><div class="bar-val txt-rose">4.98%</div></div>
+                <div class="bar-row"><div class="bar-label">美債 30Y (+12bp)</div><div class="bar-track"><div class="bar-fill fill-rose" style="width:89.7%;"></div></div><div class="bar-val txt-rose">5.38%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="box" style="font-size: 12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 class="sub-title" style="margin:0;">🏛️ 超級央行週總結：台、歐、日三連升，僅英國意外按兵不動</h3>
+              <span class="badge badge-rose">Fed 1 月升息定價 ~85%</span>
+            </div>
+            <div style="color:#334155;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+              <div>• <strong>日本銀行（BOJ，12/18）：</strong>7–2 票決升息 1 碼至 <strong>1.50%</strong>（1995 年以來 31 年新高、2026 年第 3 升，呼應 11 月核心 CPI 2.6%）；但植田和男稱「無預設升息節奏」，日圓反貶至 161–162、助推日經首破六萬。</div>
+              <div>• <strong>歐洲央行（ECB，12/17）＆ 台灣央行（CBC，12/17）：</strong>ECB 升息 1 碼至 <strong>2.75%</strong>（上修 2026–27 通膨至 3.1%）；台灣央行終結連十凍升息半碼至 <strong>2.125%</strong>（18 年高、2026 GDP 上修至 13.50%），並放寬第 2、3 戶房貸成數管制。</div>
+              <div>• <strong>英國央行（BoE，12/17）：</strong>以 <strong>5–4</strong> 驚險維持基準利率於 <strong>4.00%</strong>（擊碎市場約 80% 升息預期），但保留 2027 年 2 月重啟升息彈性。</div>
+            </div>
+            <div class="box-white">
+              <strong style="color:#0F172A;">🛢️ 油價反撲破 $80/$90 與二次通膨警報：</strong>中東油輪遇襲升級使供給風險溢價重燃，WTI 1 月合約收 <strong>$81.25/桶</strong>（+5.40%）、Brent 2 月合約收 <strong>$90.01/桶</strong>（+6.32%），正式破壞上週建立之低油價緩衝，並將 10Y 平衡通膨率推升至 2.16%。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: AI / Semiconductor & Core Industry Insights -->
+    <section id="sec-industry" class="section-card">
+      <div class="sec-kicker">🏭 四、AI／半導體與核心產業週度洞察（美光 vs. 甲骨文：現金流與經濟租的極致對決）</div>
+      <h2 class="sec-title">Micron（MU）毛利率 87% 與 $36.5B 單季 FCF vs. Oracle（ORCL）-$24.4B 負 FCF：美股七大指標企業現金流深度穿透</h2>
+      <p class="sec-lead">
+        本週 AI 產業交出史上最鮮明的「賣鏟現金牛 vs. 高舉債買鏟雲商」實證對照。週一（12/14）盤後 <strong>Oracle（ORCL）</strong>公布 FY27 Q2 財報，雖雲端營收超預期，但龐大機房資本支出拖累自由現金流陷入 <strong>-$244 億美元</strong>深度赤字，直接引爆週初殺盤；反觀週四（12/17）盤後 <strong>Micron（MU）</strong>公布 FY27 Q1 財報，單季總營收創高 <strong>$63.61B（+366% YoY）</strong>、雲端與資料中心（CMBU+CDBU）達 $41.80B（佔比 65.7%）、Non-GAAP 毛利率高達 <strong>87.0%</strong>、EPS $39.93、CFO $48.25B、單季 Adj. FCF 高達 <strong>$36.52B（FCF/CFO 轉化率 75.7%）</strong>，並將 Q2 營收指引上修至 <strong>$68.0B ± $1.5B</strong>、宣布加碼 <strong>$36B 庫藏股回購</strong>且重申 2027 HBM 產能 100% 售罄。搭配週三（12/16）<strong>蘋果與美光簽署 85 億美元美國本土記憶體長約</strong>及週四商務部長盧特尼克證詞解除極端晶片禁令恐慌，推動 <strong>NVDA 全週狂漲至 $141.22</strong>、<strong>AVGO 續漲至 $391.05</strong>、<strong>TSM ADR 收 $356.51</strong>。惟須警覺：即便 MU 財報破表，週五正股仍因財報前漲多而獲利回吐 <strong>-3.69%（收 $806.37）</strong>，印證 10Y 近 5% 下市場對高基期個股的嚴格定價紀律。
+      </p>
+
+      <div class="grid-12-even" style="margin-bottom: 18px;">
+        <div class="box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+            <h3 class="sub-title" style="margin:0;">⚖️ Micron FY27 Q1 實證現金流 vs. 美股七巨頭 FCF/CFO</h3>
+            <div class="btn-group js-only-inline-flex">
+              <button type="button" data-io-mode="mu" class="ctrl-btn active io-toggle-btn">Micron FY27 Q1 實績</button>
+              <button type="button" data-io-mode="fcf" class="ctrl-btn io-toggle-btn">美股七大企業 FCF 轉換率</button>
+            </div>
+          </div>
+          <div class="txt-muted" style="font-size:11px;margin-bottom:10px;">※ 數據來源：Micron 2026/12/17 財報公告；美股七大企業數據取自最新 SEC 10-Q/10-K（已於晨報模組 02 核對）。</div>
+
+          <div class="chart-live-wrap">
+            <div class="chart-container"><canvas id="ioCompareChart"></canvas></div>
+          </div>
+
+          <!-- Static Fallback for iPad Quick Look -->
+          <div class="static-chart-fallback">
+            <div class="static-chart-box">
+              <div class="static-chart-title"><span>Micron（MU）FY27 Q1 實證與 Q2 指引（美元十億）</span><span class="txt-muted">毛利率 87.0%・HBM 2027 售罄</span></div>
+              <div class="bar-row"><div class="bar-label">FY27 Q1 總營收</div><div class="bar-track"><div class="bar-fill fill-teal" style="width:93.5%;"></div></div><div class="bar-val txt-teal">$63.61B</div></div>
+              <div class="bar-row"><div class="bar-label">雲端/資料中心營收</div><div class="bar-track"><div class="bar-fill fill-teal-light" style="width:61.5%;"></div></div><div class="bar-val txt-teal">$41.80B</div></div>
+              <div class="bar-row"><div class="bar-label">單季營業現金流 CFO</div><div class="bar-track"><div class="bar-fill fill-amber" style="width:71.0%;"></div></div><div class="bar-val txt-amber">$48.25B</div></div>
+              <div class="bar-row"><div class="bar-label">單季自由現金流 FCF</div><div class="bar-track"><div class="bar-fill fill-teal" style="width:53.7%;"></div></div><div class="bar-val txt-teal">$36.52B</div></div>
+              <div class="bar-row"><div class="bar-label">FY27 Q2 營收指引</div><div class="bar-track"><div class="bar-fill fill-teal" style="width:100%;"></div></div><div class="bar-val txt-teal">$68.00B</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 US Companies Cash Flow Table (Moved from Daily Brief to Weekly Deep Dive) -->
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 class="sub-title" style="margin:0;">💵 美股七大指標企業現金流穿透表（12/18 收盤對照）</h3>
+            <span class="badge badge-stone">慢變數專區・USD B</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>標的（財報期）</th><th>CFO</th><th>CapEx</th><th>FCF</th><th>FCF/CFO</th><th>12/18 收盤</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight:700;">NVDA（FY27 Q3）</td><td>48.25</td><td>4.42</td><td class="txt-teal">+43.83</td><td class="txt-teal">90.8%</td><td>$141.22 (+2.50%)</td></tr>
+                <tr><td style="font-weight:700;">PG（FY27 Q1）</td><td>5.77</td><td>1.37</td><td class="txt-teal">+4.40</td><td class="txt-teal">76.3%</td><td>$174.28 (+1.38%)</td></tr>
+                <tr><td style="font-weight:700;">MSFT（FY27 Q1）</td><td>58.00</td><td>39.37</td><td class="txt-teal">+18.63</td><td class="txt-amber">32.1%</td><td>$452.15 (+2.95%)</td></tr>
+                <tr><td style="font-weight:700;">WMT（FY27 Q3 9M）</td><td>29.44</td><td>22.62</td><td class="txt-teal">+6.82</td><td class="txt-amber">23.2%</td><td>$121.62 (+2.61%)</td></tr>
+                <tr><td style="font-weight:700;">META（2026 Q3）</td><td>32.79</td><td>34.91</td><td class="txt-rose">-2.12</td><td class="txt-rose">-6.5%</td><td>$715.08 (+1.60%)</td></tr>
+                <tr><td style="font-weight:700;">GOOGL（2026 Q3）</td><td>42.29</td><td>51.36</td><td class="txt-rose">-9.07</td><td class="txt-rose">-21.4%</td><td>$282.49 (+0.92%)</td></tr>
+                <tr><td style="font-weight:700;">AMZN（2026 Q3）</td><td>42.42</td><td>75.90</td><td class="txt-rose">-33.48</td><td class="txt-rose">-78.9%</td><td>$264.38 (+1.91%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="txt-muted" style="margin-top:8px;">※ WMT 9M 10-Q 簡明表未單列 SBC 專項（標記 Unclear）。配對參考：AVGO ($391.05) / ORCL ($120.46) 比值 3.2463x (+1.43σ)，賣鏟現金牛對高舉債雲商優勢持續定價。</div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="font-size:12px;">
+        <div class="box-teal">
+          <strong style="color:#0F172A;">1. 算力與記憶體賣鏟龍頭（NVDA／AVGO／MU／TSM）</strong>
+          <div style="color:#334155;margin-top:4px;">NVDA 90.8% FCF/CFO、MU 87% 毛利率與 AVGO 66% 營益率共同構築最強經濟租護城河；即便 10Y 近 5%，自由現金流足以自我支應擴產並大規模回購。</div>
+        </div>
+        <div class="box-amber">
+          <strong style="color:#0F172A;">2. 負 FCF 超大規模雲商與舉債建置商（ORCL／AMZN／GOOGL）</strong>
+          <div style="color:#334155;margin-top:4px;">ORCL 單季 -$24.4B 與 AMZN -$33.48B 負 FCF 意謂其高度仰賴資本市場融資與長期租賃；在 10Y 4.98% 下再融資成本墊高，評價面彈性受限。</div>
+        </div>
+        <div class="box">
+          <strong style="color:#0F172A;">3. 高現金轉換防禦消費（PG／WMT）</strong>
+          <div style="color:#334155;margin-top:4px;">美國 12 月密大消費者信心升至 56.4（10 個月高）帶動 WMT (+2.61%) 與 PG (+1.38%) 週五同步走揚，續扮投組低波動底倉。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Taiwan Flows & Supply Chain Mapping -->
+    <section id="sec-taiwan" class="section-card">
+      <div class="sec-kicker">🇹🇼 五、台灣整週資金流向、籌碼結構與 AI 七大核心供應鏈營運資金穿透</div>
+      <h2 class="sec-title">台股全週強彈 +1,623 點收 38,437 點：外資五日現貨轉買 +271.4 億，惟 12/18 爆兆元天量震盪 1,277 點且期貨淨空突破十萬口 (-104,631)</h2>
+
+      <div class="grid-12-even" style="margin-bottom: 22px;">
+        <!-- Left: Taiwan Flows Table -->
+        <div class="box" style="display:flex;flex-direction:column;gap:12px;">
+          <h3 class="sub-title" style="margin:0;">📐 台灣市場實證籌碼與匯率統計（2026/12/14–12/18・完整對齊版）</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>統計項目</th><th>法定口徑（母體嚴格分開）</th><th>本週實證數據</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight:600;">加權指數（TWSE）</td><td class="txt-muted">12/18 收盤／單週變動</td><td class="txt-teal">38,437.38（週五 +170.15 / +0.44%，盤中高低震盪 1,277.75 點、爆量 10,436.06 億；全週 +1,622.99 / +4.41%，仍低於季線 43,281.68 達 -11.19%）</td></tr>
+                <tr><td style="font-weight:600;">上市（TWSE）三大法人</td><td class="txt-muted">證交所每日終版加總（12/14–12/18）</td><td class="txt-teal">12/18 單日合計 +205.02 億（外資 +207.71 億、投信 -20.51 億、自營 +17.81 億）；本週五日累計合計 +299.64 億（外資轉買累計 +271.38 億）</td></tr>
+                <tr><td style="font-weight:600;">櫃買（TPEx）指數與法人</td><td class="txt-muted">櫃買中心獨立母體（不與上市混除）</td><td class="txt-teal">收 300.16（週五 -3.46 / -1.14%，爆量 1,904.92 億；全週 +9.46 / +3.25%）；12/18 外資 +64.31 億（五日外資累計 +144.26 億）</td></tr>
+                <tr><td style="font-weight:600;">上市／上櫃融資餘額</td><td class="txt-muted">TWSE／TPEx 12/18 盤後信用統計</td><td class="txt-amber">上市 12/18 轉減 -25.63 億至 4,219.64 億（全週淨減 -18.60 億，先減後增再減）；上櫃 12/18 微增 +0.67 億至 1,292.60 億</td></tr>
+                <tr><td style="font-weight:600;">新台幣匯率（USD/TWD）</td><td class="txt-muted">12/18 台北外匯經紀公司收盤</td><td style="font-weight:700;">33.105 元（週五升 1.5 分；對 12/11 33.096 全週微貶 0.9 分）</td></tr>
+                <tr><td style="font-weight:600;">台指期日盤／夜盤收盤</td><td class="txt-muted">12/18 日盤 ＆ 12/19 05:00 夜盤（歸屬 12/21）</td><td class="txt-teal">1 月日盤收 38,729（+192，正價差 +291.62）；12/19 05:00 夜盤彈升 +842 點 (+2.17%) 收 39,571 點（台積電期 +50 至 2,185）</td></tr>
+                <tr><td style="font-weight:600;">外資台指期 1 月淨未平倉</td><td class="txt-muted">12/18 日盤收盤存量（全市場總 OI 123,886 口）</td><td class="txt-rose">-104,631 口（週五逆勢增空 2,696 口；對 12/11 -96,653 口全週大增空 7,978 口）；選擇權 OI P/C Ratio 降至 38.01%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="box-rose" style="font-size:12px;color:#9F1239;">
+            <strong>⚠️ 籌碼背離紅線：</strong>12/18 上市成交爆出 10,436.06 億主因富時指數季度調整尾盤生效，外資現貨買超 +207.71 億的同時卻加碼期貨空單至 <strong>-104,631 口</strong>，屬典型現貨被動買盤＋期貨主動對鎖結構。
+          </div>
+        </div>
+
+        <!-- Right: 7 Core TW AI Supply Chain DSO/DIO Table (Moved from Daily to Weekly) -->
+        <div class="box" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <h3 class="sub-title" style="margin:0;">🏭 AI 供應鏈七大核心企業營運資金（DSO／DIO／FCF）總表</h3>
+              <div class="txt-muted">12/18 收盤呈現權值穩盤（台積電 2,125、台達電 1,050）與零組件獲利了結（台光電 -5.74%、欣興 -3.51%、奇鋐 -2.91%）分歧</div>
+            </div>
+            <span class="badge badge-teal">慢變數品質檢驗</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>標的</th><th>11月 YoY</th><th>Q3 GM</th><th>DSO/DIO</th><th>Q3 FCF(億)</th><th>12/18 收盤</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight:700;">2330 台積電</td><td class="txt-teal">+63.5%</td><td class="txt-teal">66.4%</td><td>28 / 82 天</td><td class="txt-teal">+4,765.6</td><td>2,125 (+1.67%)</td></tr>
+                <tr><td style="font-weight:700;">2308 台達電</td><td class="txt-teal">+42.4%</td><td>34.1%</td><td>71 / 107 天</td><td class="txt-teal">+94.4</td><td>1,050 (+1.45%)</td></tr>
+                <tr><td style="font-weight:700;">3017 奇鋐</td><td class="txt-teal">+38.8%</td><td>33.9%</td><td class="txt-teal">23 / 160 天</td><td class="txt-teal">+57.8</td><td>2,505 (-2.91%)</td></tr>
+                <tr><td style="font-weight:700;">2383 台光電</td><td class="txt-teal">+226.1%</td><td>37.7%</td><td>110 / 63 天</td><td class="txt-teal">+10.5</td><td>3,780 (-5.74%)</td></tr>
+                <tr><td style="font-weight:700;">3037 欣興</td><td class="txt-teal">+71.1%</td><td>28.9%</td><td>69 / 56 天</td><td class="txt-teal">+11.1</td><td>633 (-3.51%)</td></tr>
+                <tr><td style="font-weight:700;">2345 智邦</td><td class="txt-teal">+106.6%</td><td>17.6%</td><td>47 / 75 天</td><td class="txt-rose">-63.3</td><td>1,840 (+0.55%)</td></tr>
+                <tr><td style="font-weight:700;">6669 緯穎</td><td class="txt-teal">+77.1%</td><td class="txt-rose">8.9%</td><td>21 / 59 天</td><td class="txt-rose">-5.5</td><td>1,600 (+2.24%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="box-white">
+            <div style="font-size:12px;font-weight:700;color:#0F172A;margin-bottom:10px;">🔧 半導體設備驗收（FAT/SAT）與液冷散熱（冷板／Manifold／CDU）6 階段資金占用檢驗</div>
+            <div class="js-only">
+              <div id="pipelineSteps" class="grid-6" style="margin-bottom:10px;"></div>
+              <div id="pipelineDetail" class="box-amber" style="font-size:12px;color:#334155;"></div>
+            </div>
+            <div class="static-only-ui" style="font-size:12px;color:#334155;display:flex;flex-direction:column;gap:6px;">
+              <div><strong>1. 資格認證（前置研發）：</strong>設計導入與規格認證先於量產；未取證前題材不具現金流保障。</div>
+              <div><strong>2. 出貨安裝（營運資金高峰）：</strong>存貨與合約資產上升先消耗 CFO（如緯穎存貨 3,084 億、智邦 Q3 負 FCF -63.3 億）。</div>
+              <div><strong>3. FAT／SAT（測試返工風險）：</strong>工廠與現場測試驗證系統良率與液冷無漏液可靠度，返工直接侵蝕毛利。</div>
+              <div><strong>4. 合約驗收（認列時點變數）：</strong>12 月為年底最終驗收（SAT）結算高峰，認列取決於個別履約條款。</div>
+              <div><strong>5. 收入認列（毛利與保固負債）：</strong>冷板、Manifold 與 CDU 具不同 BOM 與漏液保固責任。</div>
+              <div><strong>6. 應收回收（最終現金實現）：</strong>追蹤合約負債轉化效率與 DSO（奇鋐 23 天優於同業），區分題材與實質回款。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8-Sector Filterable Matrix -->
+      <div class="box">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 class="sub-title" style="margin:0;">🧬 載板、先進互連與記憶體 8 大次產業研究矩陣（W51 更新）</h3>
+            <div class="txt-muted">納入 12/16 蘋果×美光 85 億美元美國本土記憶體長約與 12/17 MU FY27 Q1 財報實證；嚴格區分「實質現金回款」與「遠期技術選擇權」。</div>
+          </div>
+          <div class="js-only-flex" style="flex-wrap:wrap;align-items:center;gap:6px;">
+            <button type="button" data-sector-cat="all" class="sector-cat-btn badge badge-dark" style="cursor:pointer;padding:4px 10px;">全部 (8)</button>
+            <button type="button" data-sector-cat="interconnect" class="sector-cat-btn badge badge-stone" style="cursor:pointer;padding:4px 10px;">載板與先進互連 (3)</button>
+            <button type="button" data-sector-cat="memory" class="sector-cat-btn badge badge-stone" style="cursor:pointer;padding:4px 10px;">記憶體全譜系 (5)</button>
+            <input id="sectorSearch" type="text" placeholder="搜尋（HBM、CPO、良率）..." class="search-input" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>次產業群別</th><th>研究優先序</th><th>財務傳導機制與本週證據狀態</th><th>最強反證與證偽條件</th></tr>
+            </thead>
+            <tbody id="sectorTableBody">
+              <tr data-cat="memory"><td style="font-weight:700;white-space:nowrap;">HBM（高頻寬記憶體）<br/><span class="badge badge-teal">記憶體全譜系</span></td><td class="txt-teal" style="white-space:nowrap;">高（首選・光譜 #1）</td><td>12/17 MU FY27 Q1 營收 $63.61B、毛利率 87.0% 並重申 2027 HBM 100% 售罄、推進 NVHBM4E／客製化 HBM5；12/18 股價回吐 -3.69% 屬漲多獲利消化。</td><td>若良率過快解除致供給超車或客戶砍價，將壓縮超額經濟租。</td></tr>
+              <tr data-cat="interconnect"><td style="font-weight:700;white-space:nowrap;">ABF 載板<br/><span class="badge badge-amber">載板／先進互連</span></td><td class="txt-teal" style="white-space:nowrap;">中高（光譜 #2）</td><td>2027 缺口估擴至 26%；欣興 12/17 亮燈漲停 (+9.88%) 後，12/18 正常換手回檔 -3.51% 收 633 元，擁 1,597 億現金支撐擴產。</td><td>若 T-Glass 斷鏈或傳統伺服器崩盤壓低稼動率，則削弱經濟租修復假說。</td></tr>
+              <tr data-cat="memory"><td style="font-weight:700;white-space:nowrap;">Server DDR5<br/><span class="badge badge-teal">記憶體全譜系</span></td><td class="txt-teal" style="white-space:nowrap;">中高（光譜 #3）</td><td>Q4 合約價估漲 10%–15%，2027 全年預期不跌，受惠新伺服器平台單機容量升級與產品組合優化。</td><td>通用伺服器 CapEx 遭 AI 排擠致合約價轉負為核心反證。</td></tr>
+              <tr data-cat="memory"><td style="font-weight:700;white-space:nowrap;">一般 DRAM<br/><span class="badge badge-teal">記憶體全譜系</span></td><td style="font-weight:600;color:#64748B;white-space:nowrap;">中低（光譜 #4）</td><td>12/16 蘋果與美光簽署 85 億美元美國本土記憶體長約，鎖定中長期產能分配與產能外溢效應。</td><td>若消費電子萎縮致現貨與合約價背離擴大，將壓抑報價韌性。</td></tr>
+              <tr data-cat="memory"><td style="font-weight:700;white-space:nowrap;">LPDDR（低功耗記憶體）<br/><span class="badge badge-teal">記憶體全譜系</span></td><td style="font-weight:600;color:#64748B;white-space:nowrap;">中低（光譜 #5）</td><td>美光將於維吉尼亞廠為蘋果自研 5G 基頻晶片首設美國本土 LPDDR5X 產線（2028 年起投產）。</td><td>若 AI 終端換機率低於預期、單機容量升級停滯，為轉弱證偽線索。</td></tr>
+              <tr data-cat="memory"><td style="font-weight:700;white-space:nowrap;">NAND／Enterprise SSD<br/><span class="badge badge-teal">記憶體全譜系</span></td><td class="txt-teal" style="white-space:nowrap;">結構分化（光譜 #6）</td><td>消費性 NAND 偏弱（TrendForce 預警 2027 Q2 轉下行），僅企業級 eSSD 受惠 AI 資料中心儲存需求。</td><td>原廠大幅減產扭轉供給過剩（反向證偽）或 CSP 儲存採購放緩。</td></tr>
+              <tr data-cat="interconnect"><td style="font-weight:700;white-space:nowrap;">CPO（共同封裝光學）<br/><span class="badge badge-amber">載板／先進互連</span></td><td class="txt-teal" style="white-space:nowrap;">中高（遠期・光譜 #7）</td><td>PJM 電力瓶頸強化 CPO 低功耗長線邏輯；惟 DIGITIMES 預警混合鍵合良率瓶頸，大規模交付恐延至 2027 底。</td><td>2027 H1 良率突破並提前放量（反向證偽）。</td></tr>
+              <tr data-cat="interconnect"><td style="font-weight:700;white-space:nowrap;">Glass／TGV（玻璃基板）<br/><span class="badge badge-amber">載板／先進互連</span></td><td class="txt-teal" style="white-space:nowrap;">中（遠期・光譜 #8）</td><td>LIDE 通孔良率僅 75%–85%，台積電 CoPoS 量產落於 2028，短期對財報自由現金流貢獻有限。</td><td>良率快速突破 95% 提前取代 ABF（反向證偽）。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CFTC COT + BofA 3-Condition Interactive Simulator -->
+    <section id="sec-cot" class="section-card">
+      <div class="sec-kicker">📊 六、機構部位與市場擁擠度檢驗（CFTC COT、PJM 電力與美銀 FMS 三條件互動模擬器）</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <h2 class="sec-title" style="margin:0;">CFTC COT（12/15 基準）：日圓投機淨多單腰斬至 +40.6K、WTI 淨多減至 32K；美銀多頭三條件降至 0/3 達標</h2>
+        <span class="badge badge-rose">美銀三條件現況：0/3 達標（10Y 4.98%・WTI $81.25・現金 3.5%）</span>
+      </div>
+      <p class="sec-lead" style="margin-bottom:14px;">
+        本週五（12/18 15:30 ET）發布之 CFTC COT 週報（基準日：<strong>截至本週二 2026/12/15 收盤，3 日滯後</strong>）顯示：資管機構（Asset Managers）維持標普 500 淨多占 OI <strong>+35.2%</strong>（週減 7.3pp）、那指 100 淨多占 OI <strong>+24.8%</strong>、10Y 美債淨多占 OI <strong>+50.5%</strong>；最劇烈變動出現在匯市——日圓投機（Non-Commercial）淨多單自月初 +90.6K 大幅腰斬至 <strong>+40.6K 口</strong>，提前預告 12/18 BOJ 會後「買預期、賣事實」之日圓走貶行情；WTI 管理資金淨多單降至 <strong>+32,008 口</strong>（週減 9,902 口），隨後週尾中東油輪緊張迅速引爆空頭回補拉抬油價破 $81/$90。
+      </p>
+
+      <div class="grid-12" style="margin-bottom: 18px;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>期貨標的</th><th>報表口徑</th><th>12/15 基準日（12/18 發布）</th><th>市場結構意涵</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="font-weight:600;">標普 500（E-mini S&amp;P 500）</td><td>TFF（資管／槓桿基金）</td><td class="txt-amber">資管淨多占 OI +35.2%（週減 7.3pp）；投機情緒分位 ~61</td><td>週二 PPI 殺盤時機構適度減倉，反為週四／週五空單回補預留燃料</td></tr>
+              <tr><td style="font-weight:600;">那斯達克 100（Nasdaq-100）</td><td>TFF（資管／槓桿基金）</td><td class="txt-teal">資管淨多占 OI +24.8%；槓桿基金回補空單至中性（分位 ~66）</td><td>半導體週飆 +11.2% 進一步清理空頭部位，短線轉趨平衡</td></tr>
+              <tr><td style="font-weight:600;">美債 10 年期（10Y UST）</td><td>TFF／Legacy</td><td class="txt-teal">資管淨多占 OI +50.5%（微減 0.6%）；投機分位 ~53</td><td>長債殖利率逼近 5% 門檻，資管逢高承接但受能源通膨壓抑</td></tr>
+              <tr><td style="font-weight:600;">美元／日圓（JPY）</td><td>Legacy（Non-Commercial）</td><td class="txt-rose">投機淨多單驟降至 +40.6K 口（自月初 +90.6K 腰斬）</td><td>多頭提前獲利了結，印證 12/18 BOJ 升息後植田鴿派措辭引發日圓續貶</td></tr>
+              <tr><td style="font-weight:600;">WTI 原油</td><td>Legacy／Managed Money</td><td class="txt-amber">淨多單 +32,008 口（週減 9,902 口；空頭部位 ~39,708 口）</td><td>週二低點空單累積過多，遇週尾中東油輪事件即引爆軋空重返 $81.25</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive BofA 3-Condition Simulator (Migrated to Weekly Workstation) -->
+        <div class="box-teal" style="font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;color:#0F172A;">🎛️ 美銀多頭三條件互動模擬器（12/19 基準）</strong>
+            <button id="btnResetBofa" type="button" class="ctrl-btn active js-only">重設為 12/19 實數</button>
+          </div>
+          <div style="color:#475569;margin-bottom:10px;">
+            美銀 12 月 FMS（12/15，161 位經理人／$4,640 億）：平均現金僅 <strong>3.5%</strong>（技術貪婪區），最擁擠交易為作多美元，最大尾端風險為 AI 泡沫 (35%) 與雲商信用事件 (34%)。
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="box-white" style="padding:10px;">
+              <div style="display:flex;justify-content:space-between;font-weight:700;"><span>1. 美債 10Y 殖利率（門檻 &lt; 4.50%）</span><span id="valTnx" class="txt-rose">4.98%</span></div>
+              <input id="simTnx" type="range" min="3.80" max="5.50" step="0.01" value="4.98" class="sim-range js-only" />
+            </div>
+            <div class="box-white" style="padding:10px;">
+              <div style="display:flex;justify-content:space-between;font-weight:700;"><span>2. WTI 原油價格（門檻 &lt; $80.00）</span><span id="valWti" class="txt-rose">$81.25</span></div>
+              <input id="simWti" type="range" min="60.00" max="105.00" step="0.25" value="81.25" class="sim-range js-only" />
+            </div>
+            <div class="box-white" style="padding:10px;">
+              <div style="display:flex;justify-content:space-between;font-weight:700;"><span>3. 美銀 FMS 現金水位（門檻 ≥ 4.0%）</span><span id="valCash" class="txt-rose">3.5%</span></div>
+              <input id="simCash" type="range" min="3.0" max="6.0" step="0.1" value="3.5" class="sim-range js-only" />
+            </div>
+            <div id="bofaVerdict" class="box-rose" style="padding:10px;font-weight:700;color:#9F1239;">
+              目前達標：0 / 3 項 — 全面未達標（高利率＋油價破 $80＋低現金貪婪區），嚴守防禦紀律不追高。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="box" style="font-size:12px;color:#334155;">
+        <strong style="color:#0F172A;">⚡ PJM 2029/30 電力容量拍賣（倒數 3 日・12/22 揭曉）與大宗銅背離：</strong>下週二（12/22）將公布 PJM 2029/30 基礎剩餘容量拍賣（BRA）清算結果（價格上限 $337.83/MW-day），為檢驗 AI 資料中心電力瓶頸與電源基建（台達電等）定價權之核心慢變數；大宗金屬方面，COMEX 期銅 12/18 收 $5.39/磅（LME 現貨 ~$11,892.50/噸），中國 11 月消費 (+0.5%) 與固定投資 (-8.9%) 疲弱仍制約實體需求。
+      </div>
+    </section>
+
+    <!-- SECTION 7 & 8: Next Week Calendar, Scenarios, Strategy & Falsification -->
+    <section id="sec-outlook" class="section-card">
+      <div class="sec-kicker">🎯 七、未來一週行事曆與前瞻預測 ＆ 八、策略動作與證偽檢核清單</div>
+      <h2 class="sec-title">下週（2026/12/21–12/25）「台股週一開高檢驗＋PJM 電力拍賣＋台灣外銷訂單＋美國 11 月 PCE＋聖誕休市」情境推演與三大證偽紅線</h2>
+
+      <!-- Calendar Table -->
+      <div class="table-wrap" style="margin-bottom: 18px;">
+        <table class="data-table">
+          <thead>
+            <tr><th>日期（台北時間）</th><th>重大總經數據／事件</th><th>市場焦點與背景</th><th>關鍵觀察門檻</th></tr>
+          </thead>
+          <tbody>
+            <tr style="background:#F0FDFA;"><td style="font-weight:700;white-space:nowrap;">12/21（週一）09:00</td><td style="font-weight:700;color:#115E59;">台股反映夜盤 +842 點（39,571）開盤測試</td><td class="txt-muted">外資 1 月期貨淨空達 -104,631 口</td><td>開高後能否站穩月線 38,970 之上、融資不再爆增且外資啟動回補空單</td></tr>
+            <tr style="background:#FFFBEB;"><td style="font-weight:700;white-space:nowrap;">12/22（週二）16:00／美盤</td><td style="font-weight:700;color:#92400E;">台灣 11 月外銷訂單／PJM 2029/30 容量拍賣結果</td><td class="txt-amber">AI 訂單動能與美國電力瓶頸定價</td><td>台灣外銷訂單延續 10 月 +78.3% 動能；PJM 清算價是否觸及上限 $337.83/MW-day</td></tr>
+            <tr style="background:#FFF1F2;"><td style="font-weight:700;white-space:nowrap;">12/23（週三）21:30</td><td class="txt-rose">美國 11 月 PCE 物價指數（個人所得與支出）</td><td class="txt-amber">核心 PPI +0.4% 與油價破 $80 後最後通膨大關</td><td>核心 PCE 能否自 10 月 3.3% 回落；過熱恐推升 10Y 衝破 5.05% 強制停損紅線</td></tr>
+            <tr><td style="font-weight:600;white-space:nowrap;">12/24（週四）</td><td style="font-weight:600;">歐美聖誕平安夜提前休市</td><td class="txt-muted">美股提前收盤、全球流動性驟降</td><td>防範低流動性下之期貨與匯市假突破波動</td></tr>
+            <tr><td style="font-weight:600;white-space:nowrap;">12/25（週五）</td><td style="font-weight:600;">歐美與多數國際市場聖誕節休市（台股照常交易）</td><td class="txt-muted">內資主導年底作帳行情</td><td>留意投信與集團作帳股輪動，遠離高檔無量追價</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Dynamic Scenario Switcher (JS) + Full Static Scenario Table -->
+      <div class="js-only" style="margin-bottom: 20px;">
+        <div class="box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:700;color:#334155;">切換下週 3 大催化劑情境：</span>
+            <button type="button" data-scenario="base" class="scenario-btn active-base">Base 基準預測 (50%)</button>
+            <button type="button" data-scenario="bull" class="scenario-btn">Bull 上行驚喜 (25%)</button>
+            <button type="button" data-scenario="bear" class="scenario-btn">Bear 下行風險 (25%)</button>
+          </div>
+          <span class="txt-muted">點擊一鍵切換 3 大核心催化劑之跨資產傳導路徑（機率權重與 12/19 晨報一致）</span>
+        </div>
+        <div id="scenarioCardsGrid" class="grid-3"></div>
+      </div>
+
+      <div class="static-only-ui table-wrap" style="margin-bottom: 20px;">
+        <table class="data-table">
+          <thead>
+            <tr><th>下週核心催化劑</th><th>Base 基準預測 (50%)</th><th>Bull 上行驚喜 (25%)</th><th>Bear 下行風險 (25%)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td style="font-weight:700;">1. 美國 11 月 PCE（12/23）與 10Y 5.05%</td><td>核心 PCE 持平於 3.2%–3.3%，10Y 壓於 4.95%–5.05% 區間震盪，Fed 1 月升息定價維持約 80%–85%。</td><td>核心 PCE 顯著降溫且油價回落 $80 下方，10Y 連 2 日跌破 4.65%，釋放年末估值修復空間。</td><td>核心 PCE 高於預期疊加 Brent 站穩 $90+，10Y 衝破 5.05% 紅線引爆科技股全面獲利回吐。</td></tr>
+            <tr><td style="font-weight:700;">2. 台股週一開高與外資 -104,631 口空單</td><td>反映夜盤 39,571 開高後於 38,800–39,700 高檔換手，外資空單小幅回補但仍高於 8.5 萬口。</td><td>外資現貨續買並將 1 月淨空單大幅砍至 &lt;75,000 口，加權站穩月線 38,970 強攻四萬。</td><td>重演 12/18 開高倒貨劇本，外資續壓期貨空單致加權跌破 38,000 回測 37,000 支撐。</td></tr>
+            <tr><td style="font-weight:700;">3. PJM 電力拍賣（12/22）與台灣外銷訂單</td><td>PJM 拍賣價接近上限但未引發監管升級，台灣外銷訂單穩健高成長，AI 電源與賣鏟硬體維持領先。</td><td>外銷訂單大幅超預期且電力容量穩定擴充，推升 AI 硬體與電源基建（2330/2308/3017）續強。</td><td>PJM 價格觸頂引發電價監管爭議，衝擊資料中心建置進度與高負債雲商評價。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chapter 8: Core Asset Views -->
+      <div class="box" style="margin-bottom: 18px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;">
+          <h3 class="sub-title" style="margin:0;">八、未來一週核心經濟學家看法與相對研究配置優先序</h3>
+          <span class="badge badge-stone">基準配置參考：現金短債 35%｜防禦股 30%｜優質 AI 硬體 25%｜大宗國際 10%</span>
+        </div>
+        <div class="grid-4" style="font-size:12px;">
+          <div class="box-white">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">🇺🇸 美股（S&amp;P 7,301 / SOX 10,194）</div>
+            <div style="color:#475569;">費半週飆 +11.2% 後短線偏熱。優先序：高 FCF 賣鏟龍頭（NVDA／AVGO）與必需消費（PG／WMT） ＞ 負 FCF 高資本支出雲商（ORCL／AMZN）。</div>
+          </div>
+          <div class="box-white">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">📜 美債（10Y 4.98%）</div>
+            <div style="color:#475569;">距 5.05% 紅線僅 7bp；短債續扮核心避險與息收底倉，長債靜待 12/23 PCE 驗證是否衝破 5% 天花板。</div>
+          </div>
+          <div class="box-white">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">💵 美元（DXY 106.45）</div>
+            <div style="color:#475569;">BOJ 升息但未給續升時程、BoE 意外按兵不動，利差優勢支撐美元維持 106 上方強勢，壓抑黃金與新興貨幣。</div>
+          </div>
+          <div class="box-white">
+            <div style="font-weight:700;color:#0F172A;margin-bottom:4px;">🇹🇼 台股（加權 38,437 / 夜盤 39,571）</div>
+            <div style="color:#475569;">下週一開高不追價。優先序：台積電先進製程（2330） ＞ 電源基建（2308）與短 DSO 液冷（3017） ＞ 高階 CCL/ABF（2383/3037） ＞ 高存貨低毛利組裝（6669）。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Falsification Triggers -->
+      <div class="box-dark-teal">
+        <div style="font-size:12px;font-weight:700;color:#5EEAD4;letter-spacing:0.04em;margin-bottom:10px;">
+          🚦 未來一週三大「驗證與證偽條件（Hard Triggers &amp; Falsification Gates）」
+        </div>
+        <div class="grid-3" style="font-size:12px;line-height:1.65;">
+          <div class="box-dark-teal-inner">
+            <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">1. 強制避險紅線（Stop / Hedge Gate）</div>
+            <div style="color:#CCFBF1;">若 10Y 美債殖利率突破 <strong>≥ 5.05%</strong>、ICE HY OAS 重返 <strong>≥ 400 bps</strong>、VIX/VIX3M 突破 <strong>≥ 1.000</strong>，或加權收盤跌破 35,500／維持率 &lt;145%，立即拉高現金短債比至 50% 並加掛價外 Put。</div>
+          </div>
+          <div class="box-dark-teal-inner">
+            <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">2. 加碼風險閘門（Add-Risk Gate，需三項齊備）</div>
+            <div style="color:#CCFBF1;">僅當 ① 10Y 連 2 日收盤 <strong>≤ 4.65%</strong>、② HYG/LQD 續守 20MA (0.7365) 之上（已達標）、③ 外資 1 月新倉淨空單回補至 <strong>&lt; 75,000 口</strong>且上櫃成交 ≥ 1,200 億，方解鎖 Block ④ 條件限價配對。</div>
+          </div>
+          <div class="box-dark-teal-inner">
+            <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">3. 雙軌配對失效紅線（Pair Invalidation）</div>
+            <div style="color:#CCFBF1;">美股 PAIR-US-01（AVGO/ORCL，現 3.2463x）若收盤跌破 <strong>3.05x</strong> 失效；台股 PAIR-TW-02（3017/6669，現 1.5656x）若收盤跌破 <strong>1.48x</strong> 失效（台股空方腿須先確認借券券源或改採相對超配／台指避險）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container-wrap footer-flex">
+      <div>全球宏觀與產業策略週報｜ID: GMW-20261219-WEEKLY-02 (W51 對齊版・Windows ＆ iPad 雙相容)｜核對截止：2026/12/19 09:40 Asia/Taipei</div>
+      <div>僅供總體經濟與產業組織（IO）研究參考，非自動交易指令或具體倉位配比建議</div>
+    </div>
+  </footer>
+
+  <script>
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js-enabled');
+
+    // 1. Interactive Timeline (Dec 14 - Dec 19, 2026)
+    const timelineData = [
+      { date: '12/14（週一）', title: 'ORCL 負 FCF 殺盤', tag: 'ORCL -$24.4B FCF', cls: 'badge-rose', detail: '台股開高走穩收 37,028.17（外資買超 +249.1 億、融資續減 -41.7 億）。晚間美股回吐反彈，SOX 挫 -3.07% 收 8,886.08；盤後甲骨文（ORCL）營收超預期但揭露 -$244 億負 FCF 凸顯 AI 資本消耗。' },
+      { date: '12/15（週二）', title: '核心 PPI +0.4% 重挫', tag: '道瓊 -786／VIX 25.4', cls: 'badge-rose', detail: 'CFTC COT 週報法定基準日。台股重挫收 36,102.06（外資賣 -89.77 億）。美國 11 月核心 PPI 月增 +0.4%（年增 4.9%）遠超預期，道瓊暴跌 -786 點，VIX 衝上 25.40；美銀 12 月 FMS 現金水位僅 3.5%。' },
+      { date: '12/16（週三）', title: '結算／蘋果美光長約', tag: 'SOX +6.0%／$8.5B', cls: 'badge-teal', detail: '台股 12 月台指期結算反彈收 36,866.52（外資 1 月新倉淨空升至 -99,571 口）。美國 11 月零售銷售持平 0.0% MoM；美中晶片鬆動預期疊加蘋果與美光 85 億美元美國本土長約，點燃 SOX 飆漲 +6.0% 至 9,369.93。' },
+      { date: '12/17（週四）', title: '費半破萬／台歐升息', tag: 'SOX 10,180／MU 破表', cls: 'badge-amber', detail: '台股大漲 +1,400 點收 38,267.23（外資反手賣 -96.22 億、淨空破十萬至 -101,935 口）。台灣央行終結連十凍升息半碼至 2.125%、ECB 升息至 2.75%、BoE 5–4 意外維持 4.00%。美盤 NVDA 飆 +11.75%、SOX 首破萬點；盤後 MU 營收 $63.61B、GM 87% 超預期。' },
+      { date: '12/18（週五）', title: 'BOJ 1.5%／兆元震盪', tag: '台震盪 1,277／10Y 4.98%', cls: 'badge-amber', detail: '日本 11 月核心 CPI 2.6%，BOJ 7–2 升息至 1.50%（31 年高），植田無預設時程致日圓弱於 161–162、DXY 返 106.45。台股爆 10,436 億天量震盪 1,277 點收 38,437.38（外資買 +207.71 億但期貨淨空擴至 -104,631 口）。美股四巫日 S&P 漲 +1.46% 收 7,301.33，WTI 站上 $81.25、Brent 破 $90.01。' },
+      { date: '12/19 05:00–09:40', title: '夜盤彈 +842／對齊截止', tag: '夜盤 39,571 (+2.17%)', cls: 'badge-dark', detail: '12/19 05:00 台指期 1 月夜盤（官方歸屬下週一 12/21）彈升 +842 點收 39,571 點（台積電期 +50 至 2,185）。本週報與 08:30 晨報完成對齊，聚焦下週一開盤與 12/22 PJM、12/23 PCE。' }
+    ];
+    const tlBtns = document.getElementById('timelineButtons');
+    const tlDetail = document.getElementById('timelineDetail');
+    function renderTimeline(activeIdx) {
+      tlBtns.innerHTML = '';
+      timelineData.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'timeline-node' + (idx === activeIdx ? ' active' : '');
+        btn.innerHTML = '<div style="font-size:11px;font-weight:700;color:#0F172A;">' + item.date + '</div><div style="font-size:12px;font-weight:600;color:#334155;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + item.title + '</div><span class="badge ' + item.cls + '" style="margin-top:5px;">' + item.tag + '</span>';
+        btn.addEventListener('click', () => renderTimeline(idx));
+        tlBtns.appendChild(btn);
+      });
+      const c = timelineData[activeIdx];
+      tlDetail.innerHTML = '<div style="margin-bottom:4px;"><strong>' + c.date + '｜' + c.title + '</strong> <span class="badge ' + c.cls + '" style="margin-left:6px;">' + c.tag + '</span></div><div>' + c.detail + '</div>';
+    }
+    renderTimeline(4);
+
+    // 2. Interactive Pipeline
+    const pipelineStages = [
+      { step: '1. 資格認證', risk: '前置研發投入', desc: '設計導入（Design-in）與散熱／機台規格認證先於量產；未取得正式資格前，題材外推不具現金流保障。' },
+      { step: '2. 出貨安裝', risk: '營運資金高峰', desc: '出貨爬坡若伴隨在製品存貨與合約資產上升（如緯穎存貨 3,084 億、智邦 Q3 負 FCF -63.3 億），會先一步消耗營業現金流，不可用單月營收取代 FCF 判斷。' },
+      { step: '3. FAT／SAT', risk: '測試與返工風險', desc: '工廠測試（FAT）與現場測試（SAT）驗證系統良率與液冷無漏液可靠度；返工將直接侵蝕毛利率。' },
+      { step: '4. 合約驗收', risk: '認列時點變數', desc: '12 月為年底裝機與最終驗收（SAT）結算高峰；營收認列取決於個別合約履約條款，嚴禁猜測未公告之驗收日期。' },
+      { step: '5. 收入認列', risk: '毛利與保固負債', desc: '冷板、Manifold 與 CDU 各具不同 BOM 與漏液保固責任；單價提升若被系統整合與保固成本吃掉，營業利益難同步成長。' },
+      { step: '6. 應收回收', risk: '最終現金實現', desc: '追蹤「合約負債（預收款）轉化為營收」與「應收帳款天數（DSO，如奇鋐 23 天優於同業）」變化，區分純題材接單與實質現金回款。' }
+    ];
+    const pSteps = document.getElementById('pipelineSteps');
+    const pDetail = document.getElementById('pipelineDetail');
+    function renderPipeline(activeIdx) {
+      pSteps.innerHTML = '';
+      pipelineStages.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pipeline-step' + (idx === activeIdx ? ' active' : '');
+        btn.innerHTML = '<div style="font-size:11px;font-weight:700;color:#0F172A;">' + st.step + '</div><div style="font-size:10px;color:#92400E;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + st.risk + '</div>';
+        btn.addEventListener('click', () => renderPipeline(idx));
+        pSteps.appendChild(btn);
+      });
+      const curr = pipelineStages[activeIdx];
+      pDetail.innerHTML = '<strong>' + curr.step + '（' + curr.risk + '）：</strong>' + curr.desc;
+    }
+    renderPipeline(5);
+
+    // 3. Sector Filter & Search
+    let currentCat = 'all';
+    const sectorRows = Array.from(document.querySelectorAll('#sectorTableBody tr'));
+    const sectorSearch = document.getElementById('sectorSearch');
+    function filterSectors() {
+      const q = (sectorSearch.value || '').trim().toLowerCase();
+      sectorRows.forEach(tr => {
+        const cat = tr.getAttribute('data-cat');
+        const txt = tr.textContent.toLowerCase();
+        const show = (currentCat === 'all' || cat === currentCat) && (!q || txt.includes(q));
+        tr.style.display = show ? '' : 'none';
+      });
+    }
+    document.querySelectorAll('.sector-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sector-cat-btn').forEach(b => {
+          b.classList.remove('badge-dark');
+          b.classList.add('badge-stone');
+        });
+        btn.classList.remove('badge-stone');
+        btn.classList.add('badge-dark');
+        currentCat = btn.getAttribute('data-sector-cat');
+        filterSectors();
+      });
+    });
+    if (sectorSearch) sectorSearch.addEventListener('input', filterSectors);
+
+    // 4. BofA 3-Condition Interactive Simulator
+    const simTnx = document.getElementById('simTnx');
+    const simWti = document.getElementById('simWti');
+    const simCash = document.getElementById('simCash');
+    const valTnx = document.getElementById('valTnx');
+    const valWti = document.getElementById('valWti');
+    const valCash = document.getElementById('valCash');
+    const bofaVerdict = document.getElementById('bofaVerdict');
+    function updateBofaSim() {
+      const tnx = parseFloat(simTnx.value);
+      const wti = parseFloat(simWti.value);
+      const cash = parseFloat(simCash.value);
+      const m1 = tnx < 4.50;
+      const m2 = wti < 80.00;
+      const m3 = cash >= 4.0;
+      const score = (m1 ? 1 : 0) + (m2 ? 1 : 0) + (m3 ? 1 : 0);
+      valTnx.textContent = tnx.toFixed(2) + '%' + (m1 ? ' ✓' : ' ✗');
+      valTnx.className = m1 ? 'txt-teal' : 'txt-rose';
+      valWti.textContent = '$' + wti.toFixed(2) + (m2 ? ' ✓' : ' ✗');
+      valWti.className = m2 ? 'txt-teal' : 'txt-rose';
+      valCash.textContent = cash.toFixed(1) + '%' + (m3 ? ' ✓' : ' ✗');
+      valCash.className = m3 ? 'txt-teal' : 'txt-rose';
+      if (score === 3) {
+        bofaVerdict.className = 'box-teal';
+        bofaVerdict.style.color = '#115E59';
+        bofaVerdict.textContent = '目前達標：3 / 3 項 — 美銀多頭三條件全面達標，可積極配置高品質 AI 硬體與成長股。';
+      } else if (score === 2) {
+        bofaVerdict.className = 'box-amber';
+        bofaVerdict.style.color = '#92400E';
+        bofaVerdict.textContent = '目前達標：2 / 3 項 — 壓力顯著緩解，可逢拉回分批佈局高現金轉換龍頭。';
+      } else if (score === 1) {
+        bofaVerdict.className = 'box-amber';
+        bofaVerdict.style.color = '#92400E';
+        bofaVerdict.textContent = '目前達標：1 / 3 項 — 僅單項達標，維持防禦優先與條件限價觀察。';
+      } else {
+        bofaVerdict.className = 'box-rose';
+        bofaVerdict.style.color = '#9F1239';
+        bofaVerdict.textContent = '目前達標：0 / 3 項 — 全面未達標（高利率＋油價破 $80＋低現金貪婪區），嚴守防禦紀律不追高。';
+      }
+    }
+    if (simTnx && simWti && simCash) {
+      [simTnx, simWti, simCash].forEach(el => el.addEventListener('input', updateBofaSim));
+      document.getElementById('btnResetBofa').addEventListener('click', () => {
+        simTnx.value = '4.98';
+        simWti.value = '81.25';
+        simCash.value = '3.5';
+        updateBofaSim();
+      });
+      updateBofaSim();
+    }
+
+    // 5. Next Week 3 Catalysts Dynamic Scenario Switcher
+    const catalystScenarios = [
+      {
+        title: '1. 美國 11 月 PCE（12/23）與 10Y 5.05%',
+        base: '核心 PCE 持平於 3.2%–3.3%，10Y 壓於 4.95%–5.05% 區間震盪，Fed 1 月升息定價維持約 80%–85%。',
+        bull: '核心 PCE 顯著降溫且油價回落 $80 下方，10Y 連 2 日跌破 4.65%，釋放年末估值修復空間。',
+        bear: '核心 PCE 高於預期疊加 Brent 站穩 $90+，10Y 衝破 5.05% 紅線引爆科技股全面獲利回吐。',
+        tags: { base: '10Y：4.95%–5.05% 橫盤', bull: '10Y 破 4.65%｜估值修復', bear: '10Y ≥5.05%｜強制避險觸發' }
+      },
+      {
+        title: '2. 台股週一開高與外資 -104,631 口空單',
+        base: '反映夜盤 39,571 開高後於 38,800–39,700 高檔換手，外資空單小幅回補但仍高於 8.5 萬口。',
+        bull: '外資現貨續買並將 1 月淨空單大幅砍至 <75,000 口，加權站穩月線 38,970 強攻四萬。',
+        bear: '重演 12/18 開高倒貨劇本，外資續壓期貨空單致加權跌破 38,000 回測 37,000 支撐。',
+        tags: { base: '加權：38,800–39,700 換手', bull: '外資大補空｜站穩四萬', bear: '開高走低｜回測 37,000–38,000' }
+      },
+      {
+        title: '3. PJM 電力拍賣（12/22）與台灣外銷訂單',
+        base: 'PJM 拍賣價接近上限但未引發監管升級，台灣外銷訂單穩健高成長，AI 電源與賣鏟硬體維持領先。',
+        bull: '外銷訂單大幅超預期且電力容量穩定擴充，推升 AI 硬體與電源基建（2330/2308/3017）續強。',
+        bear: 'PJM 價格觸頂引發電價監管爭議，衝擊資料中心建置進度與高負債雲商評價。',
+        tags: { base: 'AI 電源與賣鏟相對強勢', bull: '訂單＋電力共振走強', bear: '電力監管衝擊雲商評價' }
+      }
+    ];
+    const scGrid = document.getElementById('scenarioCardsGrid');
+    function renderScenarios(sc) {
+      scGrid.innerHTML = '';
+      const meta = {
+        base: { label: 'Base 基準預測 (50%)', badge: 'badge-dark', box: 'box' },
+        bull: { label: 'Bull 上行驚喜 (25%)', badge: 'badge-teal-solid', box: 'box-teal' },
+        bear: { label: 'Bear 下行風險 (25%)', badge: 'badge-rose-solid', box: 'box-rose' }
+      }[sc];
+      catalystScenarios.forEach(item => {
+        const div = document.createElement('div');
+        div.className = meta.box;
+        div.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;"><strong style="font-size:13px;color:#0F172A;">' + item.title + '</strong><span class="badge ' + meta.badge + '" style="white-space:nowrap;">' + meta.label + '</span></div><div class="box-white" style="font-size:12px;color:#334155;margin-bottom:8px;">' + item[sc] + '</div><div style="font-size:11px;font-weight:700;color:#475569;">傳導快覽：' + item.tags[sc] + '</div>';
+        scGrid.appendChild(div);
+      });
+    }
+    document.querySelectorAll('.scenario-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active-base', 'active-bull', 'active-bear'));
+        const sc = btn.getAttribute('data-scenario');
+        btn.classList.add('active-' + sc);
+        renderScenarios(sc);
+      });
+    });
+    renderScenarios('base');
+
+    // 6. Chart.js Progressive Upgrade
+    if (typeof Chart !== 'undefined') {
+      document.documentElement.classList.add('charts-ready');
+
+      const macroCtx = document.getElementById('macroRealChart').getContext('2d');
+      const macroCap = document.getElementById('macroChartCaption');
+      const macroCfgs = {
+        returns: {
+          type: 'bar',
+          labels: ['費半SOX', 'Brent原油', '那指IXIC', 'WTI原油', '日經225', '台股加權', '標普500', '台灣櫃買', '道瓊', '黃金現貨'],
+          datasets: [{ label: 'W51 單週漲跌幅（%，12/11–12/18）', data: [11.20, 6.32, 5.51, 5.40, 5.07, 4.41, 3.33, 3.25, 1.19, -1.26], backgroundColor: ['#0F766E', '#BE123C', '#14B8A6', '#E11D48', '#0D9488', '#115E59', '#334155', '#2DD4BF', '#64748B', '#B45309'], borderRadius: 5 }],
+          yMin: -3, yMax: 13, suf: '%',
+          cap: '來源：PHLX、NYSE、NASDAQ、TWSE、TPEx、Nikkei、ICE/NYMEX（12/11–12/18 週線）。費半週飆 +11.20% 首破萬點，但原油同步大漲逾 5%–6% 推升通膨警戒。'
+        },
+        yields: {
+          type: 'line',
+          labels: ['Fed 上限', '2Y UST', '10Y UST', '30Y UST'],
+          datasets: [
+            { label: '12/18 本週收盤（%）', data: [4.25, 4.81, 4.98, 5.38], borderColor: '#BE123C', backgroundColor: 'rgba(190,18,60,0.08)', fill: true, tension: 0.25, pointRadius: 4 },
+            { label: '12/11 上週收盤（%）', data: [4.25, 4.74, 4.88, 5.26], borderColor: '#0F766E', borderDash: [5, 5], tension: 0.25, pointRadius: 3 }
+          ],
+          yMin: 4.0, yMax: 5.6, suf: '%',
+          cap: '來源：次級市場收盤基準。美債全線走升（2Y +7bp、10Y +10bp 至 4.98%、30Y +12bp），2s10s 利差擴至 +17bp（熊陡）。'
+        },
+        cb: {
+          type: 'bar',
+          labels: ['Fed (上限)', 'BoE (按兵不動)', 'ECB (+25bp)', '台灣央行 (+12.5bp)', 'BOJ (+25bp)'],
+          datasets: [{ label: '2026/12/18 最新政策基準利率（%）', data: [4.25, 4.00, 2.75, 2.125, 1.50], backgroundColor: ['#334155', '#64748B', '#B45309', '#0F766E', '#BE123C'], borderRadius: 5 }],
+          yMin: 0, yMax: 5, suf: '%',
+          cap: '來源：各國央行 12/17–12/18 官方決議。台、歐、日三大央行同週升息，僅英國央行以 5–4 意外維持於 4.00%。'
+        }
+      };
+      let macroChart;
+      function drawMacro(mode) {
+        const c = macroCfgs[mode];
+        if (macroChart) macroChart.destroy();
+        macroChart = new Chart(macroCtx, {
+          type: c.type,
+          data: { labels: c.labels, datasets: c.datasets },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+            scales: { y: { min: c.yMin, max: c.yMax, ticks: { callback: v => v + c.suf, font: { size: 10 } }, grid: { color: '#E7E5E4' } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+          }
+        });
+        macroCap.textContent = c.cap;
+      }
+      drawMacro('returns');
+      document.querySelectorAll('.macro-chart-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.macro-chart-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          drawMacro(btn.getAttribute('data-macro-chart'));
+        });
+      });
+
+      const ioCtx = document.getElementById('ioCompareChart').getContext('2d');
+      let ioChart;
+      function drawIO(mode) {
+        if (ioChart) ioChart.destroy();
+        if (mode === 'mu') {
+          ioChart = new Chart(ioCtx, {
+            type: 'bar',
+            data: {
+              labels: ['Q1 總營收', '雲端/DC 營收', 'Q1 CFO', 'Q1 Adj. FCF', 'Q2 營收指引'],
+              datasets: [{ label: 'Micron FY27 Q1 實績與 Q2 指引（美元十億｜GM 87.0%）', data: [63.61, 41.80, 48.25, 36.52, 68.00], backgroundColor: ['#0F766E', '#14B8A6', '#B45309', '#115E59', '#0D9488'], borderRadius: 5 }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+              scales: { y: { min: 0, max: 75, ticks: { callback: v => '$' + v + 'B', font: { size: 10 } }, grid: { color: '#E7E5E4' } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+            }
+          });
+        } else {
+          ioChart = new Chart(ioCtx, {
+            type: 'bar',
+            data: {
+              labels: ['NVDA', 'PG', 'MSFT', 'WMT', 'META', 'GOOGL', 'AMZN'],
+              datasets: [{ label: '美股七大指標企業 FCF / CFO 轉換率（%）', data: [90.8, 76.3, 32.1, 23.2, -6.5, -21.4, -78.9], backgroundColor: ['#0F766E', '#14B8A6', '#0D9488', '#64748B', '#D97706', '#E11D48', '#BE123C'], borderRadius: 4 }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+              scales: { y: { min: -90, max: 100, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: '#E7E5E4' } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+            }
+          });
+        }
+      }
+      drawIO('mu');
+      document.querySelectorAll('.io-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.io-toggle-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          drawIO(btn.getAttribute('data-io-mode'));
+        });
+      });
+    }
+
+    // 7. Scroll-Spy Nav Pills
+    const navPills = document.querySelectorAll('.nav-pill');
+    const sections = ['sec-exec', 'sec-macro', 'sec-industry', 'sec-taiwan', 'sec-cot', 'sec-outlook'].map(id => document.getElementById(id));
+    window.addEventListener('scroll', () => {
+      let current = 'sec-exec';
+      const y = window.scrollY + 210;
+      sections.forEach(s => { if (s && s.offsetTop <= y) current = s.id; });
+      navPills.forEach(p => {
+        p.classList.toggle('active', p.getAttribute('href') === '#' + current);
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>
