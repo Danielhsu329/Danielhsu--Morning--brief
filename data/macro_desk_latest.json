@@ -1,31 +1,41 @@
 {
   "meta": {
-    "fetched_at": "2026-12-19 19:33:19",
+    "fetched_at": "2026-12-21 08:30:03",
     "tw_date": "2026-12-18",
-    "errors": {
-      "fred:WALCL": "The read operation timed out",
-      "fred:WTREGEN": "The read operation timed out",
-      "fred:RRPONTSYD": "The read operation timed out",
-      "fred:DFII10": "The read operation timed out",
-      "fred:BAMLH0A0HYM2": "The read operation timed out"
-    }
+    "errors": {}
   },
   "regime_vs_event": {
     "regime_level": "🟡 防禦緊縮",
-    "regime_summary": "10Y 逼近 5%、美銀條件 0/3、外資名目避險高檔",
-    "event_level": "🟡 聖誕量縮 × PCE／PJM",
-    "event_summary": "週一消化夜盤 +842 點溢價，靜待下週美國 PCE 與 PJM 電力拍賣"
+    "regime_summary": "10Y 4.98% 逼近 5%、美銀條件 0/3、外資名目避險 2.30%",
+    "event_level": "🟡 週一跳空 × PCE／PJM",
+    "event_summary": "今開盤消化夜盤 +842 點與 Anthropic 納那指 100，靜待 12/22 PJM 與 12/23 PCE"
   },
   "liquidity_plumbing": {
-    "tips_10y": {},
-    "net_liquidity": {},
+    "tips_10y": {
+      "as_of": "2026-12-18",
+      "tips_10y_pct": 2.84,
+      "chg_1d_bps": -2,
+      "breakeven_10y_pct": 2.14
+    },
+    "net_liquidity": {
+      "as_of": "2026-12-09 (H.4.1)",
+      "net_liquidity_usd_tn": 5.92,
+      "chg_wow_usd_bn": 127.6,
+      "direction": "放水 ↑",
+      "formula": "12/09 基準 5.92T（12/16 WALCL $6.75T・RRP 近 0）"
+    },
     "jpy_carry": {
       "as_of": "2026-12-18",
       "usd_jpy": 161.5,
       "chg_1d_pct": -0.4,
       "chg_5d_pct": -0.04
     },
-    "hy_oas": {},
+    "hy_oas": {
+      "as_of": "2026-12-17",
+      "hy_oas_bps": 371,
+      "chg_bps": -20,
+      "status": "🟡 警戒邊緣 (<400)"
+    },
     "vix_vix3m_ratio": 0.857
   },
   "foreign_intent_matrix": {
@@ -37,9 +47,43 @@
     "usd_twd_close": 33.105,
     "twse_foreign_net_yi": 207.71,
     "margin_chg_yi": -25.63,
-    "sbl": null,
-    "intent_label": "🟡 高防禦避險",
-    "intent_note": "現貨買超且台幣穩（33.105），十萬口空單偏部位避險與套利鎖利"
+    "sbl": {
+      "date": "2026-12-18",
+      "sbl_balance_wan_lots": 1737.03,
+      "sbl_chg_wan_lots": -6.36,
+      "note": "還券 18.37 萬張 > 借券賣出 12.01 萬張"
+    },
+    "intent_label": "高防禦避險",
+    "intent_note": "12/18 現貨買超 +207.71 億、台幣收 33.105 且借券還券大於賣出（-6.36 萬張），十萬口期貨空單屬部位避險／套利鎖利",
+    "usd_twd_chg_label": "台幣升 1.5 分",
+    "intent_score": 4.2,
+    "intent_tiles": [
+      {
+        "q": "期貨空單重不重？",
+        "verdict": "避險偏高",
+        "cls": "is-red",
+        "meta": "名目比 2.30% · 空單 8,043 億"
+      },
+      {
+        "q": "外資錢匯出了嗎？",
+        "verdict": "未匯出",
+        "cls": "is-green",
+        "meta": "台幣升 1.5 分（33.105）"
+      },
+      {
+        "q": "現貨／借券在倒嗎？",
+        "verdict": "反手回補",
+        "cls": "is-green",
+        "rebalance_tag": "富時調整日",
+        "meta": "5D現貨 +0.88%（剔除富時 +0.41%） · 5D借券 −1.43% (−25.3萬張)"
+      },
+      {
+        "q": "散戶融資過熱嗎？",
+        "verdict": "槓桿沉澱",
+        "cls": "is-green",
+        "meta": "上市融資 −25.63 億"
+      }
+    ]
   },
   "mechanical_radar": {
     "spx_rv20_pct": 30.03,
@@ -47,13 +91,13 @@
     "spx_vs_ma20_pct": 1.49,
     "spx_vs_ma50_pct": -1.85,
     "sox_vs_ma20_pct": 9.8,
-    "vol_control_status": "🔴 觸發量化減碼線 (≥18%)",
+    "vol_control_status": "🔴 觸發量化減碼線 (≥18%・近20日含±5–14%極端日震盪)",
     "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
   },
   "apac_tech_pool": {
     "tsm_adr": {
       "as_of": "2026-12-18",
-      "premium_pct": 10.61,
+      "premium_pct": 10.63,
       "pctile_1y": 16,
       "mean_1y_pct": 15.09,
       "sample_days": 214
@@ -95,6 +139,13 @@
         "chg_1d_pct": 4.95,
         "chg_5d_pct": 14.84
       }
+    ]
+  },
+  "block4_meta": {
+    "unmet_regime_gates": 2,
+    "pair_factors": [
+      "低利率敏感・純體質差",
+      "中利率敏感・營運資金分化"
     ]
   }
 }
