@@ -19,6 +19,7 @@ import handoff_io as io
 from precompute_qa import precompute
 from qa_audit import record_attempt
 from qa_inputs import BLOCK1, BLOCK2, BLOCK4, metric_key
+from self_learning_bridge import render_self_learning_panel_html
 from validate_brief import confidence, validate_brief
 
 ROOT, TPE = da.ROOT, da.TPE
@@ -71,7 +72,7 @@ def load_state(root,stage,now):
 def market_data(root,stage,now,eligible,threshold,dte,cached):
     directory = stage/"data"
     directory.mkdir(exist_ok=True)
-    for name in ("tw_chip_history.csv","tw_chip_zscore_latest.json"):
+    for name in ("tw_chip_history.csv","tw_chip_zscore_latest.json","self_learning_20d.json"):
         if (root/"data"/name).exists():
             shutil.copyfile(root/"data"/name,directory/name)
     if cached:
@@ -189,11 +190,12 @@ def render(root,stage,now,data,events):
     ordered = sorted(events,key=lambda r:not r["requires_regime_review"])
     panel = template.render(day=data["meta"]["date"],rows=ordered,
                             urgent=sum(r["requires_regime_review"] for r in events))
+    sl_panel = render_self_learning_panel_html(root)
     weekly = "latest.html" if (root/"archive/weekly/latest.html").exists() else "20261212.html"
     pages = render_pages(data,weekly=weekly)
     ymd = now.strftime("%Y%m%d")
     for name,html in zip(("index.html",f"archive/{ymd}.html"),pages,strict=True):
-        html = re.sub(r"<main\b[^>]*>",lambda m:m[0]+panel,html,count=1)
+        html = re.sub(r"<main\b[^>]*>",lambda m:m[0]+panel+sl_panel,html,count=1)
         if (len(html)<200 or 'id="dailyExceptionSummary"' not in html or not html.rstrip().endswith("</html>")
                 or re.search(r"{{|{%|%}|__[A-Z_]+__",html)):
             raise ValueError("unresolved or incomplete daily HTML")

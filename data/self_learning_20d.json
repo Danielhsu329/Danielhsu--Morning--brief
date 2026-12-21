@@ -1,0 +1,433 @@
+{
+  "schema": "ARES_SELF_LEARNING_20D/v1",
+  "max_days": 20,
+  "updatedAtTaipei": "2026-12-21 11:37:56",
+  "summary": {
+    "windowDays": 6,
+    "latestDate": "2026-12-18",
+    "latestGrade": "B",
+    "directionHitRatePct": 60.0,
+    "directionSamples": 5,
+    "resistanceHoldRatePct": 80.0,
+    "supportHoldRatePct": 60.0,
+    "activeLessonsCount": 6,
+    "supersededLessonsCount": 6,
+    "currentRegime": "NEUTRAL_TRANSITION",
+    "morningBriefBias": "OVER_DEFENSIVE",
+    "morningBriefMissedRallies": 2,
+    "morningBriefSavedDrawdowns": 1
+  },
+  "activeLessons": [
+    {
+      "date": "2026-12-18",
+      "grade": "B",
+      "regimeTag": "BEAR_FADE",
+      "rule": "當外資台指期空單>10萬口且P/C比<40%時，美股利多引發跳空逾500點必為出貨盤，盤前應強制標註10:00前為逢高減碼窗口且嚴禁追價。"
+    },
+    {
+      "date": "2026-12-18",
+      "grade": "B",
+      "regimeTag": "GENERAL",
+      "rule": "盤中加權急拉遇季月線反壓且自高點回吐逾300點時，應立即將多方評估轉為防禦避險，取消回測月線接刀策略。"
+    },
+    {
+      "date": "2026-12-17",
+      "grade": "B",
+      "regimeTag": "BEAR_FADE",
+      "rule": "當費半漲幅逾5%且開盤跳空突破壓力區時，外資大量空單易轉為被動斷頭買盤，早盤不可預設開高走低並過早減碼。"
+    },
+    {
+      "date": "2026-12-17",
+      "grade": "B",
+      "regimeTag": "GENERAL",
+      "rule": "盤中台指期實質正價差持續擴大逾百點時，應全面撤除防禦心態，攻防區間須順勢以正價差推估之上檔整數關卡重新錨定。"
+    },
+    {
+      "date": "2026-12-16",
+      "grade": "C",
+      "regimeTag": "SQUEEZE_BULL",
+      "rule": "台指期結算日若外資空單逾9萬口且早盤重挫摜破千點時，嚴禁在跌破整數大關時追空，應以爆量長下影線視為軋空反轉起點。"
+    },
+    {
+      "date": "2026-12-16",
+      "grade": "C",
+      "regimeTag": "SQUEEZE_BULL",
+      "rule": "當指數自低檔爆拉逾400點且期現貨逆價差大幅收斂時，盤中評估必須即刻將防守偏空調整為強軋空回補操作。"
+    }
+  ],
+  "records": [
+    {
+      "date": "2026-12-11",
+      "evaluatedAtTaipei": "2026-12-11 14:15:01",
+      "actual": {
+        "date": "2026-12-11",
+        "open": 37758.85,
+        "high": 37758.85,
+        "low": 36743.82,
+        "close": 36814.39,
+        "prevClose": 38880.12,
+        "change": -2065.73,
+        "changePct": -5.31,
+        "openGapPts": -1121.27,
+        "intradayRangePts": 1015.03
+      },
+      "score": {
+        "evaluated": true,
+        "predictedBias": "偏空開低",
+        "actualChangePts": -2065.73,
+        "actualChangePct": -5.31,
+        "directionHit": true,
+        "resistanceNums": [
+          38500.0,
+          38650.0
+        ],
+        "resistanceHeldAtClose": true,
+        "supportNums": [
+          37900.0,
+          38000.0
+        ],
+        "supportHeldAtClose": false,
+        "actualHigh": 37758.85,
+        "actualLow": 36743.82,
+        "actualClose": 36814.39
+      },
+      "grade": "B",
+      "verdict": "方向鎖定偏空完全正確，盤中緊盯逆價差擴大，惟盤前大幅低估極端恐慌開盤與跌幅點數。",
+      "whatWorked": "外資台指期10萬口淨空單與盤中逆價差失控擴大（由-82點飆至-409點），精準預告反彈皆為誘多，成功壓制盲目撈底情緒。",
+      "whatMissed": "盤前預估開低-650~-900點嚴重低估實際開盤重挫1,121點與終場暴跌2,065點的流動性枯竭斷頭賣壓。",
+      "lessons": [
+        "當外資空單突破8萬口且融資餘額處於高檔時，若遇費半重挫逾4%，盤前開盤跌點區間應直接擴大1.5至2倍估算。",
+        "盤中加權反彈但台指期逆價差同步擴大逾200點時，嚴禁上調支撐或給予偏多短評，必須維持絕對空方控盤定調。"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "evaluatedAtTaipei": "2026-12-14 14:15:01",
+      "actual": {
+        "date": "2026-12-14",
+        "open": 37321.96,
+        "high": 37811.58,
+        "low": 36908.37,
+        "close": 37028.17,
+        "prevClose": 36814.39,
+        "change": 213.78,
+        "changePct": 0.58,
+        "openGapPts": 507.57,
+        "intradayRangePts": 903.21
+      },
+      "score": {
+        "evaluated": false
+      },
+      "grade": "B",
+      "verdict": "盤中及時辨識外資空單壓頂與開高走低長上影線，但早盤對衝高追價防範不足。",
+      "whatWorked": "外資近十萬口空單壓境訊號極具警示力，10:00起精準捕捉衝高回落與正價差虛胖賣壓。",
+      "whatMissed": "早盤開高跳空逾500點時未在9:30前定調為極端減碼窗口，對回吐780點避雷針反應稍慢。",
+      "lessons": [
+        "當外資台指期淨空單逾8萬口且開盤跳空漲逾300點時，9:30前衝高一律視為逢高減碼窗口，禁止追價。",
+        "盤中加權創高但櫃買翻黑或正價差迅速放大逾60點時，判定為權值虛拉，立即調降支撐並預警回吐。"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "evaluatedAtTaipei": "2026-12-15 14:15:01",
+      "actual": {
+        "date": "2026-12-15",
+        "open": 36560.97,
+        "high": 36694.53,
+        "low": 35980.87,
+        "close": 36102.06,
+        "prevClose": 37028.17,
+        "change": -926.11,
+        "changePct": -2.5,
+        "openGapPts": -467.2,
+        "intradayRangePts": 713.66
+      },
+      "score": {
+        "evaluated": true,
+        "predictedBias": "震盪整理",
+        "actualChangePts": -926.11,
+        "actualChangePct": -2.5,
+        "directionHit": false,
+        "resistanceNums": [
+          37300.0,
+          37450.0
+        ],
+        "resistanceHeldAtClose": true,
+        "supportNums": [
+          36800.0,
+          36650.0
+        ],
+        "supportHeldAtClose": false,
+        "actualHigh": 36694.53,
+        "actualLow": 35980.87,
+        "actualClose": 36102.06,
+        "pullbackFromHighPts": 592.47,
+        "gapUpFadeDay": false
+      },
+      "grade": "C",
+      "verdict": "盤前過度採信美期反彈而誤判平高開，惟盤中及時依跌破紅線確認空方殺多並緊盯逆價差。",
+      "whatWorked": "外資空單逾9萬口與P/C Ratio僅55.8%之結構具極強崩跌破壞力，盤中逆價差反覆擴大有效預警反彈均為誘多，精準鎖定36,000關卡保衛戰。",
+      "whatMissed": "盤前輕信那指期電子盤急彈，忽視台積電ADR溢價率崩跌至4%的領跌警訊，導致預估開平高盤與實際開盤跳空暴跌467點產生嚴重偏差。",
+      "lessons": [
+        "當外資期貨淨空單>9萬口且TSM ADR溢價率Z分<-1.5時，禁止預期美期反彈帶動開高，開盤預測一律下修為跳空開低防禦局。",
+        "開盤跳空跌破盤前Support下緣（如36,650）時，盤中嚴禁依正價差博反彈，必須以逆價差擴大視為續殺信號維持逢高減碼。"
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "evaluatedAtTaipei": "2026-12-16 14:15:01",
+      "actual": {
+        "date": "2026-12-16",
+        "open": 35875.92,
+        "high": 36947.41,
+        "low": 34847.88,
+        "close": 36866.52,
+        "prevClose": 36102.06,
+        "change": 764.46,
+        "changePct": 2.12,
+        "openGapPts": -226.14,
+        "intradayRangePts": 2099.53
+      },
+      "score": {
+        "evaluated": true,
+        "predictedBias": "偏空開低",
+        "actualChangePts": 764.46,
+        "actualChangePct": 2.12,
+        "directionHit": false,
+        "resistanceNums": [
+          36565.0,
+          36889.0
+        ],
+        "resistanceHeldAtClose": true,
+        "supportNums": [
+          35700.0,
+          36000.0
+        ],
+        "supportHeldAtClose": true,
+        "actualHigh": 36947.41,
+        "actualLow": 34847.88,
+        "actualClose": 36866.52,
+        "pullbackFromHighPts": 80.89,
+        "gapUpFadeDay": false
+      },
+      "grade": "C",
+      "verdict": "盤前過度看空忽略結算軋空能量，所幸盤中自10:30起即時轉向捕捉兩千點絕地V轉。",
+      "whatWorked": "盤中逆價差從破百點急遽收斂與權值雙雄抽腳，領先預示結算日空單被迫回補的超級軋空行情。",
+      "whatMissed": "盤前受9.3萬口外資空單盲蔽而定調偏空，完全忽視結算日極度超跌後引爆的空頭踩踏回補動能。",
+      "lessons": [
+        "台指期結算日若外資空單逾9萬口且早盤重挫摜破千點時，嚴禁在跌破整數大關時追空，應以爆量長下影線視為軋空反轉起點。",
+        "當指數自低檔爆拉逾400點且期現貨逆價差大幅收斂時，盤中評估必須即刻將防守偏空調整為強軋空回補操作。"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "evaluatedAtTaipei": "2026-12-17 14:15:01",
+      "actual": {
+        "date": "2026-12-17",
+        "open": 37487.85,
+        "high": 38411.45,
+        "low": 37487.85,
+        "close": 38267.23,
+        "prevClose": 36866.52,
+        "change": 1400.71,
+        "changePct": 3.8,
+        "openGapPts": 621.33,
+        "intradayRangePts": 923.6
+      },
+      "score": {
+        "evaluated": true,
+        "predictedBias": "偏多開高",
+        "actualChangePts": 1400.71,
+        "actualChangePct": 3.8,
+        "directionHit": true,
+        "resistanceNums": [
+          37350.0,
+          37500.0
+        ],
+        "resistanceHeldAtClose": false,
+        "supportNums": [
+          36450.0,
+          36600.0
+        ],
+        "supportHeldAtClose": true,
+        "actualHigh": 38411.45,
+        "actualLow": 37487.85,
+        "actualClose": 38267.23,
+        "pullbackFromHighPts": 144.22,
+        "gapUpFadeDay": false
+      },
+      "grade": "B",
+      "verdict": "方向預測偏多開高正確，但過度戒備外資空單壓抑，盤中及時轉為強軋空並動態上修攻防線",
+      "whatWorked": "美晶片大漲帶動跳空開高方向命中；盤中緊扣台指期實質正價差逾百點訊號，成功捕捉萬八軋空主升段。",
+      "whatMissed": "盤前預測區間過度保守，誤判外資近十萬口空單會壓抑漲勢，未預估美股費半暴漲近6%引發之全面停損軋空。",
+      "lessons": [
+        "當費半漲幅逾5%且開盤跳空突破壓力區時，外資大量空單易轉為被動斷頭買盤，早盤不可預設開高走低並過早減碼。",
+        "盤中台指期實質正價差持續擴大逾百點時，應全面撤除防禦心態，攻防區間須順勢以正價差推估之上檔整數關卡重新錨定。"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "evaluatedAtTaipei": "2026-12-18 14:15:01",
+      "actual": {
+        "date": "2026-12-18",
+        "open": 39030.44,
+        "high": 39409.04,
+        "low": 38131.29,
+        "close": 38437.38,
+        "prevClose": 38267.23,
+        "change": 170.15,
+        "changePct": 0.44,
+        "openGapPts": 763.21,
+        "intradayRangePts": 1277.75
+      },
+      "score": {
+        "evaluated": true,
+        "predictedBias": "偏多開高",
+        "actualChangePts": 170.15,
+        "actualChangePct": 0.44,
+        "directionHit": true,
+        "resistanceNums": [
+          39200.0,
+          39500.0
+        ],
+        "resistanceHeldAtClose": true,
+        "supportNums": [
+          38267.0,
+          38400.0
+        ],
+        "supportHeldAtClose": true,
+        "actualHigh": 39409.04,
+        "actualLow": 38131.29,
+        "actualClose": 38437.38,
+        "pullbackFromHighPts": 971.66,
+        "gapUpFadeDay": true
+      },
+      "grade": "B",
+      "verdict": "開盤方向與區間高低點預測精準，但低估高檔外資空單壓制力，致千點回吐長黑影線未提前預警。",
+      "whatWorked": "美股費半與台積電ADR精準導引開高幅度，盤前所設39,200～39,500反壓區精確命中全日最高點39,409。",
+      "whatMissed": "忽視外資期貨淨空單破10萬口及P/C比僅33%之結構性空方避險，對早盤急拉千點之誘多出貨風險警覺不足。",
+      "lessons": [
+        "當外資台指期空單>10萬口且P/C比<40%時，美股利多引發跳空逾500點必為出貨盤，盤前應強制標註10:00前為逢高減碼窗口且嚴禁追價。",
+        "盤中加權急拉遇季月線反壓且自高點回吐逾300點時，應立即將多方評估轉為防禦避險，取消回測月線接刀策略。"
+      ]
+    }
+  ],
+  "calibratedParams": {
+    "oiGateMode": "ZSCORE_60D",
+    "oiExtremeZ": -1.5,
+    "oiFallbackExtreme": -108000,
+    "shortSqueezeReboundPts": 400,
+    "healthyBreadthUpPct": 60.0,
+    "oversoldMa20BreadthPct": 15.0,
+    "currentRegime": "NEUTRAL_TRANSITION",
+    "latestBreadthUpPct": 54.2,
+    "latestBreadthAsOf": "2026-12-18",
+    "latestMa20BreadthPct": 18.0,
+    "deprecatedStaticOiGate": -80000
+  },
+  "supersededLessons": [
+    {
+      "date": "2026-12-15",
+      "grade": "C",
+      "regimeTag": "BEAR_FADE",
+      "rule": "當外資期貨淨空單>9萬口且TSM ADR溢價率Z分<-1.5時，禁止預期美期反彈帶動開高，開盤預測一律下修為跳空開低防禦局。",
+      "supersededBy": "ROLLING_CAP"
+    },
+    {
+      "date": "2026-12-15",
+      "grade": "C",
+      "regimeTag": "BEAR_FADE",
+      "rule": "開盤跳空跌破盤前Support下緣（如36,650）時，盤中嚴禁依正價差博反彈，必須以逆價差擴大視為續殺信號維持逢高減碼。",
+      "supersededBy": "ROLLING_CAP"
+    },
+    {
+      "date": "2026-12-14",
+      "grade": "B",
+      "regimeTag": "BEAR_FADE",
+      "rule": "當外資台指期淨空單逾8萬口且開盤跳空漲逾300點時，9:30前衝高一律視為逢高減碼窗口，禁止追價。",
+      "supersededBy": "ROLLING_CAP"
+    },
+    {
+      "date": "2026-12-14",
+      "grade": "B",
+      "regimeTag": "GENERAL",
+      "rule": "盤中加權創高但櫃買翻黑或正價差迅速放大逾60點時，判定為權值虛拉，立即調降支撐並預警回吐。",
+      "supersededBy": "ROLLING_CAP"
+    },
+    {
+      "date": "2026-12-11",
+      "grade": "B",
+      "regimeTag": "BEAR_FADE",
+      "rule": "當外資空單突破8萬口且融資餘額處於高檔時，若遇費半重挫逾4%，盤前開盤跌點區間應直接擴大1.5至2倍估算。",
+      "supersededBy": "ROLLING_CAP"
+    },
+    {
+      "date": "2026-12-11",
+      "grade": "B",
+      "regimeTag": "BEAR_FADE",
+      "rule": "盤中加權反彈但台指期逆價差同步擴大逾200點時，嚴禁上調支撐或給予偏多短評，必須維持絕對空方控盤定調。",
+      "supersededBy": "ROLLING_CAP"
+    }
+  ],
+  "morningBriefCalibration": {
+    "windowBriefs": 6,
+    "evaluatedT1": 4,
+    "evaluatedT5": 0,
+    "missedRallyCount": 2,
+    "savedDrawdownCount": 1,
+    "bullHitCount": 0,
+    "bullMissCount": 0,
+    "biasVerdict": "OVER_DEFENSIVE",
+    "calibrationDirective": "近 6 份晨報出現 2 次過度防禦踏空急彈（對比避險成功 1 次）：遇外資高空單但逆價差收斂或爆量長下影時，勿長期鎖死 NO_ACTION，應允許 1/3 左側偵察倉。",
+    "recentRecords": [
+      {
+        "date": "2026-12-15",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": -2.5,
+        "t5TaiexPct": null,
+        "verdict": "SAVED_DRAWDOWN",
+        "headline": "NO ACTION｜維持既有防禦與期權避險部位，開盤不追空亦不接刀，靜待 21:30 美國 11 月整體／核心 PPI 與明日 12/16 台指期結算觸發機械條款"
+      },
+      {
+        "date": "2026-12-16",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": 2.12,
+        "t5TaiexPct": null,
+        "verdict": "MISSED_RALLY",
+        "headline": "NO ACTION｜維持既有防禦底倉與期權避險，今日 13:30 台指結算前嚴禁融資接刀亦不追空，靜待 1 月新倉淨空單與今晚 21:30 美國零售銷售觸發機械條款"
+      },
+      {
+        "date": "2026-12-17",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": 3.8,
+        "t5TaiexPct": null,
+        "verdict": "MISSED_RALLY",
+        "headline": "NO ACTION｜跳空不追高、維持防禦底倉與期權避險，緊盯外資 1 月新倉 (-99,571 口) 回補訊號與今日台灣央行／美光財報催化"
+      },
+      {
+        "date": "2026-12-18",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": 0.44,
+        "t5TaiexPct": null,
+        "verdict": "NEUTRAL",
+        "headline": "NO ACTION｜跳空突破四萬點嚴禁追高、維持防禦底倉與避險對沖，靜待外資淨空 (-101,935 口) 回補、今日 BOJ 決議與美股四巫日落地"
+      },
+      {
+        "date": "2026-12-19",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": null,
+        "t5TaiexPct": null,
+        "verdict": "NEUTRAL",
+        "headline": "NO ACTION｜週末休市維持防禦配置，下週一開高不追價；WTI $81.25 破 $80 致美銀三條件降至 0/3、外資淨空擴至 -104,631 口且 10Y 收 4.98%"
+      },
+      {
+        "date": "2026-12-21",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": null,
+        "t5TaiexPct": null,
+        "verdict": "NEUTRAL",
+        "headline": "NO ACTION｜總倉位觀望、AI 維持 ≤ 25% 嚴禁追高跳空；WTI $81.75 守穩 $80、10Y 4.98%、外資淨空 -104,631 口致加碼鎖定（缺 2 項）"
+      }
+    ]
+  }
+}
