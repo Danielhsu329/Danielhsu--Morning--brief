@@ -1,34 +1,34 @@
 {
   "meta": {
-    "fetched_at": "2026-12-21 08:30:03",
-    "tw_date": "2026-12-18",
+    "fetched_at": "2026-12-22 08:30:03",
+    "tw_date": "2026-12-21",
     "errors": {}
   },
   "regime_vs_event": {
     "regime_level": "🟡 防禦緊縮",
-    "regime_summary": "10Y 4.98% 逼近 5%、美銀條件 0/3、外資名目避險 2.30%",
-    "event_level": "🟡 週一跳空 × PCE／PJM",
-    "event_summary": "今開盤消化夜盤 +842 點與 Anthropic 納那指 100，靜待 12/22 PJM 與 12/23 PCE"
+    "regime_summary": "10Y 升破 5.01% 逼近 5.05% 紅線、美銀條件 0/3、外資名目避險 2.43%",
+    "event_level": "🟡 外銷訂單 × PJM／PCE",
+    "event_summary": "今日 16:00 台灣 11 月外銷訂單與盤後 PJM 容量拍賣，明日 12/23 美國 PCE 決戰"
   },
   "liquidity_plumbing": {
     "tips_10y": {
-      "as_of": "2026-12-18",
-      "tips_10y_pct": 2.84,
-      "chg_1d_bps": -2,
+      "as_of": "2026-12-21",
+      "tips_10y_pct": 2.87,
+      "chg_1d_bps": 3,
       "breakeven_10y_pct": 2.14
     },
     "net_liquidity": {
-      "as_of": "2026-12-09 (H.4.1)",
-      "net_liquidity_usd_tn": 5.92,
-      "chg_wow_usd_bn": 127.6,
-      "direction": "放水 ↑",
-      "formula": "12/09 基準 5.92T（12/16 WALCL $6.75T・RRP 近 0）"
+      "as_of": "2026-12-16 (H.4.1)",
+      "net_liquidity_usd_tn": 5.82,
+      "chg_wow_usd_bn": -100.0,
+      "direction": "微收斂 ↓",
+      "formula": "WALCL $6.75T − TGA $902.9B − RRP ~$0.5B"
     },
     "jpy_carry": {
-      "as_of": "2026-12-18",
-      "usd_jpy": 161.5,
-      "chg_1d_pct": -0.4,
-      "chg_5d_pct": -0.04
+      "as_of": "2026-12-21",
+      "usd_jpy": 161.68,
+      "chg_1d_pct": 0.11,
+      "chg_5d_pct": 0.08
     },
     "hy_oas": {
       "as_of": "2026-12-17",
@@ -36,116 +36,116 @@
       "chg_bps": -20,
       "status": "🟡 警戒邊緣 (<400)"
     },
-    "vix_vix3m_ratio": 0.857
+    "vix_vix3m_ratio": 0.855
   },
   "foreign_intent_matrix": {
-    "foreign_txf_net_oi": -104631,
-    "taiex_close": 38437.38,
-    "notional_short_yi": 8043,
-    "notional_hedge_ratio_pct": 2.3,
+    "foreign_txf_net_oi": -107488,
+    "taiex_close": 39520.69,
+    "notional_short_yi": 8496,
+    "notional_hedge_ratio_pct": 2.43,
     "hedge_ratio_basis": "名目空單市值（口數×指數×200）÷ 外資估計總持股 35 兆",
-    "usd_twd_close": 33.105,
-    "twse_foreign_net_yi": 207.71,
-    "margin_chg_yi": -25.63,
+    "usd_twd_close": 33.032,
+    "twse_foreign_net_yi": 505.59,
+    "margin_chg_yi": 20.33,
     "sbl": {
-      "date": "2026-12-18",
-      "sbl_balance_wan_lots": 1737.03,
-      "sbl_chg_wan_lots": -6.36,
-      "note": "還券 18.37 萬張 > 借券賣出 12.01 萬張"
+      "date": "2026-12-21",
+      "sbl_balance_wan_lots": null,
+      "sbl_chg_wan_lots": null,
+      "note": "TWSE TWT93U 12/21 全市場借券賣出總餘額未取得（12/18 基準 1,737.03 萬張）"
     },
     "intent_label": "高防禦避險",
-    "intent_note": "12/18 現貨買超 +207.71 億、台幣收 33.105 且借券還券大於賣出（-6.36 萬張），十萬口期貨空單屬部位避險／套利鎖利",
-    "usd_twd_chg_label": "台幣升 1.5 分",
-    "intent_score": 4.2,
+    "intent_note": "12/21 現貨大買 +505.59 億且台幣強升 7.3 分收 33.032，惟期貨淨空反增至 -107,488 口且融資增 +20.33 億，屬現貨追買配期貨對鎖避險",
+    "usd_twd_chg_label": "台幣強升 7.3 分",
+    "intent_score": 4.6,
     "intent_tiles": [
       {
         "q": "期貨空單重不重？",
         "verdict": "避險偏高",
         "cls": "is-red",
-        "meta": "名目比 2.30% · 空單 8,043 億"
+        "meta": "名目比 2.43% · 空單 8,496 億"
       },
       {
         "q": "外資錢匯出了嗎？",
-        "verdict": "未匯出",
+        "verdict": "熱錢匯入",
         "cls": "is-green",
-        "meta": "台幣升 1.5 分（33.105）"
+        "meta": "台幣強升 7.3 分（33.032）"
       },
       {
         "q": "現貨／借券在倒嗎？",
-        "verdict": "反手回補",
+        "verdict": "現貨大買",
         "cls": "is-green",
-        "rebalance_tag": "富時調整日",
-        "meta": "5D現貨 +0.88%（剔除富時 +0.41%） · 5D借券 −1.43% (−25.3萬張)"
+        "rebalance_tag": "含12/18富時日",
+        "meta": "5D現貨 +1.29%（剔除富時 +1.05%） · 12/21 +505.59 億｜借券總額未取得"
       },
       {
         "q": "散戶融資過熱嗎？",
-        "verdict": "槓桿沉澱",
-        "cls": "is-green",
-        "meta": "上市融資 −25.63 億"
+        "verdict": "融資回溫",
+        "cls": "is-amber",
+        "meta": "上市融資 +20.33 億（4,240.06 億）"
       }
     ]
   },
   "mechanical_radar": {
-    "spx_rv20_pct": 30.03,
-    "sox_rv20_pct": 93.63,
-    "spx_vs_ma20_pct": 1.49,
-    "spx_vs_ma50_pct": -1.85,
-    "sox_vs_ma20_pct": 9.8,
+    "spx_rv20_pct": 26.38,
+    "sox_rv20_pct": 82.91,
+    "spx_vs_ma20_pct": 1.84,
+    "spx_vs_ma50_pct": -1.09,
+    "sox_vs_ma20_pct": 8.06,
     "vol_control_status": "🔴 觸發量化減碼線 (≥18%・近20日含±5–14%極端日震盪)",
     "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
   },
   "apac_tech_pool": {
     "tsm_adr": {
-      "as_of": "2026-12-18",
-      "premium_pct": 10.63,
+      "as_of": "2026-12-21",
+      "premium_pct": 7.76,
       "pctile_1y": 16,
-      "mean_1y_pct": 15.09,
-      "sample_days": 214
+      "mean_1y_pct": 14.98,
+      "sample_days": 109
     },
     "peers": [
       {
         "symbol": "000660.KS",
         "name": "SK Hynix",
         "market": "KR",
-        "date": "2026-12-18",
-        "close": 1225000.0,
-        "chg_1d_pct": 0.08,
-        "chg_5d_pct": 5.15
+        "date": "2026-12-21",
+        "close": 1247000.0,
+        "chg_1d_pct": 1.8,
+        "chg_5d_pct": 4.7
       },
       {
         "symbol": "005930.KS",
         "name": "Samsung Elec",
         "market": "KR",
-        "date": "2026-12-18",
-        "close": 178100.0,
-        "chg_1d_pct": -0.5,
-        "chg_5d_pct": 1.25
+        "date": "2026-12-21",
+        "close": 185600.0,
+        "chg_1d_pct": 4.21,
+        "chg_5d_pct": 5.75
       },
       {
         "symbol": "8035.T",
         "name": "Tokyo Electron",
         "market": "JP",
-        "date": "2026-12-18",
-        "close": 8606.0,
-        "chg_1d_pct": 0.15,
-        "chg_5d_pct": 11.88
+        "date": "2026-12-21",
+        "close": 8545.0,
+        "chg_1d_pct": -0.71,
+        "chg_5d_pct": 9.26
       },
       {
         "symbol": "6857.T",
         "name": "Advantest",
         "market": "JP",
-        "date": "2026-12-18",
-        "close": 29285.0,
-        "chg_1d_pct": 4.95,
-        "chg_5d_pct": 14.84
+        "date": "2026-12-21",
+        "close": 29975.0,
+        "chg_1d_pct": 2.36,
+        "chg_5d_pct": 16.5
       }
     ]
   },
   "block4_meta": {
     "unmet_regime_gates": 2,
     "pair_factors": [
-      "低利率敏感・純體質差",
-      "中利率敏感・營運資金分化"
+      "過熱不追・等拉回區間",
+      "跌破失效線・暫停介入"
     ]
   }
 }
