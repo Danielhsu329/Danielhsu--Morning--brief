@@ -1,150 +1,154 @@
 {
   "meta": {
-    "fetched_at": "2026-12-24 08:30:00",
-    "tw_date": "2026-12-23",
+    "fetched_at": "2026-12-25 08:30:00",
+    "tw_date": "2026-12-24",
     "errors": {}
   },
   "regime_vs_event": {
     "regime_level": "🟡 防禦緊縮",
-    "regime_summary": "10Y 升至 5.03%（距 5.05% 紅線僅 +2.2 bps）、WTI $81.29、美銀條件 0/3、外資名目避險 2.10%",
-    "event_level": "🟡 美中休兵半年 × 核心 PCE 3.4% 黏滯",
-    "event_summary": "美中貿易休兵延半年至 2027/07/10 激勵費半 +1.75% 與夜盤強彈 +798 點收 38,162，惟 11 月核心 PCE 3.4% YoY 創 3 年新高鎖住 10Y 於 5.03%"
+    "regime_summary": "10Y 守 5.03%（距 5.05% 紅線僅 +2.2 bps）、WTI $80.93、美銀條件 0/3、外資名目避險 2.16%",
+    "event_level": "🟡 聖誕／行憲假期休市 × 12/24 半日市效應",
+    "event_summary": "今日 12/25 台灣行憲紀念日與歐美聖誕節雙雙休市；昨 12/24 台股強彈 +768.89 點收 38,040.02（外資買 +253 億），美股道瓊標普續創高、費半回檔 -0.90%，台指夜盤回吐 -299 點收 37,988"
   },
   "liquidity_plumbing": {
     "tips_10y": {
-      "as_of": "2026-12-23",
-      "tips_10y_pct": 2.87,
-      "chg_1d_bps": 1,
-      "breakeven_10y_pct": 2.16
+      "as_of": "2026-12-24",
+      "tips_10y_pct": 2.86,
+      "chg_1d_bps": -1,
+      "breakeven_10y_pct": 2.17
     },
     "net_liquidity": {
       "as_of": "2026-12-16 (H.4.1)",
-      "net_liquidity_usd_tn": 5.82,
-      "chg_wow_usd_bn": -100.0,
-      "direction": "微收斂 ↓",
-      "formula": "WALCL ~$6.74T − TGA ~$916.2B − RRP ~$0.5B（下期 H.4.1 於 12/24 盤後公布）"
+      "net_liquidity_usd_tn": 5.89,
+      "chg_wow_usd_bn": 14.8,
+      "chg_4w_usd_bn": 65.6,
+      "direction": "放水 ↑",
+      "formula": "WALCL $6.75T − TGA $849.7B − ON RRP $0.85B (12/24 聖誕休前流動性微擴)"
     },
     "jpy_carry": {
-      "as_of": "2026-12-23",
-      "usd_jpy": 161.95,
-      "chg_1d_pct": 0.17,
-      "chg_5d_pct": 0.25
+      "as_of": "2026-12-24",
+      "usd_jpy": 161.81,
+      "chg_1d_pct": 0.12,
+      "chg_5d_pct": -0.21
     },
     "hy_oas": {
-      "as_of": "2026-12-22",
-      "hy_oas_bps": 358,
-      "chg_bps": -13,
+      "as_of": "2026-12-23",
+      "hy_oas_bps": 355,
+      "chg_bps": -3,
+      "pctile_1y": 93,
       "status": "🟡 警戒邊緣 (<400)"
     },
-    "vix_vix3m_ratio": 0.818
+    "vix_vix3m_ratio": 0.792
   },
   "foreign_intent_matrix": {
-    "foreign_txf_net_oi": -98603,
-    "taiex_close": 37271.13,
-    "notional_short_yi": 7350,
-    "notional_hedge_ratio_pct": 2.1,
+    "foreign_txf_net_oi": -99484,
+    "taiex_close": 38040.02,
+    "notional_short_yi": 7569,
+    "notional_hedge_ratio_pct": 2.16,
     "hedge_ratio_basis": "名目空單市值（口數×指數×200）÷ 外資估計總持股 35 兆",
-    "usd_twd_close": 33.096,
-    "twse_foreign_net_yi": 104.37,
-    "margin_chg_yi": -41.03,
+    "usd_twd_close": 33.043,
+    "twse_foreign_net_yi": 253.0,
+    "margin_chg_yi": 1.65,
     "sbl": {
-      "date": "2026-12-23",
-      "sbl_balance_wan_lots": null,
-      "sbl_chg_wan_lots": null,
-      "note": "TWSE TWT93U 12/23 全市場借券賣出總餘額未取得（集中市場約 1,700 餘萬張；上櫃借券餘額 194.59 萬張，單日減 0.87 萬張）"
+      "date": "2026-12-24",
+      "sbl_balance_shares": 17140142066,
+      "sbl_prev_shares": 17194816385,
+      "sbl_chg_shares": -54674319,
+      "sbl_balance_wan_lots": 1714.01,
+      "sbl_chg_wan_lots": -5.47
     },
     "intent_label": "高防禦避險",
-    "intent_note": "12/23 台股重挫 1,396 點下外資現貨反手買超 +104.37 億（低接金融權值，上櫃續賣 -44.19 億）、單日大砍期貨空單 6,563 口至 -98,603 口且台幣升值 2.4 分收 33.096，5D 現貨流向 +1.39%（剔除富時 +1.19%），屬高避險水位下逢低回補",
-    "usd_twd_chg_label": "台幣升值 2.4 分",
-    "intent_score": 4.8,
+    "intent_note": "12/24 外資連 2 買超擴大至 +253.00 億（上櫃亦買超 +63.70 億）、借券餘額續減 -5.47 萬張至 1714.01 萬張且台幣升 5.3 分收 33.043，5D 現貨流向 +2.36%（剔除富時 +2.51%）；惟期貨同步小增避險空單 881 口至 -99,484 口，呈現貨偏多與期貨鎖單對作",
+    "usd_twd_chg_label": "台幣升值 5.3 分",
+    "intent_score": 4.9,
     "intent_tiles": [
       {
         "q": "期貨空單重不重？",
         "verdict": "避險偏高",
         "cls": "is-red",
-        "meta": "名目比 2.10% · 空單 7,350 億（日減 6,563 口）"
+        "meta": "名目比 2.16% · 空單 7,569 億（日增 881 口）"
       },
       {
         "q": "外資錢匯出了嗎？",
-        "verdict": "台幣轉升",
+        "verdict": "台幣連升",
         "cls": "is-green",
-        "meta": "台幣升 2.4 分（33.096）"
+        "meta": "台幣升 5.3 分（33.043）"
       },
       {
         "q": "現貨／借券在倒嗎？",
-        "verdict": "反手回補",
+        "verdict": "連買減券",
         "cls": "is-green",
         "rebalance_tag": "含12/18富時日",
-        "meta": "5D現貨 +1.39%（剔除富時 +1.19%） · 12/23 +104.37 億"
+        "meta": "5D現貨 +2.36%（剔除富時 +2.51%）· 借券 -5.47 萬張"
       },
       {
         "q": "散戶融資過熱嗎？",
-        "verdict": "融資清洗",
+        "verdict": "融資微增",
         "cls": "is-green",
-        "meta": "上市融資 -41.03 億（4,202.30 億）"
+        "meta": "上市融資 +1.65 億（4,203.95 億・維持率 154.46%）"
       }
     ]
   },
   "mechanical_radar": {
-    "spx_rv20_pct": 20.91,
-    "sox_rv20_pct": 70.21,
-    "spx_vs_ma20_pct": 2.15,
-    "spx_vs_ma50_pct": -0.58,
-    "sox_vs_ma20_pct": 4.78,
+    "spx_rv20_pct": 21.07,
+    "sox_rv20_pct": 64.71,
+    "spx_vs_ma20_pct": 2.62,
+    "spx_vs_ma50_pct": 0.34,
+    "sox_vs_ma20_pct": 2.86,
     "vol_control_status": "🔴 觸發量化減碼線 (≥18%・近20日含±5–14%極端日震盪)",
     "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
   },
   "apac_tech_pool": {
     "tsm_adr": {
-      "as_of": "2026-12-23",
-      "premium_pct": 12.14,
-      "pctile_1y": 54,
-      "mean_1y_pct": 12.07,
-      "sample_days": 108
+      "as_of": "2026-12-24",
+      "premium_pct": 8.55,
+      "pctile_1y": 9,
+      "mean_1y_pct": 14.77,
+      "sample_days": 214
     },
     "peers": [
       {
         "symbol": "000660.KS",
         "name": "SK Hynix",
         "market": "KR",
-        "date": "2026-12-23",
-        "close": 1177000.0,
-        "chg_1d_pct": -0.42,
-        "chg_5d_pct": 0.09
+        "date": "2026-12-24",
+        "close": 1178000.0,
+        "chg_1d_pct": 0.08,
+        "chg_5d_pct": -3.76
       },
       {
         "symbol": "005930.KS",
         "name": "Samsung Elec",
         "market": "KR",
-        "date": "2026-12-23",
-        "close": 180800.0,
-        "chg_1d_pct": 1.06,
-        "chg_5d_pct": 3.91
+        "date": "2026-12-24",
+        "close": 183700.0,
+        "chg_1d_pct": 1.6,
+        "chg_5d_pct": 2.63
       },
       {
         "symbol": "8035.T",
         "name": "Tokyo Electron",
         "market": "JP",
-        "date": "2026-12-23",
-        "close": 8035.0,
-        "chg_1d_pct": -2.84,
-        "chg_5d_pct": -1.0
+        "date": "2026-12-24",
+        "close": 8165.0,
+        "chg_1d_pct": 1.29,
+        "chg_5d_pct": -4.98
       },
       {
         "symbol": "6857.T",
         "name": "Advantest",
         "market": "JP",
-        "date": "2026-12-23",
-        "close": 27155.0,
-        "chg_1d_pct": -5.99,
-        "chg_5d_pct": 5.33
+        "date": "2026-12-24",
+        "close": 27225.0,
+        "chg_1d_pct": 0.26,
+        "chg_5d_pct": -2.44
       }
     ]
   },
   "block4_meta": {
     "unmet_regime_gates": 2,
     "pair_factors": [
-      "過熱不追・等拉回區間",
+      "進入區間・開放艙內換股 (AI≤25%)",
       "跌破失效線・暫停介入"
     ]
   }

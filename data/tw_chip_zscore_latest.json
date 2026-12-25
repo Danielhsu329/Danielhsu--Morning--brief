@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T08:00:02+08:00",
-  "as_of_date": "2026-12-23",
+  "generated_at": "2026-12-25T08:37:49+08:00",
+  "as_of_date": "2026-12-24",
   "sources": {
     "turnover": "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK",
     "foreign": "https://www.twse.com.tw/rwd/zh/fund/BFI82U",
@@ -8,56 +8,56 @@
   },
   "turnover_scope": "FMTQIK",
   "foreign_scope": "FOREIGN_PLUS_FOREIGN_DEALER",
-  "first_session": "2026-09-17",
+  "first_session": "2026-09-18",
   "sessions": 65,
   "alert_threshold": 1.5,
   "latest_raw": {
-    "turnover_twd": 732987265306,
-    "foreign_net_twd": 10437493070,
-    "foreign_ex_dealer_twd": 10437493070,
+    "turnover_twd": 588294518817,
+    "foreign_net_twd": 25299859370,
+    "foreign_ex_dealer_twd": 25299859370,
     "foreign_dealer_twd": 0,
-    "turnover_twd_100m": 7329.87,
-    "foreign_net_twd_100m": 104.37,
-    "foreign_buy_ratio_pct": 1.42,
-    "foreign_txf_net_oi": -98603,
-    "foreign_txf_oi_chg": 6563
+    "turnover_twd_100m": 5882.95,
+    "foreign_net_twd_100m": 253.0,
+    "foreign_buy_ratio_pct": 4.3,
+    "foreign_txf_net_oi": -99484,
+    "foreign_txf_oi_chg": -881
   },
   "zscore_metrics": [
     {
       "metric_name": "TW_FOREIGN_BUY_RATIO",
-      "as_of_date": "2026-12-23",
-      "latest_value": 1.423966,
+      "as_of_date": "2026-12-24",
+      "latest_value": 4.300543,
       "unit": "%",
-      "rolling_mean": -3.827423,
-      "rolling_std": 5.529556,
-      "z_score": 0.95,
+      "rolling_mean": -3.68491,
+      "rolling_std": 5.627791,
+      "z_score": 1.42,
       "sample_days": 60,
       "confidence_badge": "STANDARD_60D",
       "alert_active": false
     },
     {
       "metric_name": "TW_FOREIGN_TXF_NET_OI",
-      "as_of_date": "2026-12-23",
-      "latest_value": -98603,
+      "as_of_date": "2026-12-24",
+      "latest_value": -99484,
       "unit": "contracts",
-      "rolling_mean": -94925.3,
-      "rolling_std": 9401.138368,
-      "z_score": -0.39,
+      "rolling_mean": -95299.516667,
+      "rolling_std": 9119.430031,
+      "z_score": -0.46,
       "sample_days": 60,
       "confidence_badge": "STANDARD_60D",
       "alert_active": false
     },
     {
       "metric_name": "TW_FOREIGN_TXF_OI_CHG",
-      "as_of_date": "2026-12-23",
-      "latest_value": 6563,
+      "as_of_date": "2026-12-24",
+      "latest_value": -881,
       "unit": "contracts_chg",
-      "rolling_mean": -375.316667,
-      "rolling_std": 3160.584179,
-      "z_score": 2.2,
+      "rolling_mean": -374.216667,
+      "rolling_std": 3160.39332,
+      "z_score": -0.16,
       "sample_days": 60,
       "confidence_badge": "STANDARD_60D",
-      "alert_active": true
+      "alert_active": false
     }
   ]
 }
