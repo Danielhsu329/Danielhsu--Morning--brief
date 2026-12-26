@@ -1,11 +1,11 @@
 {
   "schema": "ARES_SELF_LEARNING_20D/v1",
   "max_days": 20,
-  "updatedAtTaipei": "2026-12-24 14:15:01",
+  "updatedAtTaipei": "2026-12-25 14:15:01",
   "summary": {
     "windowDays": 10,
     "latestDate": "2026-12-24",
-    "latestGrade": "C",
+    "latestGrade": "D",
     "directionHitRatePct": 55.6,
     "directionSamples": 9,
     "resistanceHoldRatePct": 66.7,
@@ -20,15 +20,15 @@
   "activeLessons": [
     {
       "date": "2026-12-24",
-      "grade": "C",
-      "regimeTag": "SQUEEZE_BULL",
-      "rule": "前日暴跌逾千點伴隨融資大減且外資逆買時，即使ADR下挫，只要期貨維持百點正價差，盤前禁判開低，應預期超跌強彈軋空。"
+      "grade": "D",
+      "regimeTag": "GENERAL",
+      "rule": "當加權單日暴跌逾千點伴隨融資減逾40億且期貨正價差逾百點時，勿因美股補跌盲目看空，開盤應以超跌強彈定調。"
     },
     {
       "date": "2026-12-24",
-      "grade": "C",
+      "grade": "D",
       "regimeTag": "SQUEEZE_BULL",
-      "rule": "當指數跳空開高突破盤前轉折軸且正價差擴大逾150點，盤中09:15前須全面切換至軋空劇本，不得延遲等待回測。"
+      "rule": "當外資期貨空單單日大補逾5,000口且現貨逆勢買超百億時，視為籌碼軋空起手式，嚴禁預設跌破低點或低盤追空。"
     },
     {
       "date": "2026-12-23",
@@ -447,7 +447,7 @@
     },
     {
       "date": "2026-12-24",
-      "evaluatedAtTaipei": "2026-12-24 14:15:01",
+      "evaluatedAtTaipei": "2026-12-25 14:15:01",
       "actual": {
         "date": "2026-12-24",
         "open": 37460.48,
@@ -481,13 +481,13 @@
         "pullbackFromHighPts": 175.61,
         "gapUpFadeDay": false
       },
-      "grade": "C",
-      "verdict": "盤前受美股ADR定錨嚴重誤判方向，所幸盤中迅速依正價差爆發及時轉向強軋空。",
-      "whatWorked": "台指期正價差迅速擴大至200點以上，有效發揮領先指標作用，盤中10:00精準修正為期現共振強軋空，全日掌握多方主控權。",
-      "whatMissed": "過度受昨夜費半與台積ADR重挫牽引，忽視前日大跌逾千點後融資大減41億、外資逆勢現貨買超百億的籌碼沉澱，錯判開低測底。",
+      "grade": "D",
+      "verdict": "盤前因美半導體弱勢誤判偏空開低，加權指數跳空開高一路大漲逾700點，方向嚴重失準。",
+      "whatWorked": "台指期昨夜逆向收出 +119 點正價差，配合前一日融資大減 41 億與外資現貨逆勢買超百億，精準預示了強烈超跌反彈動能，具領先指標價值。",
+      "whatMissed": "過度聚焦美股費半與 ADR 跌幅，忽略台股前日暴跌 1396 點後融資清洗及期貨高額正價差的強烈軋空修復力，誤判開低而錯失整段超跌反彈。",
       "lessons": [
-        "前日暴跌逾千點伴隨融資大減且外資逆買時，即使ADR下挫，只要期貨維持百點正價差，盤前禁判開低，應預期超跌強彈軋空。",
-        "當指數跳空開高突破盤前轉折軸且正價差擴大逾150點，盤中09:15前須全面切換至軋空劇本，不得延遲等待回測。"
+        "當加權單日暴跌逾千點伴隨融資減逾40億且期貨正價差逾百點時，勿因美股補跌盲目看空，開盤應以超跌強彈定調。",
+        "當外資期貨空單單日大補逾5,000口且現貨逆勢買超百億時，視為籌碼軋空起手式，嚴禁預設跌破低點或低盤追空。"
       ]
     }
   ],
@@ -499,9 +499,9 @@
     "healthyBreadthUpPct": 60.0,
     "oversoldMa20BreadthPct": 15.0,
     "currentRegime": "SHORT_SQUEEZE_REVERSAL",
-    "latestBreadthUpPct": 49.0,
+    "latestBreadthUpPct": 64.5,
     "latestBreadthAsOf": "2026-12-24",
-    "latestMa20BreadthPct": 22.5,
+    "latestMa20BreadthPct": 23.2,
     "deprecatedStaticOiGate": -80000
   },
   "supersededLessons": [
@@ -605,7 +605,7 @@
     }
   ],
   "morningBriefCalibration": {
-    "windowBriefs": 9,
+    "windowBriefs": 10,
     "evaluatedT1": 9,
     "evaluatedT5": 3,
     "missedRallyCount": 5,
@@ -613,7 +613,7 @@
     "bullHitCount": 0,
     "bullMissCount": 0,
     "biasVerdict": "OVER_DEFENSIVE",
-    "calibrationDirective": "近 9 份晨報出現 5 次過度防禦踏空急彈（對比避險成功 3 次）：遇外資高空單但逆價差收斂或爆量長下影時，勿長期鎖死 NO_ACTION，應允許 1/3 左側偵察倉。",
+    "calibrationDirective": "近 10 份晨報出現 5 次過度防禦踏空急彈（對比避險成功 3 次）：遇外資高空單但逆價差收斂或爆量長下影時，勿長期鎖死 NO_ACTION，應允許 1/3 左側偵察倉。",
     "recentRecords": [
       {
         "date": "2026-12-15",
@@ -686,6 +686,14 @@
         "t5TaiexPct": null,
         "verdict": "SAVED_DRAWDOWN",
         "headline": "NO ACTION｜總倉位觀望、AI 維持 ≤ 25% 嚴禁融資追高；核心 PCE 3.4% 推升 10Y 至 5.028% (~5.03%，距 5.05% 紅線僅 +2.2 bp"
+      },
+      {
+        "date": "2026-12-25",
+        "actionCode": "NO_ACTION",
+        "t1TaiexPct": null,
+        "t5TaiexPct": null,
+        "verdict": "NEUTRAL",
+        "headline": "NO ACTION｜總倉位觀望、AI 維持 ≤ 25% 嚴禁融資追高（今日 12/25 雙市場休市）；10Y 守 5.03%（距 5.05% 紅線僅 +2.2 bps）與外資淨空 "
       }
     ]
   }

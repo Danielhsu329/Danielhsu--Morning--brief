@@ -1,14 +1,14 @@
 {
   "meta": {
-    "fetched_at": "2026-12-25 08:30:00",
+    "fetched_at": "2026-12-26 08:30:00",
     "tw_date": "2026-12-24",
     "errors": {}
   },
   "regime_vs_event": {
     "regime_level": "🟡 防禦緊縮",
     "regime_summary": "10Y 守 5.03%（距 5.05% 紅線僅 +2.2 bps）、WTI $80.93、美銀條件 0/3、外資名目避險 2.16%",
-    "event_level": "🟡 聖誕／行憲假期休市 × 12/24 半日市效應",
-    "event_summary": "今日 12/25 台灣行憲紀念日與歐美聖誕節雙雙休市；昨 12/24 台股強彈 +768.89 點收 38,040.02（外資買 +253 億），美股道瓊標普續創高、費半回檔 -0.90%，台指夜盤回吐 -299 點收 37,988"
+    "event_level": "🟡 連假休市 × 日股設備續壓／12/28 復市",
+    "event_summary": "12/25 台歐美韓休市；日股 8035.T -1.75%、6857.T -2.20%（東京 CPI 3.1%），BTC 觸 $50.6K 回整 $49.45K；12/28 復市消化夜盤 37,988 (-299 點)、11 月景氣燈號與順延之 Fed H.4.1"
   },
   "liquidity_plumbing": {
     "tips_10y": {
@@ -18,18 +18,18 @@
       "breakeven_10y_pct": 2.17
     },
     "net_liquidity": {
-      "as_of": "2026-12-16 (H.4.1)",
+      "as_of": "2026-12-16 (H.4.1·順延至12/28)",
       "net_liquidity_usd_tn": 5.89,
       "chg_wow_usd_bn": 14.8,
       "chg_4w_usd_bn": 65.6,
       "direction": "放水 ↑",
-      "formula": "WALCL $6.75T − TGA $849.7B − ON RRP $0.85B (12/24 聖誕休前流動性微擴)"
+      "formula": "WALCL $6.75T − TGA $849.7B − ON RRP $0.85B (因 12/24 聯邦機構休假，下期 H.4.1 順延至 12/28 公布)"
     },
     "jpy_carry": {
-      "as_of": "2026-12-24",
-      "usd_jpy": 161.81,
-      "chg_1d_pct": 0.12,
-      "chg_5d_pct": -0.21
+      "as_of": "2026-12-25",
+      "usd_jpy": 161.93,
+      "chg_1d_pct": 0.07,
+      "chg_5d_pct": 0.09
     },
     "hy_oas": {
       "as_of": "2026-12-23",
@@ -129,19 +129,19 @@
         "symbol": "8035.T",
         "name": "Tokyo Electron",
         "market": "JP",
-        "date": "2026-12-24",
-        "close": 8165.0,
-        "chg_1d_pct": 1.29,
-        "chg_5d_pct": -4.98
+        "date": "2026-12-25",
+        "close": 8022.0,
+        "chg_1d_pct": -1.75,
+        "chg_5d_pct": -6.79
       },
       {
         "symbol": "6857.T",
         "name": "Advantest",
         "market": "JP",
-        "date": "2026-12-24",
-        "close": 27225.0,
-        "chg_1d_pct": 0.26,
-        "chg_5d_pct": -2.44
+        "date": "2026-12-25",
+        "close": 26625.0,
+        "chg_1d_pct": -2.2,
+        "chg_5d_pct": -9.08
       }
     ]
   },
