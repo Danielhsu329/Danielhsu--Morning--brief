@@ -1,9 +1,9 @@
 {
   "meta": {
-    "fetched_at": "2026-12-25 08:37:49",
-    "tw_cutoff": "2026-12-24",
+    "fetched_at": "2026-12-27 21:42:23",
+    "tw_cutoff": "2026-12-27",
     "sources_ok": [
-      "yahoo:^VIX(131)",
+      "yahoo:^VIX(130)",
       "yahoo:^VIX3M(128)",
       "yahoo:SPY(128)",
       "yahoo:QQQ(128)",
@@ -17,7 +17,7 @@
       "yahoo:TSM(128)",
       "yahoo:2330.TW(127)",
       "yahoo:^TWII(126)",
-      "yahoo:TWD=X(132)",
+      "yahoo:TWD=X(131)",
       "yahoo:AVGO(128)",
       "yahoo:NVDA(128)",
       "yahoo:ORCL(128)",
@@ -276,8 +276,8 @@
       "close": 38040.02
     },
     "TWD=X": {
-      "date": "2026-12-25",
-      "close": 32.999
+      "date": "2026-12-26",
+      "close": 32.983
     },
     "AVGO": {
       "date": "2026-12-24",
@@ -317,7 +317,7 @@
     }
   },
   "tw_chips": {
-    "generated_at": "2026-12-25T08:37:49+08:00",
+    "generated_at": "2026-12-27T21:42:23+08:00",
     "as_of_date": "2026-12-24",
     "sources": {
       "turnover": "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK",
