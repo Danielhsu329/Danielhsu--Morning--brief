@@ -1,143 +1,142 @@
 {
   "meta": {
-    "fetched_at": "2026-12-29 08:30:00",
-    "tw_cutoff": "2026-12-28",
+    "fetched_at": "2026-12-30 08:00:02",
+    "tw_cutoff": "2026-12-29",
     "sources_ok": [
-      "yahoo:^VIX(129)",
-      "yahoo:^VIX3M(128)",
-      "yahoo:SPY(128)",
-      "yahoo:QQQ(128)",
-      "yahoo:RSP(128)",
-      "yahoo:HYG(128)",
-      "yahoo:LQD(128)",
-      "yahoo:TLT(128)",
-      "yahoo:^SOX(128)",
-      "yahoo:^GSPC(128)",
-      "yahoo:^TNX(127)",
-      "yahoo:TSM(128)",
-      "yahoo:2330.TW(125)",
-      "yahoo:^TWII(124)",
+      "yahoo:^VIX(130)",
+      "yahoo:^VIX3M(127)",
+      "yahoo:SPY(127)",
+      "yahoo:QQQ(127)",
+      "yahoo:RSP(127)",
+      "yahoo:HYG(127)",
+      "yahoo:LQD(127)",
+      "yahoo:TLT(127)",
+      "yahoo:^SOX(127)",
+      "yahoo:^GSPC(127)",
+      "yahoo:^TNX(128)",
+      "yahoo:TSM(127)",
+      "yahoo:2330.TW(126)",
+      "yahoo:^TWII(125)",
       "yahoo:TWD=X(130)",
-      "yahoo:AVGO(128)",
-      "yahoo:NVDA(128)",
-      "yahoo:ORCL(128)",
-      "yahoo:MSFT(128)",
-      "yahoo:GOOGL(128)",
-      "yahoo:META(128)",
-      "yahoo:3017.TW(125)",
-      "yahoo:2345.TW(125)",
-      "yahoo:6669.TW(125)",
+      "yahoo:AVGO(127)",
+      "yahoo:NVDA(127)",
+      "yahoo:ORCL(127)",
+      "yahoo:MSFT(127)",
+      "yahoo:GOOGL(127)",
+      "yahoo:META(127)",
+      "yahoo:3017.TW(126)",
+      "yahoo:2345.TW(126)",
+      "yahoo:6669.TW(126)",
       "twse_flows(65d)",
       "taifex:TXF_OI(65d)",
-      "taifex:TOTAL_TX_OI(122010)"
+      "taifex:TOTAL_TX_OI(124918)"
     ],
     "errors": {}
   },
   "indicators": {
     "vix_term_structure": {
-      "date": "2026-12-28",
-      "vix": 17.19,
-      "vix3m": 18.71,
-      "ratio": 0.919,
-      "zscore_60d": -0.26,
+      "date": "2026-12-29",
+      "vix": 15.55,
+      "vix3m": 18.45,
+      "ratio": 0.843,
+      "zscore_60d": -1.26,
       "sample_days": 60,
       "regime": "CONTANGO_NORMAL"
     },
     "spy_atm_straddle": {
       "symbol": "SPY",
-      "spot": 740.23,
-      "expiry": "2026-12-28",
+      "spot": 736.27,
+      "expiry": "2026-12-30",
       "strike": 736.0,
-      "nearest_spot_strike": 740.0,
-      "call_mid": 1.73,
-      "put_mid": 1.75,
-      "intrinsic_gap_usd": 0.02,
-      "forward_implied_spot": 735.98,
-      "straddle_usd": 3.48,
-      "implied_move_pct": 0.47
+      "nearest_spot_strike": 736.0,
+      "call_mid": 1.83,
+      "put_mid": 1.73,
+      "intrinsic_gap_usd": 0.1,
+      "forward_implied_spot": 736.1,
+      "straddle_usd": 3.56,
+      "implied_move_pct": 0.48
     },
     "qqq_atm_straddle": {
       "symbol": "QQQ",
-      "spot": 680.84,
-      "expiry": "2026-12-28",
-      "strike": 675.0,
-      "nearest_spot_strike": 681.0,
-      "call_mid": 2.25,
-      "put_mid": 2.46,
-      "intrinsic_gap_usd": 0.21,
-      "forward_implied_spot": 674.79,
-      "straddle_usd": 4.71,
-      "implied_move_pct": 0.69
+      "spot": 674.72,
+      "expiry": "2026-12-30",
+      "strike": 674.0,
+      "nearest_spot_strike": 675.0,
+      "call_mid": 2.52,
+      "put_mid": 2.2,
+      "intrinsic_gap_usd": 0.32,
+      "forward_implied_spot": 674.32,
+      "straddle_usd": 4.72,
+      "implied_move_pct": 0.7
     },
     "credit_pulse_hyg_lqd": {
-      "date": "2026-12-28",
-      "ratio": 0.7406,
-      "ma20": 0.7375,
+      "date": "2026-12-29",
+      "ratio": 0.7422,
+      "ma20": 0.7378,
       "above_ma20": true,
-      "vs_ma20_pct": 0.42,
-      "chg_5d_pct": 0.51,
-      "chg_20d_pct": 0.54,
-      "zscore_20d": 0.9,
-      "zscore_60d": -0.28,
+      "vs_ma20_pct": 0.59,
+      "chg_5d_pct": 0.34,
+      "chg_20d_pct": 0.71,
+      "zscore_20d": 1.21,
+      "zscore_60d": 0.0,
       "sample_days": 60
     },
     "stock_bond_corr": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "spy_vs_10y_yield_20d": 0.55,
-      "spy_vs_10y_yield_60d": 0.43,
-      "spy_vs_tlt_price_20d": -0.66,
-      "spy_vs_tlt_price_60d": -0.34
+      "spy_vs_10y_yield_60d": 0.42,
+      "spy_vs_tlt_price_20d": -0.68,
+      "spy_vs_tlt_price_60d": -0.33
     },
     "breadth_rsp_spy": {
-      "date": "2026-12-28",
-      "ratio": 0.2941,
-      "chg_5d_pct": -0.5,
-      "chg_20d_pct": -1.9,
-      "zscore_60d": 0.4,
+      "date": "2026-12-29",
+      "ratio": 0.2952,
+      "chg_5d_pct": 0.55,
+      "chg_20d_pct": -0.6,
+      "zscore_60d": 0.49,
       "sample_days": 60
     },
     "semi_sox_spy": {
-      "date": "2026-12-28",
-      "ratio": 13.2972,
-      "chg_5d_pct": -5.12,
-      "chg_20d_pct": 5.42,
-      "zscore_60d": -0.48,
+      "date": "2026-12-29",
+      "ratio": 13.086,
+      "chg_5d_pct": -5.47,
+      "chg_20d_pct": 1.61,
+      "zscore_60d": -0.62,
       "sample_days": 60
     },
     "tsm_adr_premium": {
-      "date": "2026-12-28",
-      "tsm_adr_usd": 343.3,
-      "tw2330_twd": 2120.0,
-      "usdtwd": 33.051,
+      "date": "2026-12-29",
+      "tsm_adr_usd": 342.59,
+      "tw2330_twd": 2140.0,
+      "usdtwd": 33.005,
       "fx_source": "TWD=X",
-      "premium_pct": 7.04,
-      "mean_60d_pct": 11.14,
-      "zscore_60d": -0.87,
+      "premium_pct": 5.67,
+      "mean_60d_pct": 11.03,
+      "zscore_60d": -1.13,
       "sample_days": 60
     },
     "twii_technicals": {
-      "date": "2026-12-28",
-      "close": 37870.34,
-      "ma20": 38859.0,
-      "ma60_quarter_line": 42482.3,
-      "vs_ma60_pct": -10.86
+      "date": "2026-12-29",
+      "close": 38774.44,
+      "ma20": 38741.75,
+      "ma60_quarter_line": 42329.53,
+      "vs_ma60_pct": -8.4
     },
     "pair_us_avgo_orcl": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "long_leg": "AVGO",
       "short_leg": "ORCL",
-      "long_price": 404.12,
-      "short_price": 117.71,
-      "ratio": 3.4332,
-      "ma10": 3.3201,
-      "ma20": 3.2751,
-      "mean_60d": 2.8751,
-      "chg_5d_pct": 5.76,
-      "chg_20d_pct": 17.76,
-      "zscore_60d": 1.7,
+      "long_price": 397.98,
+      "short_price": 115.26,
+      "ratio": 3.4529,
+      "ma10": 3.3123,
+      "ma20": 3.3009,
+      "mean_60d": 2.891,
+      "chg_5d_pct": 4.49,
+      "chg_20d_pct": 17.59,
+      "zscore_60d": 1.69,
       "sample_days": 60,
       "sparkline_20d": [
-        2.9364,
         3.1297,
         3.1753,
         3.1951,
@@ -156,25 +155,25 @@
         3.2944,
         3.392,
         3.3187,
-        3.4332
+        3.4332,
+        3.4529
       ]
     },
     "pair_tw_3017_6669": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "long_leg": "3017.TW",
       "short_leg": "6669.TW",
-      "long_price": 2435.0,
-      "short_price": 1585.0,
-      "ratio": 1.5363,
-      "ma10": 1.5286,
-      "ma20": 1.6436,
-      "mean_60d": 1.6636,
-      "chg_5d_pct": -1.87,
-      "chg_20d_pct": -8.54,
-      "zscore_60d": -1.1,
+      "long_price": 2510.0,
+      "short_price": 1640.0,
+      "ratio": 1.5305,
+      "ma10": 1.5142,
+      "ma20": 1.6331,
+      "mean_60d": 1.6614,
+      "chg_5d_pct": 3.16,
+      "chg_20d_pct": -12.07,
+      "zscore_60d": -1.12,
       "sample_days": 60,
       "sparkline_20d": [
-        1.7406,
         1.747,
         1.8199,
         1.8567,
@@ -193,133 +192,134 @@
         1.4431,
         1.3689,
         1.3881,
-        1.5363
+        1.5363,
+        1.5305
       ]
     },
     "tw_flow_normalized": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "spot_sample_days": 60,
       "spot_total_history": 65,
       "oi_total_history": 65,
       "oi_sample_days": 60,
-      "oi_latest_date": "2026-12-28",
+      "oi_latest_date": "2026-12-29",
       "oi_chg_sample_days": 60,
       "oi_source": "taifex_official",
-      "foreign_net_yi": 17.06,
-      "twse_turnover_yi": 5467.16,
-      "foreign_turnover_share_pct": 0.31,
-      "foreign_share_zscore": 0.69,
-      "foreign_share_mean_60d": -3.554964,
-      "foreign_txf_net_oi": -98632,
-      "foreign_oi_zscore": -0.34,
-      "foreign_oi_mean": -95626.233333,
-      "foreign_txf_oi_chg": 852,
-      "foreign_oi_chg_zscore": 0.37,
-      "total_tx_oi_latest": 122010,
-      "total_tx_oi_date": "2026-12-28"
+      "foreign_net_yi": 224.44,
+      "twse_turnover_yi": 5451.98,
+      "foreign_turnover_share_pct": 4.12,
+      "foreign_share_zscore": 1.36,
+      "foreign_share_mean_60d": -3.542161,
+      "foreign_txf_net_oi": -101994,
+      "foreign_oi_zscore": -0.69,
+      "foreign_oi_mean": -96023.616667,
+      "foreign_txf_oi_chg": -3362,
+      "foreign_oi_chg_zscore": -0.93,
+      "total_tx_oi_latest": 124918,
+      "total_tx_oi_date": "2026-12-29"
     }
   },
   "regular_closes": {
     "^VIX": {
-      "date": "2026-12-28",
-      "close": 17.19
+      "date": "2026-12-29",
+      "close": 15.55
     },
     "^VIX3M": {
-      "date": "2026-12-28",
-      "close": 18.71
+      "date": "2026-12-29",
+      "close": 18.45
     },
     "SPY": {
-      "date": "2026-12-28",
-      "close": 738.88
+      "date": "2026-12-29",
+      "close": 736.27
     },
     "QQQ": {
-      "date": "2026-12-28",
-      "close": 675.09
+      "date": "2026-12-29",
+      "close": 674.72
     },
     "RSP": {
-      "date": "2026-12-28",
-      "close": 217.34
+      "date": "2026-12-29",
+      "close": 217.38
     },
     "HYG": {
-      "date": "2026-12-28",
-      "close": 76.31
+      "date": "2026-12-29",
+      "close": 76.28
     },
     "LQD": {
-      "date": "2026-12-28",
-      "close": 103.04
+      "date": "2026-12-29",
+      "close": 102.78
     },
     "TLT": {
-      "date": "2026-12-28",
-      "close": 79.5
+      "date": "2026-12-29",
+      "close": 79.45
     },
     "^SOX": {
-      "date": "2026-12-28",
-      "close": 9825.07
+      "date": "2026-12-29",
+      "close": 9634.797
     },
     "^GSPC": {
-      "date": "2026-12-28",
-      "close": 7418.97
+      "date": "2026-12-29",
+      "close": 7393.4
     },
     "^TNX": {
-      "date": "2026-12-28",
-      "close": 5.026
+      "date": "2026-12-29",
+      "close": 5.064
     },
     "TSM": {
-      "date": "2026-12-28",
-      "close": 343.3
+      "date": "2026-12-29",
+      "close": 342.59
     },
     "2330.TW": {
-      "date": "2026-12-28",
-      "close": 2120.0
+      "date": "2026-12-29",
+      "close": 2140.0
     },
     "^TWII": {
-      "date": "2026-12-28",
-      "close": 37870.34
+      "date": "2026-12-29",
+      "close": 38774.44
     },
     "TWD=X": {
-      "date": "2026-12-28",
-      "close": 33.051
+      "date": "2026-12-29",
+      "close": 33.005
     },
     "AVGO": {
-      "date": "2026-12-28",
-      "close": 404.12
+      "date": "2026-12-29",
+      "close": 397.98
     },
     "NVDA": {
-      "date": "2026-12-28",
-      "close": 141.85
+      "date": "2026-12-29",
+      "close": 140.11
     },
     "ORCL": {
-      "date": "2026-12-28",
-      "close": 117.71
+      "date": "2026-12-29",
+      "close": 115.26
     },
     "MSFT": {
-      "date": "2026-12-28",
-      "close": 463.73
+      "date": "2026-12-29",
+      "close": 461.84
     },
     "GOOGL": {
-      "date": "2026-12-28",
-      "close": 290.14
+      "date": "2026-12-29",
+      "close": 285.55
     },
     "META": {
-      "date": "2026-12-28",
-      "close": 729.1
+      "date": "2026-12-29",
+      "close": 722.07
     },
     "3017.TW": {
-      "date": "2026-12-28",
-      "close": 2435.0
+      "date": "2026-12-29",
+      "close": 2510.0
     },
     "2345.TW": {
-      "date": "2026-12-28",
-      "close": 1635.0
+      "date": "2026-12-29",
+      "close": 1710.0
     },
     "6669.TW": {
-      "date": "2026-12-28",
-      "close": 1585.0
+      "date": "2026-12-29",
+      "close": 1640.0
     }
   },
   "tw_chips": {
-    "generated_at": "2026-12-28T21:42:30+08:00",
-    "as_of_date": "2026-12-28",
+    "generated_at": "2026-12-30T08:00:02+08:00",
+    "as_of_date": "2026-12-29",
     "sources": {
       "turnover": "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK",
       "foreign": "https://www.twse.com.tw/rwd/zh/fund/BFI82U",
@@ -327,53 +327,53 @@
     },
     "turnover_scope": "FMTQIK",
     "foreign_scope": "FOREIGN_PLUS_FOREIGN_DEALER",
-    "first_session": "2026-09-21",
+    "first_session": "2026-09-22",
     "sessions": 65,
     "alert_threshold": 1.5,
     "latest_raw": {
-      "turnover_twd": 546716153171,
-      "foreign_net_twd": 1706151188,
-      "foreign_ex_dealer_twd": 1706151188,
+      "turnover_twd": 545197991871,
+      "foreign_net_twd": 22444260643,
+      "foreign_ex_dealer_twd": 22444260643,
       "foreign_dealer_twd": 0,
-      "turnover_twd_100m": 5467.16,
-      "foreign_net_twd_100m": 17.06,
-      "foreign_buy_ratio_pct": 0.31,
-      "foreign_txf_net_oi": -98632,
-      "foreign_txf_oi_chg": 852
+      "turnover_twd_100m": 5451.98,
+      "foreign_net_twd_100m": 224.44,
+      "foreign_buy_ratio_pct": 4.12,
+      "foreign_txf_net_oi": -101994,
+      "foreign_txf_oi_chg": -3362
     },
     "zscore_metrics": [
       {
         "metric_name": "TW_FOREIGN_BUY_RATIO",
-        "as_of_date": "2026-12-28",
-        "latest_value": 0.312073,
+        "as_of_date": "2026-12-29",
+        "latest_value": 4.116717,
         "unit": "%",
-        "rolling_mean": -3.554964,
-        "rolling_std": 5.628581,
-        "z_score": 0.69,
+        "rolling_mean": -3.542161,
+        "rolling_std": 5.645398,
+        "z_score": 1.36,
         "sample_days": 60,
         "confidence_badge": "STANDARD_60D",
         "alert_active": false
       },
       {
         "metric_name": "TW_FOREIGN_TXF_NET_OI",
-        "as_of_date": "2026-12-28",
-        "latest_value": -98632,
+        "as_of_date": "2026-12-29",
+        "latest_value": -101994,
         "unit": "contracts",
-        "rolling_mean": -95626.233333,
-        "rolling_std": 8874.499123,
-        "z_score": -0.34,
+        "rolling_mean": -96023.616667,
+        "rolling_std": 8608.566101,
+        "z_score": -0.69,
         "sample_days": 60,
         "confidence_badge": "STANDARD_60D",
         "alert_active": false
       },
       {
         "metric_name": "TW_FOREIGN_TXF_OI_CHG",
-        "as_of_date": "2026-12-28",
-        "latest_value": 852,
+        "as_of_date": "2026-12-29",
+        "latest_value": -3362,
         "unit": "contracts_chg",
-        "rolling_mean": -326.716667,
-        "rolling_std": 3156.990173,
-        "z_score": 0.37,
+        "rolling_mean": -397.383333,
+        "rolling_std": 3176.957841,
+        "z_score": -0.93,
         "sample_days": 60,
         "confidence_badge": "STANDARD_60D",
         "alert_active": false
