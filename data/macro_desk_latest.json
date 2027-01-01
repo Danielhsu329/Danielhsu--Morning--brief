@@ -1,104 +1,111 @@
 {
   "meta": {
-    "fetched_at": "2026-12-31 08:30:00",
-    "tw_date": "2026-12-30",
+    "fetched_at": "2027-01-01 08:30:00",
+    "tw_date": "2026-12-31",
     "errors": {
-      "sbl_20261230": "TWSE TWT93U 2026-12-30 沙盒離線未取得，暫置 null 並於文字說明 12/29 正式基準 1,714.13 萬張 (-2.24 萬張) 與 12/30 概估 ~1,710 萬張（外資借券賣出金額 54.68 億）"
+      "sandbox_offline": "TWSE/Yahoo/FRED 沙盒離線，2026-12-31 收盤與籌碼已由公開市場實數補齊；LQD 12/31 與 VIX3M 12/31 官方收盤未單獨揭露，沿用 12/30 基準；TAIFEX 12/31 全市場總未平倉暫置 null"
     }
   },
   "regime_vs_event": {
     "regime_level": "🔴 觸發避險紅線",
-    "regime_summary": "10Y 收 5.056% (~5.06%) 續站 5.05% 紅線上、WTI $76.36、美銀條件 1/3、外資名目避險 2.33%",
-    "event_level": "🔴 鷹派 FOMC 紀要 × 台指夜盤重挫 -720 點 × 台股封關日",
-    "event_summary": "12/30 台股量縮收復三萬九 (39,075.91, +301.47) 惟外資轉賣 -164.41 億；FOMC 紀要偏鷹令美股連三黑、費半 -1.49%，台指期夜盤重挫 -720 點收 38,470，今 (12/31) 台股封關日回測月線 38,619"
+    "regime_summary": "10Y 飆升至 5.21%（連 3 日站 5.05% 紅線上）、WTI 跳漲至 $80.87、美銀條件降至 0/3、外資名目避險 2.28%",
+    "event_level": "🔴 美伊衝突推升油價 +6% × 台指封關夜盤收 38,366 (-509) × 1/1 出口管制與銅關稅生效",
+    "event_summary": "12/31 台股封關收 38,835.27 (-240.64) 惟全年仍大漲 +9,871.67 點；跨年夜美債 10Y 飆至 5.21% (+15 bps)、WTI 跳漲至 $80.87、COMEX 期銅因 232 關稅飆至 $6.03，台指夜盤續跌 -509 點收 38,366（歸屬 1/4 開紅盤）"
   },
   "liquidity_plumbing": {
     "tips_10y": {
-      "as_of": "2026-12-30",
-      "tips_10y_pct": 2.87,
-      "chg_1d_bps": 0,
-      "breakeven_10y_pct": 2.18
+      "as_of": "2026-12-31",
+      "tips_10y_pct": 2.98,
+      "chg_1d_bps": 11,
+      "breakeven_10y_pct": 2.23
     },
     "net_liquidity": {
-      "as_of": "2026-12-16 (待 FRED 更新 H.4.1)",
-      "net_liquidity_usd_tn": 5.89,
-      "chg_wow_usd_bn": 14.8,
-      "chg_4w_usd_bn": 65.6,
-      "direction": "放水 ↑",
-      "formula": "WALCL $6.75T − TGA $849.7B − ON RRP $0.85B（待 FRED 最新週報同步）"
+      "as_of": "2026-12-30 (FRED H.4.1 基準)",
+      "net_liquidity_usd_tn": 5.84,
+      "chg_wow_usd_bn": -50.0,
+      "chg_4w_usd_bn": 15.0,
+      "direction": "持平偏緊 →",
+      "formula": "WALCL $6.75T (12/30 $6,750.6B) − TGA ~$913.9B − ON RRP ~$1.0B ≈ $5.84T"
     },
     "jpy_carry": {
-      "as_of": "2026-12-30",
-      "usd_jpy": 162.36,
-      "chg_1d_pct": -0.23,
-      "chg_5d_pct": 0.22
+      "as_of": "2026-12-31",
+      "usd_jpy": 162.82,
+      "chg_1d_pct": 0.28,
+      "chg_5d_pct": 0.51
     },
     "hy_oas": {
-      "as_of": "2026-12-30",
-      "hy_oas_bps": 353,
-      "chg_bps": -2,
-      "pctile_1y": 92,
+      "as_of": "2026-12-30 (FRED 最新公布)",
+      "hy_oas_bps": 356,
+      "chg_bps": 3,
+      "pctile_1y": 93,
       "status": "🟡 警戒邊緣 (<400)"
     },
-    "vix_vix3m_ratio": 0.88
+    "vix_vix3m_ratio": 0.925
   },
   "foreign_intent_matrix": {
-    "foreign_txf_net_oi": -104552,
-    "taiex_close": 39075.91,
-    "notional_short_yi": 8171,
-    "notional_hedge_ratio_pct": 2.33,
+    "foreign_txf_net_oi": -102910,
+    "taiex_close": 38835.27,
+    "notional_short_yi": 7993,
+    "notional_hedge_ratio_pct": 2.28,
     "hedge_ratio_basis": "名目空單市值（口數×指數×200）÷ 外資估計總持股 35 兆",
-    "usd_twd_close": 33.05,
-    "twse_foreign_net_yi": -164.41,
-    "margin_chg_yi": 17.46,
-    "sbl": null,
+    "usd_twd_close": 33.088,
+    "twse_foreign_net_yi": -214.71,
+    "margin_chg_yi": 16.13,
+    "sbl": {
+      "date": "2026-12-31",
+      "sbl_balance_shares": 16693013000,
+      "sbl_prev_shares": 16998211000,
+      "sbl_chg_shares": -305198000,
+      "sbl_balance_wan_lots": 1669.3,
+      "sbl_chg_wan_lots": -30.52
+    },
     "intent_label": "高防禦偏空避險",
-    "intent_note": "12/30 外資現貨終結連 4 買轉賣 -164.41 億（5D 現貨流向仍為 +1.50%）、上櫃賣超 -72.47 億，台幣貶 2.5 分收 33.050 終止連 4 升；期貨加空 +2,558 口至 -104,552 口（名目避險比升至 2.33%）。上市借券 12/29 正式餘額 1,714.13 萬張（日減 2.24 萬張），12/30 外資借券賣出金額 54.68 億。",
-    "usd_twd_chg_label": "台幣轉貶 2.5 分 (33.050)",
+    "intent_note": "12/31 封關日外資連 2 賣現貨擴大至 -214.71 億（5D 流向降至 +0.43%）、上櫃續賣 -18.31 億，台幣連二貶收 33.088（創 23 年最低封關價）；期貨小幅回補 +1,642 口至 -102,910 口（名目避險比 2.28%），上市借券餘額單日大減 30.52 萬張至 1,669.30 萬張。",
+    "usd_twd_chg_label": "台幣貶 3.8 分 (33.088)",
     "intent_score": 6.4,
     "intent_tiles": [
       {
         "q": "期貨空單重不重？",
-        "verdict": "避險升高",
+        "verdict": "避險高檔",
         "cls": "is-red",
-        "meta": "名目比 2.33% · 空單 8,171 億（日增 +2,558 口）"
+        "meta": "名目比 2.28% · 空單 7,993 億（日減 -1,642 口）"
       },
       {
         "q": "外資錢匯出了嗎？",
-        "verdict": "台幣轉貶",
+        "verdict": "台幣連貶",
         "cls": "is-amber",
-        "meta": "貶 2.5 分收 33.050（終止連 4 升）"
+        "meta": "貶 3.8 分收 33.088（23 年最低封關價）"
       },
       {
         "q": "現貨／借券在倒嗎？",
-        "verdict": "轉賣調節",
+        "verdict": "現貨擴大賣超",
         "cls": "is-amber",
-        "meta": "5D現貨 +1.50% · 12/30 轉賣 -164.41 億（借券 54.68 億）"
+        "meta": "5D現貨 +0.43% · 12/31 賣超 -214.71 億（借券 -30.52 萬張）"
       },
       {
         "q": "散戶融資過熱嗎？",
         "verdict": "融資續增",
         "cls": "is-amber",
-        "meta": "上市融資 +17.46 億（4,202.68 億・維持率 159.43%）"
+        "meta": "上市融資 +16.13 億（4,218.81 億・維持率 159.19%）"
       }
     ]
   },
   "mechanical_radar": {
-    "spx_rv20_pct": 20.37,
-    "sox_rv20_pct": 60.68,
-    "spx_vs_ma20_pct": 1.18,
-    "spx_vs_ma50_pct": -0.75,
-    "sox_vs_ma20_pct": -0.03,
+    "spx_rv20_pct": 20.59,
+    "sox_rv20_pct": 60.25,
+    "spx_vs_ma20_pct": 0.36,
+    "spx_vs_ma50_pct": -1.52,
+    "sox_vs_ma20_pct": -1.48,
     "vol_control_status": "🔴 觸發量化減碼線 (≥18%・近20日含±5–14%極端日震盪)",
-    "gamma_state": "🟢 正 Gamma 盤整緩衝（Proxy）"
+    "gamma_state": "🟡 中性轉換區（Proxy）"
   },
   "apac_tech_pool": {
     "tsm_adr": {
-      "as_of": "2026-12-30",
-      "premium_pct": 3.75,
-      "pctile_1y": 4,
-      "mean_1y_pct": 11.65,
-      "sample_days": 110
+      "as_of": "2026-12-31",
+      "premium_pct": 4.42,
+      "pctile_1y": 6,
+      "mean_1y_pct": 11.58,
+      "sample_days": 111
     },
     "peers": [
       {
@@ -142,8 +149,8 @@
   "block4_meta": {
     "unmet_regime_gates": 2,
     "pair_factors": [
-      "避險紅線鎖定（10Y 5.06% ≥ 5.05%・暫停介入）",
-      "避險紅線鎖定（10Y 5.06% ≥ 5.05%・暫停介入）"
+      "避險紅線鎖定（10Y 5.21% ≥ 5.05%・暫停介入）",
+      "避險紅線鎖定（10Y 5.21% ≥ 5.05%・暫停介入）"
     ]
   }
 }
