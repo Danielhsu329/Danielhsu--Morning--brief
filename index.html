@@ -195,7 +195,7 @@
     <span>2027/01/02 晨報（更新於 08:30・買方戰術 v2.2）</span>
   </div>
   <div class="ares-nav-actions">
-    <a href="archive/weekly/20261226.html" class="ares-nav-btn ares-nav-weekly">深度策略週報</a><a href="archive/" class="ares-nav-btn ares-nav-primary">歷史存檔目錄 →</a>
+    <a href="archive/weekly/20270102.html" class="ares-nav-btn ares-nav-weekly">深度策略週報</a><a href="archive/" class="ares-nav-btn ares-nav-primary">歷史存檔目錄 →</a>
   </div>
 </div>
 <!-- ARES_NAV_END -->
@@ -317,7 +317,7 @@
           <div class="shrink-0 rounded-xl border border-teal-500/30 bg-teal-950/30 px-3.5 py-2.5 text-xs max-w-xs">
             <div class="font-bold text-teal-300">雙軌分工・慢變數已移至週報</div>
             <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">雲端巨頭 FCF/SBC、供應鏈 DSO/DIO、PJM 電力與 FMS 模擬器均收納於週六策略週報。</p>
-            <a id="weeklyTrackLink" href="archive/weekly/20261226.html" class="mt-1.5 inline-block text-[11px] font-extrabold text-teal-300 hover:text-white underline">查閱最新深度週報 →</a>
+            <a id="weeklyTrackLink" href="archive/weekly/20270102.html" class="mt-1.5 inline-block text-[11px] font-extrabold text-teal-300 hover:text-white underline">查閱最新深度週報 →</a>
           </div>
         </div>
 
@@ -1365,8 +1365,8 @@
       },
       "schema_version": "2.1",
       "tactical_v2": {
-        "weekly_report_url": "archive/weekly/20261226.html",
-        "weekly_report_label": "2026/12/26 深度基本面週報（2026/12/21–12/25・現金流／DSO・DIO／FMS 模擬器）",
+        "weekly_report_url": "archive/weekly/20270102.html",
+        "weekly_report_label": "2027/01/02 深度基本面週報（2026/12/28–2027/01/02・現金流／DSO・DIO／FMS 模擬器）",
         "decision_header": {
           "action_code": "HEDGE_REDUCE",
           "action_delta": "HEDGE / REDUCE｜1/1 美以聯合空襲伊朗升級為實質衝突 × 10Y 5.21% 連 3 日站 5.05% 強制避險紅線上方，續行 Tier HEDGE：AI 上限 15%、現金 50%、全面鎖定 Block 04 所有配對換股與新倉，備戰 1/4 復市跳空考驗",
@@ -2013,7 +2013,7 @@
       const findA = kw => assets.find(a => (a.name || '').includes(kw)) || {};
 
       return {
-        weekly_report_url: IS_ARCHIVE_PAGE ? './weekly/20261226.html' : 'archive/weekly/20261226.html',
+        weekly_report_url: IS_ARCHIVE_PAGE ? './weekly/20270102.html' : 'archive/weekly/20270102.html',
         decision_header: {
           action_code: 'LEGACY_V1',
           action_delta: eb.action_note || meta.stance || '歷史存檔檢視模式',
@@ -2135,8 +2135,8 @@
 
       // Weekly report dual-track link
       const wkHref = IS_ARCHIVE_PAGE
-        ? (tv2.weekly_report_url ? tv2.weekly_report_url.replace(/^archive\//, './') : './weekly/20261226.html')
-        : (tv2.weekly_report_url || 'archive/weekly/20261226.html');
+        ? (tv2.weekly_report_url ? tv2.weekly_report_url.replace(/^archive\//, './') : './weekly/20270102.html')
+        : (tv2.weekly_report_url || 'archive/weekly/20270102.html');
       document.getElementById('weeklyTrackLink').href = wkHref;
       const navWeeklyBtn = document.querySelector('#ares-brief-nav .ares-nav-weekly');
       if (navWeeklyBtn) navWeeklyBtn.href = wkHref;
