@@ -1,6 +1,6 @@
 {
   "meta": {
-    "fetched_at": "2027-01-01 08:30:00",
+    "fetched_at": "2027-01-02 08:30:00",
     "tw_cutoff": "2026-12-31",
     "sources_ok": [
       "yahoo:^VIX(130)",
@@ -39,20 +39,20 @@
       "vix": 17.69,
       "vix3m": 19.12,
       "ratio": 0.925,
-      "zscore_60d": -0.18,
+      "zscore_60d": -0.17,
       "sample_days": 60,
       "regime": "FLAT_CAUTION"
     },
     "credit_pulse_hyg_lqd": {
-      "date": "2026-12-30",
-      "ratio": 0.741,
-      "ma20": 0.7378,
+      "date": "2026-12-31",
+      "ratio": 0.7441,
+      "ma20": 0.7379,
       "above_ma20": true,
-      "vs_ma20_pct": 0.44,
-      "chg_5d_pct": 0.19,
-      "chg_20d_pct": -0.03,
-      "zscore_20d": 0.9,
-      "zscore_60d": -0.16,
+      "vs_ma20_pct": 0.84,
+      "chg_5d_pct": 0.61,
+      "chg_20d_pct": 0.32,
+      "zscore_20d": 1.64,
+      "zscore_60d": 0.44,
       "sample_days": 60
     },
     "stock_bond_corr": {
@@ -199,7 +199,7 @@
       "close": 17.69
     },
     "^VIX3M": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "close": 19.12
     },
     "SPY": {
@@ -219,8 +219,8 @@
       "close": 75.58
     },
     "LQD": {
-      "date": "2026-12-30",
-      "close": 102.67
+      "date": "2026-12-31",
+      "close": 101.57
     },
     "TLT": {
       "date": "2026-12-31",
